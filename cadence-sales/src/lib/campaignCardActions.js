@@ -1,5 +1,7 @@
 // Which campaign-card controls stay on the face vs tuck into More.
 // Recommended next step (CampaignNextStep) already covers the primary CTA.
+// Split stays on the face — it is the multi-caller 50/50 (and territory/industry)
+// path that assigns into each caller's queue. Push remains for one caller.
 
 export function campaignCardActionSlots({
   isManager = false,
@@ -12,8 +14,8 @@ export function campaignCardActionSlots({
     showPauseActivate: isManager && !terminal,
     showContacts: true,
     showPush: isManager,
+    showSplit: isManager,
     more: [
-      isManager && "split",
       "open",
       "data_quality",
       "accounts_notes",

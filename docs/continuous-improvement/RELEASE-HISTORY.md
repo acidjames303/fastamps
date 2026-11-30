@@ -510,3 +510,19 @@ Frontend-only. Rollback SHA: `aef56a0`. Live `index-MvCkPw1s.js`.
 
 Live still `index-MvCkPw1s.js`.  
 **Next:** CI-035 when James connects Gmail/Outlook · resume P2 only on reported friction.
+
+---
+
+## CI-043 — 30 Nov 2026 ~14:55 (Europe/London)
+
+**Split data back on the campaign card (multi-caller 50/50).**
+
+James: split between callers fifty-fifty, then into their accounts. Feature existed (`assignCampaignCompanies` + Split modal) but CI-040 had tucked **Split data** under More while **Push to team** (single caller) stayed visible.
+
+- **Split data** restored on the card face for managers  
+- Push relabelled **Push to one** + modal copy points to Split for multi  
+- Split modal copy: Even/50-50 assigns straight into Dialer/Today queues — no second push  
+
+Frontend-only. Rollback SHA: `e90eb66`. Live `index-CaCUgxVK.js`.
+
+**Next:** CI-035 owner mailbox · report further friction.

@@ -1,6 +1,6 @@
 # Cadence continuous improvement backlog
 
-**Updated:** 28 Nov 2026 ~00:00 (Europe/London)  
+**Updated:** 30 Nov 2026 ~14:55 (Europe/London)  
 Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **P3** optional
 
 ## Active
@@ -9,8 +9,6 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 |---|---|---|---|---|---|
 | CI-035 | P1 | Connect Gmail/Outlook OAuth + verify inbox preview | James | Real mailbox read | **Next** · owner action |
 | CI-008 | P3 | Progressive disclosure polish on dense campaign screens | UX audit; generate tone/intent collapsed (CI-036) | Training burden | Parked · optional |
-
-Safe frontend clutter reductions from the overnight theme are largely done (import what-next, campaign More, one Enrich, one Grow search). Do not invent further P2 polish until James reports friction or CI-035 unblocks.
 
 ## Done (this branch)
 
@@ -55,6 +53,7 @@ Safe frontend clutter reductions from the overnight theme are largely done (impo
 | CI-040 | P2 | Campaign card — Pause/Contacts/Push on face; rare actions in More | Done · live `index-D92Gva63.js` |
 | CI-041 | P2 | Remove duplicate Enrich from Find prospects brief `<details>` (table Enrich remains) | Done · live `index-D-9MX2NG.js` |
 | CI-042 | P2 | Grow panel — one primary search CTA; Replace demoted to ghost | Done · live `index-MvCkPw1s.js` |
+| CI-043 | P1 | Restore Split data on campaign face + clarify 50/50 assigns into caller queues | Done · live `index-CaCUgxVK.js` |
 
 ## Parking lot
 

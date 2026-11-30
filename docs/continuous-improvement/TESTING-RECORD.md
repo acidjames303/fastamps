@@ -244,3 +244,12 @@ James's live path is Campaigns → Find prospects → Import existing research �
 |---|---|---|
 | Backlog scan | **Idle** | CI-035 owner · CI-008 parked · no new safe P2 |
 | Code / deploy | **Skipped** | Nothing meaningful to ship |
+
+## CI-043 Split data face restore — 30 Nov 2026 ~14:55 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Unit: `campaign-card-actions.test.mjs` | **Pass** | showSplit on face; not in More |
+| `npm run build` | **Pass** | → `index-CaCUgxVK.js` |
+| Secrets / credits / send | **Pass** | Frontend-only visibility + copy |
+| `base44 deploy -y --build` | **Pass** | Live `index-CaCUgxVK.js` · Split data · Push to one · Split & assign |

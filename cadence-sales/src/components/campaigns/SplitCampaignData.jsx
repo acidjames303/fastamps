@@ -225,7 +225,8 @@ export default function SplitCampaignData({
               Share “{campaign?.name}” across the team
             </h3>
             <p className="mt-1 text-sm text-slate-500">
-              Split by territory, industry, evenly, or describe it in plain English.
+              Pick callers, choose Even / 50-50 (or territory, industry, dictate) — Cadence assigns
+              each pile straight into their Dialer / Today queue. No separate push needed.
             </p>
           </div>
           <button type="button" onClick={onClose} className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
@@ -370,13 +371,14 @@ export default function SplitCampaignData({
             {error && <p className="text-sm text-rose-600">{error}</p>}
             {result && !error && (
               <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-                Split applied — {result.created || 0} new, {result.updated || 0} moved
+                Assigned into caller queues — {result.created || 0} new, {result.updated || 0} moved
                 {result.per_user
                   ? ` · ${Object.entries(result.per_user).map(([id, count]) => {
                     const name = callers.find((c) => c.user_id === id)?.full_name || "Caller";
                     return `${name} ${count}`;
                   }).join(", ")}`
                   : ""}
+                . They can dial from Today / Dialer.
               </p>
             )}
 
@@ -388,7 +390,7 @@ export default function SplitCampaignData({
                 onClick={apply}
               >
                 {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Split className="mr-2 h-4 w-4" />}
-                Split data
+                {selected.length > 1 ? "Split & assign to callers" : "Assign to caller"}
               </Button>
             </div>
           </div>

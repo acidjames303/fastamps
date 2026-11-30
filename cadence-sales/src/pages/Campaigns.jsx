@@ -581,6 +581,20 @@ export default function Campaigns() {
                                 <Users className="w-4 h-4 mr-1" /> Contacts
                               </Button>
                             )}
+                            {slots.showSplit && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="rounded-full h-9"
+                                onClick={() => setSplitFor(c)}
+                                disabled={!callers.length}
+                                title={callers.length
+                                  ? "Split 50/50 (or by territory/industry) into multiple callers’ queues"
+                                  : "Invite callers on Team first"}
+                              >
+                                <Split className="w-4 h-4 mr-1" /> Split data
+                              </Button>
+                            )}
                             {slots.showPush && (
                               <Button
                                 size="sm"
@@ -588,9 +602,9 @@ export default function Campaigns() {
                                 className="rounded-full h-9"
                                 onClick={() => { setPushFor(c); setPushCaller(callers[0]?.user_id || ""); }}
                                 disabled={!callers.length}
-                                title={callers.length ? "Push into an SDR account" : "Invite a caller on Team first"}
+                                title={callers.length ? "Push the whole campaign to one caller" : "Invite a caller on Team first"}
                               >
-                                <Users className="w-4 h-4 mr-1" /> Push to team
+                                <Users className="w-4 h-4 mr-1" /> Push to one
                               </Button>
                             )}
                             {slots.more.length > 0 && (
@@ -603,14 +617,6 @@ export default function Campaigns() {
                                 <DropdownMenuContent align="start" className="w-56">
                                   <DropdownMenuLabel className="text-xs text-slate-400">More actions</DropdownMenuLabel>
                                   <DropdownMenuSeparator />
-                                  {slots.more.includes("split") && (
-                                    <DropdownMenuItem
-                                      disabled={!callers.length}
-                                      onSelect={() => setSplitFor(c)}
-                                    >
-                                      <Split className="w-4 h-4 mr-2" /> Split data
-                                    </DropdownMenuItem>
-                                  )}
                                   {slots.more.includes("open") && (
                                     <DropdownMenuItem asChild>
                                       <Link to={`/target-lists/${c.id}`}>
@@ -677,8 +683,10 @@ export default function Campaigns() {
       {pushFor && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4">
-            <h3 className="font-semibold text-slate-900">Push “{pushFor.name}” to a caller</h3>
-            <p className="text-sm text-slate-500">Adds the campaign to their queue so they can dial it from Today / Dialer.</p>
+            <h3 className="font-semibold text-slate-900">Push “{pushFor.name}” to one caller</h3>
+            <p className="text-sm text-slate-500">
+              Gives the whole campaign to a single person. For a 50/50 (or territory) split across several callers, use <strong>Split data</strong> instead.
+            </p>
             {pushBusy && <PushProgress label="Pushing campaign and its companies…" />}
             <select
               className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
