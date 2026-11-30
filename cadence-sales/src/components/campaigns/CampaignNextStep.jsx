@@ -1,12 +1,13 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Phone, Target, Upload, Users } from "lucide-react";
+import { ArrowRight, Phone, Split, Target, Upload, Users } from "lucide-react";
 import { campaignNextAction } from "@/lib/campaignNextAction";
 
 const ICONS = {
   add_companies: Upload,
   find_contacts: Target,
+  split_team: Split,
   activate: Users,
   start_calling: Phone,
   waiting_companies: Target,
@@ -20,7 +21,10 @@ export default function CampaignNextStep({
   contacts = 0,
   canProspect = false,
   isManager = false,
+  callerCount = 0,
+  assignedCallerCount = 0,
   onActivate,
+  onSplit,
   activating = false,
 }) {
   const navigate = useNavigate();
@@ -31,8 +35,16 @@ export default function CampaignNextStep({
     canProspect,
     isManager,
     campaignId: campaign?.id || "",
+    callerCount,
+    assignedCallerCount,
   });
   const Icon = ICONS[next.id] || ArrowRight;
+
+  const runPrimary = () => {
+    if (next.action === "activate") onActivate?.(campaign);
+    else if (next.action === "split") onSplit?.(campaign);
+    else if (next.href) navigate(next.href);
+  };
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
@@ -47,25 +59,18 @@ export default function CampaignNextStep({
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        {next.action === "activate" ? (
+        {(next.action || next.href) && next.label && (
           <Button
             size="sm"
-            disabled={activating}
-            onClick={() => onActivate?.(campaign)}
+            disabled={activating && next.action === "activate"}
+            onClick={runPrimary}
             className="rounded-full bg-emerald-600 hover:bg-emerald-500"
           >
-            {activating ? "Activating…" : next.label}
+            {activating && next.action === "activate" ? "Activating…" : next.label}
+            {next.href && <ArrowRight className="ml-1 h-3.5 w-3.5" />}
           </Button>
-        ) : next.href ? (
-          <Button
-            size="sm"
-            onClick={() => navigate(next.href)}
-            className="rounded-full bg-emerald-600 hover:bg-emerald-500"
-          >
-            {next.label} <ArrowRight className="ml-1 h-3.5 w-3.5" />
-          </Button>
-        ) : null}
-        {next.secondaryHref && (
+        )}
+        {next.secondaryHref && next.secondaryLabel && (
           <Button
             size="sm"
             variant="outline"
@@ -73,6 +78,17 @@ export default function CampaignNextStep({
             className="rounded-full border-emerald-300 bg-white"
           >
             {next.secondaryLabel}
+          </Button>
+        )}
+        {next.secondaryAction === "activate" && !next.secondaryHref && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={activating}
+            onClick={() => onActivate?.(campaign)}
+            className="rounded-full border-emerald-300 bg-white"
+          >
+            {activating ? "Activating…" : (next.secondaryLabel || "Activate")}
           </Button>
         )}
       </div>

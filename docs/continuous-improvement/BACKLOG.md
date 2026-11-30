@@ -1,6 +1,6 @@
 # Cadence continuous improvement backlog
 
-**Updated:** 30 Nov 2026 ~14:55 (Europe/London)  
+**Updated:** 30 Nov 2026 ~15:10 (Europe/London)  
 Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **P3** optional
 
 ## Active
@@ -54,6 +54,7 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | CI-041 | P2 | Remove duplicate Enrich from Find prospects brief `<details>` (table Enrich remains) | Done · live `index-D-9MX2NG.js` |
 | CI-042 | P2 | Grow panel — one primary search CTA; Replace demoted to ghost | Done · live `index-MvCkPw1s.js` |
 | CI-043 | P1 | Restore Split data on campaign face + clarify 50/50 assigns into caller queues | Done · live `index-CaCUgxVK.js` |
+| CI-044 | P1 | Recommend Split across team when 2+ callers and not yet multi-assigned | Done · live `index-DqSV_3LX.js` |
 
 ## Parking lot
 

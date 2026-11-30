@@ -39,6 +39,37 @@ import { campaignNextAction, todayNextAction } from "../src/lib/campaignNextActi
 }
 
 {
+  const next = campaignNextAction({
+    companies: 12,
+    contacts: 40,
+    status: "active",
+    canProspect: true,
+    isManager: true,
+    campaignId: "c1",
+    callerCount: 2,
+    assignedCallerCount: 0,
+  });
+  assert.equal(next.id, "split_team");
+  assert.equal(next.action, "split");
+  assert.equal(next.secondaryLabel, "Start calling");
+}
+
+{
+  const next = campaignNextAction({
+    companies: 12,
+    contacts: 40,
+    status: "draft",
+    canProspect: true,
+    isManager: true,
+    campaignId: "c1",
+    callerCount: 2,
+    assignedCallerCount: 1,
+  });
+  assert.equal(next.id, "split_team");
+  assert.equal(next.secondaryAction, "activate");
+}
+
+{
   const next = todayNextAction({ dueNow: 3, overdue: 1 });
   assert.equal(next.kind, "call");
   assert.equal(next.id, "continue_calling");

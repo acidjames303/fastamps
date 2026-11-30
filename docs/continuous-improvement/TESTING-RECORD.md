@@ -253,3 +253,12 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | `npm run build` | **Pass** | → `index-CaCUgxVK.js` |
 | Secrets / credits / send | **Pass** | Frontend-only visibility + copy |
 | `base44 deploy -y --build` | **Pass** | Live `index-CaCUgxVK.js` · Split data · Push to one · Split & assign |
+
+## CI-044 Recommend Split next — 30 Nov 2026 ~15:10 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Unit: `campaign-next-action.test.mjs` | **Pass** | split_team when callerCount≥2 |
+| `npm run build` | **Pass** | → `index-DqSV_3LX.js` |
+| Secrets / credits | **Pass** | Frontend-only |
+| `base44 deploy -y --build` | **Pass** | Live `index-DqSV_3LX.js` · Split across team |

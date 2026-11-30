@@ -526,3 +526,13 @@ James: split between callers fifty-fifty, then into their accounts. Feature exis
 Frontend-only. Rollback SHA: `e90eb66`. Live `index-CaCUgxVK.js`.
 
 **Next:** CI-035 owner mailbox · report further friction.
+
+---
+
+## CI-044 — 30 Nov 2026 ~15:10 (Europe/London)
+
+**Recommended next → Split across team** when a manager has 2+ callers and the campaign is not yet multi-assigned. Opens the same Split modal (Even/50-50). Secondary: Activate or Start calling.
+
+Frontend-only. Rollback SHA: `67db470`. Live `index-DqSV_3LX.js`.
+
+**Next:** CI-035 owner mailbox.

@@ -545,8 +545,15 @@ export default function Campaigns() {
                         contacts={contactsIn(c)}
                         canProspect={canProspect}
                         isManager={isManager}
+                        callerCount={callers.length}
+                        assignedCallerCount={new Set(
+                          assignments
+                            .filter((a) => a.campaign_id === c.id && a.assigned_user_id)
+                            .map((a) => a.assigned_user_id),
+                        ).size}
                         activating={statusBusy === c.id}
                         onActivate={toggleStatus}
+                        onSplit={(campaign) => setSplitFor(campaign)}
                       />
 
                       {(() => {

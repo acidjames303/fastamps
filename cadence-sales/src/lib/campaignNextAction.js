@@ -8,11 +8,14 @@ export function campaignNextAction({
   canProspect = false,
   isManager = false,
   campaignId = "",
+  callerCount = 0,
+  assignedCallerCount = 0,
 } = {}) {
   const prospectHref = `/campaigns?tab=prospect&campaign=${encodeURIComponent(campaignId)}`;
   const importHref = `/campaigns?tab=prospect&import=1&campaign=${encodeURIComponent(campaignId)}`;
   const dialerHref = `/dialer?list=${encodeURIComponent(campaignId)}`;
   const contactsHref = `/contacts?campaign=${encodeURIComponent(campaignId)}`;
+  const terminal = ["completed", "archived"].includes(status);
 
   if (!companies) {
     if (canProspect) {
@@ -50,7 +53,21 @@ export function campaignNextAction({
     };
   }
 
-  if (isManager && status !== "active" && !["completed", "archived"].includes(status)) {
+  // Multi-caller campaigns: guide managers to Even/50-50 before they only Push to one.
+  if (isManager && !terminal && callerCount >= 2 && assignedCallerCount < 2) {
+    return {
+      id: "split_team",
+      label: "Split across team",
+      detail: "Even / 50-50 (or territory) into each caller’s Dialer queue",
+      href: null,
+      action: "split",
+      secondaryHref: status === "active" ? dialerHref : null,
+      secondaryLabel: status === "active" ? "Start calling" : "Activate",
+      secondaryAction: status !== "active" ? "activate" : null,
+    };
+  }
+
+  if (isManager && status !== "active" && !terminal) {
     return {
       id: "activate",
       label: "Activate to dial",
