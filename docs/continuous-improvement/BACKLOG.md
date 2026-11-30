@@ -1,6 +1,6 @@
 # Cadence continuous improvement backlog
 
-**Updated:** 30 Nov 2026 ~17:05 (Europe/London)  
+**Updated:** 30 Nov 2026 ~17:45 (Europe/London)  
 Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **P3** optional
 
 ## Active
@@ -58,6 +58,7 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | CI-044 | P1 | Recommend Split across team when 2+ callers and not yet multi-assigned | Done · live `index-DqSV_3LX.js` |
 | CI-045 | P1 | Weighted %/days split, industry map, TPS push block, BDM live account edit | Done · live `index-Dw7iD2I_.js` |
 | CI-045b | P1 | Contact-level TPS red + DNC tag, filters, safe/unsafe Excel export, push-to-caller path | Done · live `index-Dw7iD2I_.js` |
+| CI-045c | P2 | TPS export accuracy (listed ≠ all contacts DNC) + More options export menu | Done · live `index-zRMKJy0l.js` |
 
 ## Parking lot
 

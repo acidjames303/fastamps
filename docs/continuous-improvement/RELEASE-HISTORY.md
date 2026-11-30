@@ -555,3 +555,17 @@ James: push prospecting into caller accounts, inspect activity/missing data, add
 Live `index-Dw7iD2I_.js`. `screenProspectsTps` redeployed (auto DNC on listed Contacts).
 
 **Next:** CI-035 owner mailbox · CI-046 Dialer TPS banner.
+
+---
+
+## CI-045c — 30 Nov 2026 ~17:45 (Europe/London)
+
+**TPS export accuracy + toolbar declutter.**
+
+- **Listed** = number on UK TPS/CTPS register; **Do not call** = do not dial that number (listed ⇒ DNC). Company switchboard listed no longer marks every contact as DNC when their mobile/direct is clear.
+- Safe / do-not-call Excel packs + full CSV use plain-English call status columns; legend in Excel.
+- Prospecting toolbar: **Enrich** + **More options** (Export all, Phone audit, TPS packs) — restores full export set without four side-by-side buttons.
+
+Live `index-zRMKJy0l.js`.
+
+**Next:** CI-035 owner mailbox · CI-046 Dialer TPS banner.

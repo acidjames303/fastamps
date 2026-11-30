@@ -2,9 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { Loader2, Sparkles, ChevronDown, Wand2, Trash2, ArrowRight, Pencil, Check, Save, Plus, Search, Send, Download } from "lucide-react";
-import { downloadProspectPhoneAuditCsv } from "@/lib/prospectPhoneAuditExport";
-import { downloadTpsCsv, downloadTpsExcel } from "@/lib/tpsExport";
+import { Loader2, Sparkles, ChevronDown, Wand2, Trash2, ArrowRight, Pencil, Check, Save, Plus, Search, Send } from "lucide-react";
 import { screeningState } from "@/lib/screeningStatus";
 import BriefInput from "@/components/prospecting/BriefInput";
 import CompanyInput from "@/components/prospecting/CompanyInput";
@@ -27,7 +25,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { filterCallableProspectIds, pushProspectsToTargetList } from "@/lib/prospectPush";
 import { emailFlags } from "@/lib/emailDisplay";
 import PushProgress from "@/components/PushProgress";
-import CampaignExportButton from '@/components/campaigns/CampaignExportButton';
+import ProspectExportMenu from "@/components/prospecting/ProspectExportMenu";
 import CampaignBriefEditor from '@/components/campaigns/CampaignBriefEditor';
 import DataReadinessPanel from '@/components/campaigns/DataReadinessPanel';
 import ReviewQueuePanel from '@/components/campaigns/ReviewQueuePanel';
@@ -1110,62 +1108,6 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <CampaignExportButton listId={listId} />
-                  {prospects.length > 0 && (
-                    <Button
-                      variant="outline"
-                      className="rounded-full border-slate-300"
-                      onClick={() => downloadProspectPhoneAuditCsv(
-                        selected.length ? prospects.filter((p) => selected.includes(p.id)) : prospects,
-                        `cadence-phone-audit-${new Date().toISOString().slice(0, 10)}.csv`,
-                      )}
-                      title="Import mobile vs Lusha mobile side by side"
-                    >
-                      <Download className="w-4 h-4 mr-2" /> Phone audit CSV
-                    </Button>
-                  )}
-                  {safeProspects.length > 0 && (
-                    <Button
-                      variant="outline"
-                      className="rounded-full border-emerald-300 text-emerald-800"
-                      onClick={() => downloadTpsExcel(
-                        selected.length ? prospects.filter((p) => selected.includes(p.id)) : prospects,
-                        "safe",
-                        `cadence-safe-to-call-${new Date().toISOString().slice(0, 10)}.xls`,
-                      )}
-                      title="Download only TPS-clear contacts for callers"
-                    >
-                      <Download className="w-4 h-4 mr-2" /> Export safe to call
-                    </Button>
-                  )}
-                  {listedProspects.length > 0 && (
-                    <Button
-                      variant="outline"
-                      className="rounded-full border-rose-300 text-rose-800"
-                      onClick={() => downloadTpsExcel(
-                        selected.length ? prospects.filter((p) => selected.includes(p.id)) : prospects,
-                        "listed",
-                        `cadence-do-not-call-tps-${new Date().toISOString().slice(0, 10)}.xls`,
-                      )}
-                      title="Download TPS/CTPS-listed contacts — unsafe numbers in red for the client"
-                    >
-                      <Download className="w-4 h-4 mr-2" /> Export do-not-call (red)
-                    </Button>
-                  )}
-                  {(safeProspects.length > 0 || listedProspects.length > 0) && (
-                    <Button
-                      variant="ghost"
-                      className="rounded-full text-slate-600"
-                      onClick={() => downloadTpsCsv(
-                        selected.length ? prospects.filter((p) => selected.includes(p.id)) : prospects,
-                        "all",
-                        `cadence-tps-full-${new Date().toISOString().slice(0, 10)}.csv`,
-                      )}
-                      title="Full CSV with TPS columns (⚠ marks unsafe numbers)"
-                    >
-                      <Download className="w-4 h-4 mr-2" /> TPS full CSV
-                    </Button>
-                  )}
                   {listId && (
                     <Button
                       onClick={openEnrichDialog}
@@ -1175,6 +1117,13 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
                       <Sparkles className="w-4 h-4 mr-2" /> Enrich {selected.length ? selected.length + " selected" : "all"}
                     </Button>
                   )}
+                  <ProspectExportMenu
+                    listId={listId}
+                    prospects={prospects}
+                    selectedIds={selected}
+                    safeCount={safeProspects.length}
+                    listedCount={listedProspects.length}
+                  />
                   {safeProspects.length > 0 && (
                     <button
                       onClick={() => setSelected(safeProspects.map((p) => p.id))}

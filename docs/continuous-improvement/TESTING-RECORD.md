@@ -275,3 +275,11 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | Secrets / TPS of customer numbers | **Pass** | No live screen invoke in tests |
 | `base44 deploy -y --build` | **Pass** | Live `index-Dw7iD2I_.js` · Export safe / do-not-call · Do not call — TPS/CTPS · Push into a campaign |
 | Live bundle strings | **Pass** | cadence.smartfunction.io serves listed strings |
+
+## CI-045c TPS export fix + More options — 30 Nov 2026 ~17:45 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Unit: `tps-export.test.mjs` | **Pass** | switchboard-only ≠ contact DNC; clear personal numbers stay safe |
+| `npm run build` | **Pass** | → `index-zRMKJy0l.js` |
+| `base44 deploy` + site `--publish` | **Pass** | Live More options · Safe to call (Excel) · Do not call — TPS/CTPS (red) |

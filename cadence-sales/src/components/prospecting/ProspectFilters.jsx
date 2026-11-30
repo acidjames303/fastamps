@@ -12,9 +12,9 @@ const FILTERS = [
   { key: "no_email", label: "No email", icon: Mail },
   { key: "missing_phone", label: "Missing phone", icon: Phone },
   { key: "complete", label: "Complete", icon: CheckCircle2 },
-  { key: "screened_safe", label: "Callable (TPS clear)", icon: ShieldCheck },
-  { key: "screened_listed", label: "Cannot call (TPS)", icon: PhoneOff },
-  { key: "screened_unchecked", label: "TPS unchecked", icon: CircleSlash },
+  { key: "screened_safe", label: "Safe to call", icon: ShieldCheck },
+  { key: "screened_listed", label: "Do not call (TPS/CTPS)", icon: PhoneOff },
+  { key: "screened_unchecked", label: "Not TPS checked", icon: CircleSlash },
 ];
 
 // Checks if a prospect only has a generic company inbox, not a personal email.
