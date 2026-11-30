@@ -9,6 +9,33 @@ import ProspectPersonCard from "./ProspectPersonCard";
 import { emailFlags } from "@/lib/emailDisplay";
 import { isUkMobileNumber } from "@/lib/enrichmentRun";
 import { shouldExpandPhoneCandidates } from "@/lib/prospectPhoneSignals";
+import { isNumberListed } from "@/lib/contactScreening";
+
+function SwitchboardLink({ prospect }) {
+  const board = prospect?.landline || prospect?.company_phone;
+  if (!board) return null;
+  const listed = isNumberListed(prospect, board);
+  return (
+    <a
+      href={`tel:${board.replace(/\s+/g, "")}`}
+      title={listed
+        ? "Company switchboard is on TPS/CTPS — do not dial this number"
+        : "Company switchboard"}
+      className={`text-xs flex items-center gap-1 ${
+        listed
+          ? "font-semibold text-rose-700 hover:text-rose-800"
+          : "text-slate-600 hover:text-emerald-600"
+      }`}
+    >
+      <Phone className="w-3 h-3" /> Switchboard · {board}
+      {listed ? (
+        <span className="rounded-full border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold">
+          Do not call
+        </span>
+      ) : null}
+    </a>
+  );
+}
 
 const statusStyle = {
   enriched: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -137,11 +164,7 @@ export default function ProspectTable({ prospects, selected, setSelected, onEnri
                   <p className="font-medium text-slate-900">{p.company_name}</p>
                   <p className="text-xs text-slate-400">{[p.industry, p.employee_range, p.location].filter(Boolean).join(" · ")}</p>
                 </div>
-                {p.landline && (
-                  <a href={`tel:${p.landline.replace(/\s+/g, '')}`} className="text-xs text-slate-600 flex items-center gap-1 hover:text-emerald-600">
-                    <Phone className="w-3 h-3" /> Switchboard · {p.landline}
-                  </a>
-                )}
+                <SwitchboardLink prospect={p} />
                 <p className="text-[11px] text-slate-500">
                   {contacts.length} people · {mobileCount} mobile{mobileCount === 1 ? "" : "s"} · {emailCount} email{emailCount === 1 ? "" : "s"}
                 </p>
@@ -261,11 +284,7 @@ export default function ProspectTable({ prospects, selected, setSelected, onEnri
                  </div>
               </div>
 
-              {p.landline && (
-                <a href={`tel:${p.landline.replace(/\s+/g, '')}`} className="text-xs text-slate-600 flex items-center gap-1 hover:text-emerald-600">
-                  <Phone className="w-3 h-3" /> Switchboard · {p.landline}
-                </a>
-              )}
+              <SwitchboardLink prospect={p} />
 
               <ScreeningBadge prospect={p} />
 

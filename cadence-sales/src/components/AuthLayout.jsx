@@ -1,9 +1,6 @@
 import React from "react";
 import { Image } from "@/components/ui/image";
-
-// The C is transparent; the green dot's navy surround notches its lower arm.
-const BRAND_MARK =
-  "https://base44.app/api/apps/6a7338f6106b1962aa31c00a/files/mp/public/6a7338f6106b1962aa31c00a/5606003d7bbef2bc951b6b144bb5e90e_cadence-transparent-notch-v5.svg"; // pragma: allowlist secret
+import { CADENCE_LOGO_URL } from "@/lib/brand";
 
 export default function AuthLayout({ title, subtitle, footer, children }) {
   return (
@@ -11,7 +8,7 @@ export default function AuthLayout({ title, subtitle, footer, children }) {
       <div className="w-full max-w-md">
         <div className="text-center mb-10">
           <Image
-            src={BRAND_MARK}
+            src={CADENCE_LOGO_URL}
             alt="Cadence"
             className="inline-block w-14 h-14 rounded-xl mb-4 shadow-sm"
           />

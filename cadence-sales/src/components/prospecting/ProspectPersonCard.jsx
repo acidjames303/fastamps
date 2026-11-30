@@ -72,7 +72,10 @@ export default function ProspectPersonCard({ contact, prospect = null }) {
           {title ? <p className="text-xs text-slate-600 mt-0.5">{title}</p> : null}
         </div>
         {blocked ? (
-          <span className="inline-flex items-center gap-1 rounded-full border border-rose-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-rose-700">
+          <span
+            title="This person's mobile or direct dial is on the UK TPS/CTPS register. Do not dial their red number. Other people at the company may still be safe to call."
+            className="inline-flex cursor-help items-center gap-1 rounded-full border border-rose-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-rose-700"
+          >
             <PhoneOff className="h-3 w-3" /> Do not call — TPS/CTPS
           </span>
         ) : null}

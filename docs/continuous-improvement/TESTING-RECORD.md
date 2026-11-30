@@ -283,3 +283,12 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | Unit: `tps-export.test.mjs` | **Pass** | switchboard-only ≠ contact DNC; clear personal numbers stay safe |
 | `npm run build` | **Pass** | → `index-zRMKJy0l.js` |
 | `base44 deploy` + site `--publish` | **Pass** | Live More options · Safe to call (Excel) · Do not call — TPS/CTPS (red) |
+
+## CI-045d / CI-046 / branded loading — 30 Nov 2026 ~18:40 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Unit: `prospect-held-numbers.test.mjs` | **Pass** | listed switchboard surfaces without ContactPhone |
+| Unit: `dialer-compliance.test.mjs` | **Pass** | DNC / TPS notes block dial |
+| `npm run build` | **Pass** | branded boot + TPS UI |
+| Live strings | **Pass** | `index-BOFbWUmq.js` · Loading Cadence · Has TPS/CTPS numbers · No numbers held for this company · Skip to next account |

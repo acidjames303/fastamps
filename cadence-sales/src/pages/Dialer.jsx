@@ -26,6 +26,12 @@ import { isUkMobile } from "@/lib/companyContactFilters";
 import { resolvePrimaryOutcomeCode } from "@/lib/outcomeRules";
 import { buildLeadSheetPrefill, prefilledFieldKeys } from "@/lib/leadSheet";
 import { createLeadSheetDraft } from "@/lib/leadSheetApi";
+import {
+  contactIsDoNotCall,
+  contactIsUndialable,
+  dialBlockReason,
+  partitionDialContacts,
+} from "@/lib/dialerCompliance";
 
 // Outcomes that mean a real lead: the lead sheet is drafted automatically.
 const LEAD_SHEET_OUTCOMES = [
@@ -418,15 +424,15 @@ export default function Dialer() {
         base44.entities.Contact.filter({ company_id: co.id, id: { $ne: '6afae4e89382d5a14f4bcae0' } }, "-updated_date", 50).catch(() => []),
         base44.entities.CompanyIntelligence.filter({ company_id: co.id }).catch(() => []),
       ]);
-      // Anyone flagged do not call has had their details removed, so they stay
-      // out of the calling list entirely and can never be dialled.
-      const blocked = (list || []).filter((c) => c.do_not_call || c.anonymised_at || c.deleted_at);
-      setSuppressedCount(blocked.length);
-      const callable = (list || []).filter((c) => !c.do_not_call && !c.anonymised_at && !c.deleted_at);
-      // Sort dialable decision-makers first, then least-recently-called.
-      const sorted = callable.slice().sort((a, b) => {
-        const aBad = ["bad", "dnc"].includes(a.number_status) || !a.phone ? 1 : 0;
-        const bBad = ["bad", "dnc"].includes(b.number_status) || !b.phone ? 1 : 0;
+      // Hard DNC (do_not_call / anonymised) never enter the dial list.
+      // Soft blocks (number_status dnc, TPS notes) stay visible but undialable.
+      const hardBlocked = (list || []).filter((c) => c.do_not_call || c.anonymised_at || c.deleted_at);
+      const visible = (list || []).filter((c) => !c.do_not_call && !c.anonymised_at && !c.deleted_at);
+      const softListed = visible.filter((c) => contactIsDoNotCall(c));
+      setSuppressedCount(hardBlocked.length + softListed.length);
+      const sorted = visible.slice().sort((a, b) => {
+        const aBad = contactIsUndialable(a) ? 1 : 0;
+        const bBad = contactIsUndialable(b) ? 1 : 0;
         if (aBad !== bBad) return aBad - bBad;
         const ta = a.last_called ? new Date(a.last_called).getTime() : 0;
         const tb = b.last_called ? new Date(b.last_called).getTime() : 0;
@@ -437,9 +443,15 @@ export default function Dialer() {
       // Auto-select the first dialable decision-maker, unless a specific contact was requested.
       const wanted = pendingContactRef.current;
       pendingContactRef.current = "";
-      const first = sorted.find((c) => !["bad", "dnc"].includes(c.number_status) && c.phone) || sorted[0] || null;
+      const { dialable } = partitionDialContacts(sorted);
+      const first = dialable[0] || sorted[0] || null;
       const matched = wanted ? sorted.find((c) => c.id === wanted) : null;
-      setSelectedContact(matched || first);
+      // Never auto-land on a TPS/DNC contact when a dialable peer exists.
+      setSelectedContact(
+        matched && !contactIsUndialable(matched) ? matched
+          : matched && !dialable.length ? matched
+          : first,
+      );
     } catch {
       // non-fatal — dialing still works without context
     } finally {
@@ -467,6 +479,10 @@ export default function Dialer() {
 
   const dial = async () => {
     if (!selectedContact?.phone) return;
+    if (contactIsUndialable(selectedContact)) {
+      setError(dialBlockReason(selectedContact) || "This number cannot be dialled.");
+      return;
+    }
     setError("");
     // Browser Voice SDK: call from the computer's mic/speaker directly.
     if (browserMode) {
@@ -749,6 +765,10 @@ export default function Dialer() {
 
   const onCall = browserMode ? voice.status === "in_call" : state === "in_call";
   const contact = selectedContact;
+  const dialBlocked = contactIsUndialable(contact);
+  const dialBlockLabel = dialBlockReason(contact);
+  const { dialable: dialableContacts } = partitionDialContacts(contacts);
+  const companyHasNoSafeDial = contacts.length > 0 && dialableContacts.length === 0;
   const companyLink = company.website
     ? (/^https?:\/\//i.test(company.website) ? company.website : `https://${company.website}`)
     : `https://www.google.com/search?q=${encodeURIComponent(company.name)}`;
@@ -798,10 +818,27 @@ export default function Dialer() {
           </p>
           {suppressedCount > 0 && (
             <p className="text-xs text-amber-300 mt-1">
-              {suppressedCount} {suppressedCount === 1 ? "contact" : "contacts"} marked do not call · details removed
+              {suppressedCount} {suppressedCount === 1 ? "contact" : "contacts"} on do-not-call / TPS-CTPS
             </p>
           )}
-          <p className="text-emerald-400 mt-1 text-lg font-medium">
+          {(dialBlocked || companyHasNoSafeDial) && (
+            <div className="mt-3 rounded-2xl border border-rose-400/40 bg-rose-500/15 px-3 py-2.5 space-y-2">
+              <p className="text-sm font-medium text-rose-200 inline-flex items-center gap-1.5">
+                <PhoneOff className="w-4 h-4 shrink-0" />
+                {companyHasNoSafeDial
+                  ? "No safe numbers at this account — skip to the next company"
+                  : (dialBlockLabel || "Do not call — TPS/CTPS")}
+              </p>
+              <Button
+                type="button"
+                onClick={() => advance()}
+                className="w-full rounded-full h-10 bg-rose-400 hover:bg-rose-300 text-slate-900 font-medium"
+              >
+                <SkipForward className="w-4 h-4 mr-2" /> Skip to next account
+              </Button>
+            </div>
+          )}
+          <p className={`mt-1 text-lg font-medium ${dialBlocked ? "text-rose-300" : "text-emerald-400"}`}>
             {contact?.phone || "—"}
           </p>
           {contact?.email && (
@@ -900,10 +937,11 @@ export default function Dialer() {
             {!onCall && !dialing ? (
               <Button
                 onClick={dial}
-                disabled={!contact?.phone || state === "idle" || !twilioLoaded || (!browserMode && twilioStatus?.connected && !twilioStatus.agentNumber)}
+                disabled={dialBlocked || !contact?.phone || state === "idle" || !twilioLoaded || (!browserMode && twilioStatus?.connected && !twilioStatus.agentNumber)}
+                title={dialBlocked ? dialBlockLabel : undefined}
                 className="rounded-full flex-1 h-12 bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-medium disabled:opacity-40"
               >
-                <><Phone className="w-4 h-4 mr-2" /> {browserMode ? "Dial via browser" : twilioStatus?.connected ? "Dial via Twilio" : "Dial"}</>
+                <><Phone className="w-4 h-4 mr-2" /> {dialBlocked ? "Blocked" : browserMode ? "Dial via browser" : twilioStatus?.connected ? "Dial via Twilio" : "Dial"}</>
               </Button>
             ) : (
               <Button

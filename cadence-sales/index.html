@@ -22,7 +22,18 @@
     <title>Cadence — Prospecting and calling before your CRM</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- First-paint branded splash before React mounts (replaced by CadenceLoading). -->
+      <div id="cadence-boot" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#f8fafc;font-family:ui-sans-serif,system-ui,sans-serif;z-index:9999">
+        <div style="position:relative;width:72px;height:72px">
+          <img src="https://base44.app/api/apps/6a7338f6106b1962aa31c00a/files/mp/public/6a7338f6106b1962aa31c00a/5606003d7bbef2bc951b6b144bb5e90e_cadence-transparent-notch-v5.svg" alt="Cadence" width="72" height="72" style="width:72px;height:72px;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.08)" /> <!-- pragma: allowlist secret -->
+          <span style="position:absolute;inset:-8px;border-radius:22px;border:2px solid rgba(16,185,129,.25);border-top-color:#059669;animation:cadence-spin 0.85s linear infinite"></span>
+        </div>
+        <p style="margin:20px 0 0;font-size:1.5rem;font-weight:600;letter-spacing:-0.02em;color:#0f172a">Cadence<span style="color:#059669">.</span></p>
+        <p style="margin:6px 0 0;font-size:0.875rem;color:#64748b">Loading Cadence…</p>
+      </div>
+      <style>@keyframes cadence-spin{to{transform:rotate(360deg)}}</style>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

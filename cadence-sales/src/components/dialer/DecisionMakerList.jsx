@@ -1,6 +1,7 @@
 import React from "react";
 import { Phone, PhoneOff, CheckCircle2, AlertCircle, Pencil, Smartphone } from "lucide-react";
 import LushaBadge, { isLushaSource } from "@/components/phones/LushaBadge";
+import { contactIsDoNotCall, contactIsUndialable } from "@/lib/dialerCompliance";
 
 // Selectable list of decision-maker Contacts under the current Company.
 // Clicking a row selects it as the person to dial. Reuses one
@@ -20,12 +21,15 @@ export default function DecisionMakerList({ contacts, selectedId, onSelect, onEd
     <div className="space-y-2">
       {contacts.map((c) => {
         const active = c.id === selectedId;
-        const undialable = ["bad", "dnc"].includes(c.number_status) || !c.phone;
+        const undialable = contactIsUndialable(c);
+        const tpsBlocked = contactIsDoNotCall(c);
         return (
           <div
             key={c.id}
             className={`flex items-stretch rounded-2xl border transition-colors ${
-              active
+              tpsBlocked
+                ? "border-rose-200 bg-rose-50/80"
+                : active
                 ? "border-slate-900 bg-slate-50"
                 : "border-slate-200 bg-white hover:border-slate-300"
             }`}
@@ -67,7 +71,11 @@ export default function DecisionMakerList({ contacts, selectedId, onSelect, onEd
                   <span className="text-amber-600">Called {c.call_count}×</span>
                 )}
                 {c.number_status === "bad" && <span className="text-rose-500">Bad number</span>}
-                {c.number_status === "dnc" && <span className="text-rose-500">Do not call</span>}
+                {tpsBlocked && (
+                  <span className="inline-flex items-center gap-0.5 rounded-full border border-rose-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">
+                    <PhoneOff className="h-3 w-3" /> Do not call — TPS/CTPS
+                  </span>
+                )}
               </div>
             </button>
             {onEdit && (

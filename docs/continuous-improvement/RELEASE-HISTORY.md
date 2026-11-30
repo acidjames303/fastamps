@@ -569,3 +569,15 @@ Live `index-Dw7iD2I_.js`. `screenProspectsTps` redeployed (auto DNC on listed Co
 Live `index-zRMKJy0l.js`.
 
 **Next:** CI-035 owner mailbox · CI-046 Dialer TPS banner.
+
+---
+
+## CI-045d + CI-046 + branded boot — 30 Nov 2026 ~18:40 (Europe/London)
+
+**TPS clarity on Prospecting + Dialer compliance + Cadence boot logo.**
+
+- Hover on TPS pills lists which numbers are listed; switchboard turns red when listed; “All held numbers” shows company switchboard/TPS rows (not “for this person”); empty copy → company.
+- Dialer: block dial on DNC/TPS contacts, rose banner + **Skip to next account**.
+- Boot/auth loading: Cadence logo + wordmark (replaces bare spinner); HTML first-paint splash too.
+
+**Next:** CI-035 owner mailbox.

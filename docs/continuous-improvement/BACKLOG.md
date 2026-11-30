@@ -1,6 +1,6 @@
 # Cadence continuous improvement backlog
 
-**Updated:** 30 Nov 2026 ~17:45 (Europe/London)  
+**Updated:** 30 Nov 2026 ~18:35 (Europe/London)  
 Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **P3** optional
 
 ## Active
@@ -8,7 +8,6 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | ID | Pri | Issue | Evidence | Impact | Status |
 |---|---|---|---|---|---|
 | CI-035 | P1 | Connect Gmail/Outlook OAuth + verify inbox preview | James | Real mailbox read | **Next** · owner action |
-| CI-046 | P2 | Dialer skip/banner for TPS-listed companies already pushed | James · compliance | Callers never dial listed | Ready |
 | CI-008 | P3 | Progressive disclosure polish on dense campaign screens | UX audit; generate tone/intent collapsed (CI-036) | Training burden | Parked · optional |
 
 ## Done (this branch)
@@ -59,6 +58,9 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | CI-045 | P1 | Weighted %/days split, industry map, TPS push block, BDM live account edit | Done · live `index-Dw7iD2I_.js` |
 | CI-045b | P1 | Contact-level TPS red + DNC tag, filters, safe/unsafe Excel export, push-to-caller path | Done · live `index-Dw7iD2I_.js` |
 | CI-045c | P2 | TPS export accuracy (listed ≠ all contacts DNC) + More options export menu | Done · live `index-zRMKJy0l.js` |
+| CI-045d | P2 | TPS pill hover, highlight listed switchboard, company held-numbers copy | Done · live `index-BOFbWUmq.js` |
+| CI-046 | P2 | Dialer skip/banner for TPS/DNC — block dial + skip CTA | Done · live `index-BOFbWUmq.js` |
+| CI-047 | P3 | Branded Cadence boot/auth loading (logo + wordmark) | Done · live `index-BOFbWUmq.js` |
 
 ## Parking lot
 
