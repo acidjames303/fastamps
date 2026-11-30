@@ -536,3 +536,22 @@ Frontend-only. Rollback SHA: `e90eb66`. Live `index-CaCUgxVK.js`.
 Frontend-only. Rollback SHA: `67db470`. Live `index-DqSV_3LX.js`.
 
 **Next:** CI-035 owner mailbox.
+
+---
+
+## CI-045 + CI-045b — 30 Nov 2026 ~17:05 (Europe/London)
+
+**BDM split/weights + contact-level TPS + push/export path.**
+
+James: push prospecting into caller accounts, inspect activity/missing data, add people; TPS must flag the contact/number (not only the company), red mobiles, Do not call tags, filters, export safe vs unsafe (red for client).
+
+- Weighted % / days split + industry map assign (`splitCampaignData`, `SplitCampaignData`, `assignCampaignCompanies`)
+- Push skips TPS-listed; panel “Push into a campaign / caller account” + Accounts link
+- Contact-level TPS: red numbers + Do not call tags (`contactScreening`, `ProspectPersonCard`, `PhoneCandidates`); filters use `screeningState`
+- Exports: safe-to-call Excel, do-not-call Excel (red cells), full TPS CSV (`tpsExport`)
+- Screening also marks matching live Contacts `do_not_call`
+- Campaign Accounts: add contact + Contacts company filter / assignment union
+
+Live `index-Dw7iD2I_.js`. `screenProspectsTps` redeployed (auto DNC on listed Contacts).
+
+**Next:** CI-035 owner mailbox · CI-046 Dialer TPS banner.

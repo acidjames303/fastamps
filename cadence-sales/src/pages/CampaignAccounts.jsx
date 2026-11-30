@@ -2,10 +2,11 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Loader2, RefreshCw, Building2, Users, StickyNote, Phone } from "lucide-react";
+import { ArrowLeft, Loader2, RefreshCw, Building2, Users, StickyNote, Phone, UserPlus } from "lucide-react";
 import EmailGatherBar from "@/components/campaigns/accounts/EmailGatherBar";
 import CallerNotesPanel from "@/components/campaigns/CallerNotesPanel";
 import Prospecting from "@/pages/Prospecting";
+import AddContactDialog from "@/components/dialer/AddContactDialog";
 
 // The campaign's accounts, in the one prospect table that owns them: same list,
 // same records, same filters, export, enrichment, TPS/CTPS screening and push.
@@ -16,6 +17,8 @@ export default function CampaignAccounts() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [addForCompany, setAddForCompany] = useState(null);
+  const [addCompanyId, setAddCompanyId] = useState("");
 
   const load = async () => {
     setLoading(true);
@@ -54,12 +57,52 @@ export default function CampaignAccounts() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" className="rounded-full" asChild>
+            <Link to={`/contacts?campaign=${encodeURIComponent(id)}`}>
+              <Users className="w-4 h-4 mr-1.5" /> Filter contacts
+            </Link>
+          </Button>
+          <Button variant="outline" size="sm" className="rounded-full" asChild>
             <Link to="/team"><Users className="w-4 h-4 mr-1.5" /> Callers</Link>
           </Button>
           <Button variant="ghost" size="icon" onClick={load} title="Refresh" disabled={loading}>
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/50 p-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-emerald-900">Add a person to a live account</p>
+          <p className="text-xs text-emerald-800">
+            New contacts join this campaign automatically. If the account is already split to a caller, it lands in their queue.
+          </p>
+        </div>
+        <select
+          value={addCompanyId}
+          onChange={(e) => setAddCompanyId(e.target.value)}
+          className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-sm text-slate-700 max-w-[16rem]"
+        >
+          <option value="">Choose company…</option>
+          {(accounts || []).map((account) => (
+            <option key={account.id || account.company_id} value={account.id || account.company_id}>
+              {account.name || account.company_name}
+            </option>
+          ))}
+        </select>
+        <Button
+          size="sm"
+          className="rounded-full bg-emerald-600 hover:bg-emerald-500"
+          disabled={!addCompanyId}
+          onClick={() => {
+            const account = (accounts || []).find((row) => (row.id || row.company_id) === addCompanyId);
+            setAddForCompany({
+              id: addCompanyId,
+              name: account?.name || account?.company_name || "Company",
+            });
+          }}
+        >
+          <UserPlus className="w-4 h-4 mr-1.5" /> Add contact
+        </Button>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -75,6 +118,17 @@ export default function CampaignAccounts() {
 
       <EmailGatherBar accounts={accounts} campaignName={data?.campaign?.name} />
       <CallerNotesPanel accounts={accounts} />
+
+      <AddContactDialog
+        open={!!addForCompany}
+        company={addForCompany}
+        campaignId={id}
+        onClose={() => setAddForCompany(null)}
+        onAdded={() => {
+          setAddForCompany(null);
+          load();
+        }}
+      />
     </div>
   );
 }

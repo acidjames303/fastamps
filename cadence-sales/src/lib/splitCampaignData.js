@@ -101,6 +101,71 @@ export function splitEven(accounts = [], userIds = []) {
   return piles;
 }
 
+/** Normalise caller weights (percent or days) so they sum to 1. */
+export function normaliseWeights(weightRows = []) {
+  const rows = (weightRows || [])
+    .map((row) => ({
+      userId: row.userId || row.user_id,
+      weight: Math.max(0, Number(row.weight) || 0),
+    }))
+    .filter((row) => row.userId);
+  const total = rows.reduce((sum, row) => sum + row.weight, 0);
+  if (!rows.length) return [];
+  if (total <= 0) {
+    const even = 1 / rows.length;
+    return rows.map((row) => ({ userId: row.userId, weight: even, share: even }));
+  }
+  return rows.map((row) => ({
+    userId: row.userId,
+    weight: row.weight,
+    share: row.weight / total,
+  }));
+}
+
+/**
+ * Weighted split — e.g. 60/40 or days worked 3 vs 4.
+ * Largest remainder method so quotas are integers that sum to account count.
+ */
+export function splitByWeights(accounts = [], weightRows = []) {
+  const normalised = normaliseWeights(weightRows);
+  if (!normalised.length) return [];
+  const n = (accounts || []).length;
+  const quotas = normalised.map((row) => {
+    const exact = row.share * n;
+    return { userId: row.userId, share: row.share, floor: Math.floor(exact), frac: exact - Math.floor(exact), target: 0 };
+  });
+  let assigned = quotas.reduce((sum, row) => sum + row.floor, 0);
+  let remaining = n - assigned;
+  quotas
+    .slice()
+    .sort((a, b) => b.frac - a.frac)
+    .forEach((row) => {
+      if (remaining <= 0) return;
+      row.target = row.floor + 1;
+      remaining -= 1;
+    });
+  quotas.forEach((row) => {
+    if (!row.target) row.target = row.floor;
+  });
+
+  const piles = quotas.map((row) => ({
+    userId: row.userId,
+    accounts: [],
+    weight: row.share,
+    target: row.target,
+  }));
+  let cursor = 0;
+  for (const pile of piles) {
+    pile.accounts = accounts.slice(cursor, cursor + pile.target);
+    cursor += pile.target;
+  }
+  // Safety: any leftover from rounding goes to the first pile.
+  if (cursor < accounts.length && piles.length) {
+    piles[0].accounts.push(...accounts.slice(cursor));
+  }
+  return piles;
+}
+
 // Assign whole buckets to callers in round-robin (keeps territories/industries together).
 export function assignBucketsRoundRobin(buckets = [], userIds = []) {
   const ids = (userIds || []).filter(Boolean);
@@ -110,6 +175,31 @@ export function assignBucketsRoundRobin(buckets = [], userIds = []) {
     const pile = piles[index % piles.length];
     pile.buckets.push({ id: bucket.id, label: bucket.label, count: bucket.accounts.length });
     pile.accounts.push(...bucket.accounts);
+  });
+  return piles;
+}
+
+// Map named industries/verticals onto selected callers, e.g.
+// [{ userId, industries: ['Finance','Energy'] }, ...]
+export function assignByIndustryMap(accounts = [], industryMap = []) {
+  const piles = (industryMap || []).map((row) => ({
+    userId: row.userId || row.user_id,
+    accounts: [],
+    industries: (row.industries || []).map((label) => normaliseIndustry(label).toLowerCase()),
+  }));
+  const claimed = new Set();
+  for (const account of accounts) {
+    const key = normaliseIndustry(account.industry).toLowerCase();
+    const pile = piles.find((row) => (row.industries || []).includes(key));
+    if (pile) {
+      pile.accounts.push(account);
+      claimed.add(account.id || account.company_id);
+    }
+  }
+  const leftovers = accounts.filter((account) => !claimed.has(account.id || account.company_id));
+  leftovers.forEach((account, index) => {
+    if (!piles.length) return;
+    piles[index % piles.length].accounts.push(account);
   });
   return piles;
 }
@@ -155,6 +245,31 @@ export function parseSplitInstruction(text = "", callers = []) {
   if (/\b(50\s*\/?\s*50|fifty[-\s]?fifty|even|half\s+and\s+half|split\s+evenly|equal)\b/i.test(lower)) {
     return { mode: "even", confidence: "rule" };
   }
+
+  // "60/40", "70-30", "3 days / 4 days", "60% Aileen 40% Malcolm"
+  const ratioMatch = lower.match(/(\d{1,2})\s*[\/:]\s*(\d{1,2})(?:\s*[\/:]\s*(\d{1,2}))?/);
+  const daysMatch = lower.match(/(\d+)\s*days?[^\d]+(\d+)\s*days?(?:[^\d]+(\d+)\s*days?)?/i);
+  const percentHits = [...lower.matchAll(/(\d{1,2})\s*%/g)].map((m) => Number(m[1]));
+  if ((ratioMatch || daysMatch || percentHits.length >= 2) && names.length >= 2) {
+    let weights = [];
+    if (daysMatch) {
+      weights = [Number(daysMatch[1]), Number(daysMatch[2]), daysMatch[3] ? Number(daysMatch[3]) : null].filter((n) => n != null);
+    } else if (ratioMatch) {
+      weights = [Number(ratioMatch[1]), Number(ratioMatch[2]), ratioMatch[3] ? Number(ratioMatch[3]) : null].filter((n) => n != null);
+    } else {
+      weights = percentHits.slice(0, names.length);
+    }
+    while (weights.length < names.length) weights.push(weights[weights.length - 1] || 1);
+    return {
+      mode: "weighted",
+      confidence: "rule",
+      weightMap: names.slice(0, weights.length).map((person, index) => ({
+        userId: person.userId,
+        weight: weights[index],
+      })),
+    };
+  }
+
   if (/\b(industr(y|ies)|sector|vertical)\b/i.test(lower)) {
     return { mode: "by_industry", confidence: "rule" };
   }

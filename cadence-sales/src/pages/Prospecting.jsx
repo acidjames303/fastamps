@@ -4,6 +4,8 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Loader2, Sparkles, ChevronDown, Wand2, Trash2, ArrowRight, Pencil, Check, Save, Plus, Search, Send, Download } from "lucide-react";
 import { downloadProspectPhoneAuditCsv } from "@/lib/prospectPhoneAuditExport";
+import { downloadTpsCsv, downloadTpsExcel } from "@/lib/tpsExport";
+import { screeningState } from "@/lib/screeningStatus";
 import BriefInput from "@/components/prospecting/BriefInput";
 import CompanyInput from "@/components/prospecting/CompanyInput";
 import ProspectTable from "@/components/prospecting/ProspectTable";
@@ -22,7 +24,7 @@ import ProspectFilters, { matchesFilter } from "@/components/prospecting/Prospec
 import TpsScreeningPanel from "@/components/prospecting/TpsScreeningPanel";
 import DictateButton from "@/components/dialer/DictateButton";
 import { useAuth } from "@/lib/AuthContext";
-import { pushProspectsToTargetList } from "@/lib/prospectPush";
+import { filterCallableProspectIds, pushProspectsToTargetList } from "@/lib/prospectPush";
 import { emailFlags } from "@/lib/emailDisplay";
 import PushProgress from "@/components/PushProgress";
 import CampaignExportButton from '@/components/campaigns/CampaignExportButton';
@@ -730,19 +732,29 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
     finally { setCreatingTargetBusy(false); }
   };
 
-  // Push all selected prospects in bulk.
+  // Push all selected prospects in bulk — never send TPS/CTPS-listed into a caller queue.
   const pushSelected = async () => {
     if (!pushListId) { setErr("Select a target list to push to first."); return; }
     if (!selected.length) { setErr("Select at least one prospect to push."); return; }
-    setPushing(true); setErr(""); setMsg(""); setPushProgress({ done: 0, total: selected.length });
+    const { callable, listed } = filterCallableProspectIds(prospects, selected);
+    if (!callable.length) {
+      setErr(`${listed.length} selected prospect${listed.length === 1 ? " is" : "s are"} on TPS/CTPS and cannot be pushed to a caller.`);
+      return;
+    }
+    setPushing(true); setErr(""); setMsg(""); setPushProgress({ done: 0, total: callable.length });
     try {
       const result = await pushProspectsToTargetList({
-        prospectIds: selected,
+        prospectIds: callable,
         targetListId: pushListId,
         onProgress: setPushProgress,
       });
       await loadProspects(listId);
-      setMsg(`Pushed ${result.pushed} of ${selected.length} prospects to target list${result.failed ? ` (${result.failed} failed)` : ""}.`);
+      const skipped = listed.length + (result.skipped_listed || 0);
+      setMsg(
+        `Pushed ${result.pushed} of ${callable.length} callable prospect${callable.length === 1 ? "" : "s"}`
+        + `${result.failed ? ` (${result.failed} failed)` : ""}`
+        + `${skipped ? ` · ${skipped} TPS-listed skipped` : ""}.`,
+      );
       setSelected([]);
     } catch (e) {
       setErr(e.message || "Push failed.");
@@ -812,7 +824,8 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
     return inCompany || inName || inContacts;
   })());
   const prospectViewFiltered = prospectFilter !== "all" || !!searchQuery.trim();
-  const safeProspects = prospects.filter((p) => p.tps_ctps_status === "safe");
+  const safeProspects = prospects.filter((p) => screeningState(p) === "safe");
+  const listedProspects = prospects.filter((p) => screeningState(p) === "listed");
 
   return (
     <div className="space-y-6">
@@ -1080,9 +1093,12 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
                     no_email: prospects.filter((p) => !p.email).length,
                     missing_phone: prospects.filter((p) => !p.phone).length,
                     complete: prospects.filter((p) => p.enrichment_status === "complete").length,
-                    screened_safe: prospects.filter((p) => p.tps_ctps_status === "safe").length,
-                    screened_listed: prospects.filter((p) => p.tps_ctps_status === "listed").length,
-                    screened_unchecked: prospects.filter((p) => !p.tps_ctps_status || p.tps_ctps_status === "unchecked").length,
+                    screened_safe: safeProspects.length,
+                    screened_listed: listedProspects.length,
+                    screened_unchecked: prospects.filter((p) => {
+                      const state = screeningState(p);
+                      return state === "unchecked" || state === "expired" || state === "changed" || state === "unavailable";
+                    }).length,
                   }}
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
@@ -1106,6 +1122,48 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
                       title="Import mobile vs Lusha mobile side by side"
                     >
                       <Download className="w-4 h-4 mr-2" /> Phone audit CSV
+                    </Button>
+                  )}
+                  {safeProspects.length > 0 && (
+                    <Button
+                      variant="outline"
+                      className="rounded-full border-emerald-300 text-emerald-800"
+                      onClick={() => downloadTpsExcel(
+                        selected.length ? prospects.filter((p) => selected.includes(p.id)) : prospects,
+                        "safe",
+                        `cadence-safe-to-call-${new Date().toISOString().slice(0, 10)}.xls`,
+                      )}
+                      title="Download only TPS-clear contacts for callers"
+                    >
+                      <Download className="w-4 h-4 mr-2" /> Export safe to call
+                    </Button>
+                  )}
+                  {listedProspects.length > 0 && (
+                    <Button
+                      variant="outline"
+                      className="rounded-full border-rose-300 text-rose-800"
+                      onClick={() => downloadTpsExcel(
+                        selected.length ? prospects.filter((p) => selected.includes(p.id)) : prospects,
+                        "listed",
+                        `cadence-do-not-call-tps-${new Date().toISOString().slice(0, 10)}.xls`,
+                      )}
+                      title="Download TPS/CTPS-listed contacts — unsafe numbers in red for the client"
+                    >
+                      <Download className="w-4 h-4 mr-2" /> Export do-not-call (red)
+                    </Button>
+                  )}
+                  {(safeProspects.length > 0 || listedProspects.length > 0) && (
+                    <Button
+                      variant="ghost"
+                      className="rounded-full text-slate-600"
+                      onClick={() => downloadTpsCsv(
+                        selected.length ? prospects.filter((p) => selected.includes(p.id)) : prospects,
+                        "all",
+                        `cadence-tps-full-${new Date().toISOString().slice(0, 10)}.csv`,
+                      )}
+                      title="Full CSV with TPS columns (⚠ marks unsafe numbers)"
+                    >
+                      <Download className="w-4 h-4 mr-2" /> TPS full CSV
                     </Button>
                   )}
                   {listId && (
@@ -1146,39 +1204,56 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
                     — you'll push prospects into it from here.
                   </p>
                 ) : (
-                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
-                    <span className="text-xs uppercase tracking-widest text-slate-400 hidden sm:inline">Push to:</span>
-                    <div className="relative flex-1 sm:flex-none">
-                      <select
-                        value={pushListId}
-                        onChange={(e) => setPushListId(e.target.value)}
-                        className="appearance-none w-full sm:w-auto rounded-full border border-slate-200 bg-white pl-4 pr-9 py-1.5 text-sm text-slate-700"
+                  <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-3">
+                    <p className="text-sm font-semibold text-slate-800">Push into a campaign / caller account</p>
+                    <p className="text-xs text-slate-500">
+                      TPS/CTPS-listed numbers are never pushed. After push, open the campaign to Split 50/50 or check Accounts &amp; notes.
+                    </p>
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
+                      <span className="text-xs uppercase tracking-widest text-slate-400 hidden sm:inline">Push to:</span>
+                      <div className="relative flex-1 sm:flex-none">
+                        <select
+                          value={pushListId}
+                          onChange={(e) => setPushListId(e.target.value)}
+                          className="appearance-none w-full sm:w-auto rounded-full border border-slate-200 bg-white pl-4 pr-9 py-1.5 text-sm text-slate-700"
+                        >
+                          <option value="">Select campaign / target list…</option>
+                          {targetLists.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                        </select>
+                        <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
+                      <Button onClick={quickCreateTarget} disabled={creatingTargetBusy} variant="outline" className="rounded-full border-slate-300 w-full sm:w-auto">
+                        {creatingTargetBusy ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Plus className="w-4 h-4 mr-1" />} New list
+                      </Button>
+                      <Button
+                        onClick={pushSelected}
+                        disabled={!pushListId || !selected.length || pushing}
+                        className="rounded-full bg-emerald-600 hover:bg-emerald-700 w-full sm:w-auto"
                       >
-                        <option value="">Select target list…</option>
-                        {targetLists.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        {pushing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ArrowRight className="w-4 h-4 mr-2" />}
+                        {pushing ? "Pushing…" : `Push ${selected.length || ""} callable`}
+                      </Button>
+                      {pushListId ? (
+                        <Button variant="outline" className="rounded-full border-slate-300 w-full sm:w-auto" asChild>
+                          <Link to={`/campaigns/${pushListId}/accounts`}>
+                            Check account / add people
+                          </Link>
+                        </Button>
+                      ) : (
+                        <Button variant="outline" className="rounded-full border-slate-300 w-full sm:w-auto" asChild>
+                          <Link to="/campaigns">Open Campaigns to Split</Link>
+                        </Button>
+                      )}
+                      <Button
+                        onClick={() => setShowOutreachPush(true)}
+                        disabled={!listId || (!selected.length && !visibleProspects.length)}
+                        variant="outline"
+                        className="rounded-full border-slate-300 w-full sm:w-auto"
+                      >
+                        <Send className="w-4 h-4 mr-2" /> Push to Outreach
+                      </Button>
                     </div>
-                    <Button onClick={quickCreateTarget} disabled={creatingTargetBusy} variant="outline" className="rounded-full border-slate-300 w-full sm:w-auto">
-                      {creatingTargetBusy ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Plus className="w-4 h-4 mr-1" />} New target list
-                    </Button>
-                    <Button
-                      onClick={pushSelected}
-                      disabled={!pushListId || !selected.length || pushing}
-                      className="rounded-full bg-emerald-600 hover:bg-emerald-700 w-full sm:w-auto"
-                    >
-                      {pushing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ArrowRight className="w-4 h-4 mr-2" />}
-                      {pushing ? "Pushing…" : `Push ${selected.length || ""} selected`}
-                    </Button>
-                    <Button
-                      onClick={() => setShowOutreachPush(true)}
-                      disabled={!listId || (!selected.length && !visibleProspects.length)}
-                      variant="outline"
-                      className="rounded-full border-slate-300 w-full sm:w-auto"
-                    >
-                      <Send className="w-4 h-4 mr-2" /> Push to Outreach
-                    </Button>
-                    <p className="text-xs text-slate-400 sm:ml-auto">Tick rows to push in bulk, or use the buttons on each row.</p>
+                    <p className="text-xs text-slate-400">Tick callable rows (or use “Select N safe to call”), push, then Split on the campaign card for multi-caller 50/60/40 shares.</p>
                   </div>
                 )}
                 {pushing && (

@@ -27,6 +27,9 @@ export default function Contacts() {
   const [campaignId, setCampaignId] = useState(
     () => new URLSearchParams(window.location.search).get("campaign") || "all"
   );
+  const [companyFilter, setCompanyFilter] = useState(
+    () => new URLSearchParams(window.location.search).get("company") || "all"
+  );
   const [campaignScope, setCampaignScope] = useState(null);
   const navigate = useNavigate();
 
@@ -42,20 +45,24 @@ export default function Contacts() {
     base44.entities.Campaign.list("-created_date", 100).then((rows) => setCampaigns(rows || [])).catch(() => {});
   }, []);
 
-  // Choosing a campaign narrows the list to the companies and people inside it.
+  // Choosing a campaign narrows the list to members + split assignments.
   useEffect(() => {
     if (campaignId === "all") { setCampaignScope(null); return; }
     let alive = true;
     setCampaignScope({ companies: new Set(), contacts: new Set() });
-    base44.entities.TargetListMember.filter({ target_list_id: campaignId }, "-created_date", 500)
-      .then((rows) => {
-        if (!alive) return;
-        setCampaignScope({
-          companies: new Set((rows || []).map((r) => r.company_id).filter(Boolean)),
-          contacts: new Set((rows || []).map((r) => r.contact_id).filter(Boolean)),
-        });
-      })
-      .catch(() => { if (alive) setCampaignScope({ companies: new Set(), contacts: new Set() }); });
+    Promise.all([
+      base44.entities.TargetListMember.filter({ target_list_id: campaignId }, "-created_date", 1000).catch(() => []),
+      base44.entities.CampaignAssignment.filter({ campaign_id: campaignId }, "-created_date", 1000).catch(() => []),
+    ]).then(([members, assignments]) => {
+      if (!alive) return;
+      setCampaignScope({
+        companies: new Set([
+          ...(members || []).map((r) => r.company_id),
+          ...(assignments || []).map((r) => r.company_id),
+        ].filter(Boolean)),
+        contacts: new Set((members || []).map((r) => r.contact_id).filter(Boolean)),
+      });
+    }).catch(() => { if (alive) setCampaignScope({ companies: new Set(), contacts: new Set() }); });
     return () => { alive = false; };
   }, [campaignId]);
 
@@ -178,6 +185,19 @@ ${targets.map((c) => `${c.id} | ${c.full_name} | ${c.job_title} | ${c.company} |
 
   const industries = [...new Set(contacts.map((c) => c.industry).filter(Boolean))].sort();
 
+  const scopedForCompanyList = contacts.filter((c) => {
+    const matchCampaign =
+      !campaignScope ||
+      campaignScope.companies.has(c.company_id) ||
+      campaignScope.contacts.has(c.id);
+    return matchCampaign;
+  });
+  const companies = [...new Map(
+    scopedForCompanyList
+      .filter((c) => c.company_id && c.company)
+      .map((c) => [c.company_id, c.company]),
+  ).entries()].sort((a, b) => String(a[1]).localeCompare(String(b[1])));
+
   const filtered = contacts.filter((c) => {
     const matchQ = !q || `${c.full_name} ${c.company} ${c.phone} ${c.industry}`.toLowerCase().includes(q.toLowerCase());
     const matchF =
@@ -190,7 +210,8 @@ ${targets.map((c) => `${c.id} | ${c.full_name} | ${c.job_title} | ${c.company} |
       !campaignScope ||
       campaignScope.companies.has(c.company_id) ||
       campaignScope.contacts.has(c.id);
-    return matchQ && matchF && matchIndustry && matchCampaign;
+    const matchCompany = companyFilter === "all" || c.company_id === companyFilter;
+    return matchQ && matchF && matchIndustry && matchCampaign && matchCompany;
   });
 
   const filters = [
@@ -264,12 +285,26 @@ ${targets.map((c) => `${c.id} | ${c.full_name} | ${c.job_title} | ${c.company} |
         {/* Campaign filter — see the contacts working inside one campaign */}
         <select
           value={campaignId}
-          onChange={(e) => setCampaignId(e.target.value)}
+          onChange={(e) => {
+            setCampaignId(e.target.value);
+            setCompanyFilter("all");
+          }}
           className="px-3 py-1.5 rounded-full text-sm bg-white border border-slate-200 text-slate-600 focus:outline-none focus:ring-1 focus:ring-slate-300"
         >
           <option value="all">All campaigns</option>
           {campaigns.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
+          ))}
+        </select>
+        {/* Company filter — click into one account’s people */}
+        <select
+          value={companyFilter}
+          onChange={(e) => setCompanyFilter(e.target.value)}
+          className="px-3 py-1.5 rounded-full text-sm bg-white border border-slate-200 text-slate-600 focus:outline-none focus:ring-1 focus:ring-slate-300 max-w-[14rem]"
+        >
+          <option value="all">All companies</option>
+          {companies.map(([id, name]) => (
+            <option key={id} value={id}>{name}</option>
           ))}
         </select>
         {selected.size > 0 && (

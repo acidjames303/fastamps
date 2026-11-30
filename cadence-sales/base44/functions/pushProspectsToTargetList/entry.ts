@@ -77,11 +77,25 @@ export default async function (req) {
 
     const svc = base44.asServiceRole.entities;
 
-    const prospects = await svc.Prospect.filter(
+    const loaded = await svc.Prospect.filter(
       { organisation_id: org.id, id: { $in: prospect_ids } }, '-created_date', MAX_PER_CALL,
     );
+    // Never push TPS/CTPS-listed records into a caller's dialable campaign queue.
+    const skipped_listed = (loaded || []).filter((p) => p.tps_ctps_status === 'listed');
+    const prospects = (loaded || []).filter((p) => p.tps_ctps_status !== 'listed');
     if (!prospects.length) {
-      return Response.json({ ok: true, pushed: 0, companies_created: 0, contacts_created: 0, contacts_updated: 0, members_added: 0 });
+      return Response.json({
+        ok: true,
+        pushed: 0,
+        companies_created: 0,
+        contacts_created: 0,
+        contacts_updated: 0,
+        members_added: 0,
+        skipped_listed: skipped_listed.length,
+        error: skipped_listed.length
+          ? `${skipped_listed.length} prospect(s) are on TPS/CTPS and were not pushed.`
+          : undefined,
+      });
     }
 
     const domainValues = [...new Set(prospects.flatMap((p) => [
@@ -291,6 +305,7 @@ export default async function (req) {
       contacts_created: contactsToCreate.length,
       contacts_updated: contactPatches.size,
       members_added: membersToCreate.length,
+      skipped_listed: skipped_listed.length,
     });
   } catch (e) {
     return Response.json({ error: e.message }, { status: e.status || 500 });

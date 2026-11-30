@@ -159,7 +159,7 @@ export default function ProspectTable({ prospects, selected, setSelected, onEnri
                 ) : (
                   <div className="grid gap-2 sm:grid-cols-1 xl:grid-cols-2">
                     {contacts.map((c, i) => (
-                      <ProspectPersonCard key={`${c.name || "person"}-${i}`} contact={c} />
+                      <ProspectPersonCard key={`${c.name || "person"}-${i}`} contact={c} prospect={p} />
                     ))}
                   </div>
                 )}
@@ -277,7 +277,7 @@ export default function ProspectTable({ prospects, selected, setSelected, onEnri
                     {contacts.length} people · {mobileCount} mobile{mobileCount === 1 ? "" : "s"} · {emailCount} email{emailCount === 1 ? "" : "s"}
                   </p>
                   {contacts.map((c, i) => (
-                    <ProspectPersonCard key={`${c.name || "person"}-${i}`} contact={c} />
+                    <ProspectPersonCard key={`${c.name || "person"}-${i}`} contact={c} prospect={p} />
                   ))}
                 </div>
               ) : (

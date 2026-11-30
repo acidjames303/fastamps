@@ -35,22 +35,26 @@ export default async function (req) {
       return Response.json({ error: 'Campaign not found for this organisation.' }, { status: 404 });
     }
 
-    const [members, lists, companies, contacts, logs, profiles] = await Promise.all([
+    const [members, lists, companies, contacts, logs, profiles, assignments] = await Promise.all([
       readAll((o) => svc.TargetListMember.filter({ organisation_id: orgId }, o)),
       readAll((o) => svc.ProspectList.filter({ organisation_id: orgId }, o)),
       readAll((o) => svc.Company.filter({ organisation_id: orgId }, o)),
       readAll((o) => svc.Contact.filter({ organisation_id: orgId }, o)),
       readAll((o) => svc.CallLog.filter({ organisation_id: orgId }, o)),
       readAll((o) => svc.UserProfile.filter({ organisation_id: orgId }, o)),
+      svc.CampaignAssignment.filter({ organisation_id: orgId, campaign_id: campaignId }, '-created_date', 2000).catch(() => []),
     ]);
 
-    // A campaign owns its accounts through its prospect list(s) and the members on them.
+    // A campaign owns its accounts through list members and split/push assignments.
     const campaignListIds = new Set<string>([campaignId]);
     for (const l of lists) if (l.campaign_id === campaignId) campaignListIds.add(l.id);
 
     const companyIds = new Set<string>();
     for (const m of members) {
       if (m.target_list_id && campaignListIds.has(m.target_list_id) && m.company_id) companyIds.add(m.company_id);
+    }
+    for (const a of assignments || []) {
+      if (a.company_id) companyIds.add(a.company_id);
     }
 
     const campaignContacts = contacts.filter(

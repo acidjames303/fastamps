@@ -1,6 +1,6 @@
 # Cadence continuous improvement backlog
 
-**Updated:** 30 Nov 2026 ~15:10 (Europe/London)  
+**Updated:** 30 Nov 2026 ~17:05 (Europe/London)  
 Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **P3** optional
 
 ## Active
@@ -8,6 +8,7 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | ID | Pri | Issue | Evidence | Impact | Status |
 |---|---|---|---|---|---|
 | CI-035 | P1 | Connect Gmail/Outlook OAuth + verify inbox preview | James | Real mailbox read | **Next** · owner action |
+| CI-046 | P2 | Dialer skip/banner for TPS-listed companies already pushed | James · compliance | Callers never dial listed | Ready |
 | CI-008 | P3 | Progressive disclosure polish on dense campaign screens | UX audit; generate tone/intent collapsed (CI-036) | Training burden | Parked · optional |
 
 ## Done (this branch)
@@ -55,6 +56,8 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | CI-042 | P2 | Grow panel — one primary search CTA; Replace demoted to ghost | Done · live `index-MvCkPw1s.js` |
 | CI-043 | P1 | Restore Split data on campaign face + clarify 50/50 assigns into caller queues | Done · live `index-CaCUgxVK.js` |
 | CI-044 | P1 | Recommend Split across team when 2+ callers and not yet multi-assigned | Done · live `index-DqSV_3LX.js` |
+| CI-045 | P1 | Weighted %/days split, industry map, TPS push block, BDM live account edit | Done · live `index-Dw7iD2I_.js` |
+| CI-045b | P1 | Contact-level TPS red + DNC tag, filters, safe/unsafe Excel export, push-to-caller path | Done · live `index-Dw7iD2I_.js` |
 
 ## Parking lot
 

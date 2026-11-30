@@ -105,7 +105,69 @@ function buildPiles(method: string, companies: any[], userIds: string[], body: a
     return piles;
   }
 
+  if (method === 'weighted_distribution') {
+    const weightMap: Array<{ userId: string; weight: number }> = Array.isArray(body.weight_map)
+      ? body.weight_map.map((row: any) => ({
+          userId: row.userId || row.user_id,
+          weight: Math.max(0, Number(row.weight) || 0),
+        })).filter((row: any) => userIds.includes(row.userId))
+      : userIds.map((userId) => ({ userId, weight: 1 }));
+    const total = weightMap.reduce((sum, row) => sum + row.weight, 0) || weightMap.length;
+    const n = companies.length;
+    const quotas = weightMap.map((row) => {
+      const exact = (row.weight / total) * n;
+      return { userId: row.userId, floor: Math.floor(exact), frac: exact - Math.floor(exact), target: 0 };
+    });
+    let remaining = n - quotas.reduce((sum, row) => sum + row.floor, 0);
+    quotas.slice().sort((a, b) => b.frac - a.frac).forEach((row) => {
+      if (remaining <= 0) return;
+      row.target = row.floor + 1;
+      remaining -= 1;
+    });
+    quotas.forEach((row) => { if (!row.target) row.target = row.floor; });
+    const piles = quotas.map((row) => ({ userId: row.userId, companyIds: [] as string[] }));
+    let cursor = 0;
+    quotas.forEach((row, index) => {
+      piles[index].companyIds = companies.slice(cursor, cursor + row.target).map((c) => c.id);
+      cursor += row.target;
+    });
+    if (cursor < companies.length && piles.length) {
+      piles[0].companyIds.push(...companies.slice(cursor).map((c) => c.id));
+    }
+    return piles;
+  }
+
   if (method === 'by_industry') {
+    const industryMap: Array<{ userId: string; industries: string[] }> = Array.isArray(body.industry_map)
+      ? body.industry_map.map((row: any) => ({
+          userId: row.userId || row.user_id,
+          industries: Array.isArray(row.industries)
+            ? row.industries.map((label: string) => industryKey(label))
+            : [],
+        }))
+      : [];
+
+    if (industryMap.length && industryMap.some((row) => row.industries.length)) {
+      const piles = industryMap
+        .filter((row) => userIds.includes(row.userId))
+        .map((row) => ({ userId: row.userId, companyIds: [] as string[], industries: row.industries }));
+      const claimed = new Set<string>();
+      for (const company of companies) {
+        const key = industryKey(company.industry);
+        const pile = piles.find((row) => row.industries.includes(key));
+        if (pile) {
+          pile.companyIds.push(company.id);
+          claimed.add(company.id);
+        }
+      }
+      const leftovers = companies.filter((c) => !claimed.has(c.id));
+      leftovers.forEach((company, index) => {
+        if (!piles.length) return;
+        piles[index % piles.length].companyIds.push(company.id);
+      });
+      return piles;
+    }
+
     const buckets = new Map<string, string[]>();
     for (const company of companies) {
       const key = industryKey(company.industry);
@@ -187,7 +249,7 @@ export default async function (req) {
     if (!campaign_id) return Response.json({ error: 'campaign_id required' }, { status: 400 });
     if (!method) {
       return Response.json({
-        error: 'method required (manual, even_distribution, round_robin, by_territory, by_industry, ai_instructed)',
+        error: 'method required (manual, even_distribution, round_robin, weighted_distribution, by_territory, by_industry, ai_instructed)',
       }, { status: 400 });
     }
 
@@ -345,6 +407,29 @@ Prefer the manager's instruction (territories, industries, 50/50, named people).
     }
     for (const part of chunks(toUpdate, WRITE_CHUNK)) {
       await base44.asServiceRole.entities.CampaignAssignment.bulkUpdate(part);
+    }
+
+    // Keep Contacts/campaign membership in sync so BDMs see split accounts there too.
+    const memberCompanyIds = [...seen];
+    if (memberCompanyIds.length) {
+      const existingMembers = await base44.asServiceRole.entities.TargetListMember.filter(
+        { organisation_id: org.id, target_list_id: campaign_id },
+        '-created_date',
+        2000,
+      ).catch(() => []);
+      const have = new Set((existingMembers || []).map((m: any) => m.company_id).filter(Boolean));
+      const membersToCreate = memberCompanyIds
+        .filter((companyId) => !have.has(companyId))
+        .map((company_id) => ({
+          organisation_id: org.id,
+          target_list_id: campaign_id,
+          company_id,
+          added_by_user_id: user.id,
+          source: 'split_assign',
+        }));
+      for (const part of chunks(membersToCreate, WRITE_CHUNK)) {
+        await base44.asServiceRole.entities.TargetListMember.bulkCreate(part).catch(() => {});
+      }
     }
 
     const allAssignedUsers = [...new Set([

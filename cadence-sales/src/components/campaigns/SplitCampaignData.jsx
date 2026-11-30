@@ -4,24 +4,28 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import DictateButton from "@/components/dialer/DictateButton";
 import {
-  Loader2, Users, Split, MapPin, Building2, Sparkles, Check, X,
+  Loader2, Users, Split, MapPin, Building2, Sparkles, Check, X, Percent,
 } from "lucide-react";
 import {
   UK_TERRITORIES,
   bucketByTerritory,
   bucketByIndustry,
   splitEven,
+  splitByWeights,
+  normaliseWeights,
   assignBucketsRoundRobin,
   assignByTerritoryMap,
+  assignByIndustryMap,
   parseSplitInstruction,
   summariseSplit,
   toManualAssignments,
 } from "@/lib/splitCampaignData";
 
 const MODES = [
-  { id: "even", label: "Even / 50-50", detail: "Mixed spread across selected people", icon: Split },
+  { id: "even", label: "Even / 50-50", detail: "Equal mix across selected people (2, 3, or more)", icon: Split },
+  { id: "weighted", label: "By % or days", detail: "e.g. 60/40, or 3 days vs 4 days worked", icon: Percent },
   { id: "by_territory", label: "By territory", detail: "North West, South East, Scotland…", icon: MapPin },
-  { id: "by_industry", label: "By industry", detail: "Keep sectors together per person", icon: Building2 },
+  { id: "by_industry", label: "By industry", detail: "Give Finance (or any vertical) to one person", icon: Building2 },
   { id: "dictate", label: "Dictate / describe", detail: "Type or speak how to split", icon: Sparkles },
 ];
 
@@ -41,6 +45,9 @@ export default function SplitCampaignData({
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
   const [territoryMap, setTerritoryMap] = useState({});
+  const [industryMap, setIndustryMap] = useState({});
+  const [weights, setWeights] = useState({});
+  const [weightUnit, setWeightUnit] = useState("percent"); // percent | days
 
   useEffect(() => {
     if (!open || !campaign?.id) return;
@@ -106,11 +113,20 @@ export default function SplitCampaignData({
         if (!cancelled) {
           setAccounts(companies);
           if (callers.length >= 2) {
-            setSelected(callers.slice(0, 2).map((c) => c.user_id));
+            const pick = callers.slice(0, Math.min(3, callers.length)).map((c) => c.user_id);
+            setSelected(pick);
             setTerritoryMap({
               [callers[0].user_id]: ["northwest", "northeast", "yorkshire", "scotland"],
               [callers[1].user_id]: ["southeast", "southwest", "midlands", "wales", "northern_ireland"],
             });
+            const evenPct = Math.round(100 / pick.length);
+            const nextWeights = {};
+            pick.forEach((id, index) => {
+              nextWeights[id] = index === pick.length - 1
+                ? Math.max(1, 100 - evenPct * (pick.length - 1))
+                : evenPct;
+            });
+            setWeights(nextWeights);
           }
         }
       } catch (e) {
@@ -128,11 +144,24 @@ export default function SplitCampaignData({
     );
   };
 
+  const weightRows = useMemo(
+    () => selected.map((userId) => ({ userId, weight: Number(weights[userId]) || 0 })),
+    [selected, weights],
+  );
+
   const previewPiles = useMemo(() => {
     const people = callers.filter((c) => selected.includes(c.user_id));
     if (!people.length || !accounts.length) return [];
     if (mode === "even") return splitEven(accounts, selected);
-    if (mode === "by_industry") return assignBucketsRoundRobin(bucketByIndustry(accounts), selected);
+    if (mode === "weighted") return splitByWeights(accounts, weightRows);
+    if (mode === "by_industry") {
+      const map = selected.map((userId) => ({
+        userId,
+        industries: industryMap[userId] || [],
+      }));
+      if (map.some((row) => row.industries.length)) return assignByIndustryMap(accounts, map);
+      return assignBucketsRoundRobin(bucketByIndustry(accounts), selected);
+    }
     if (mode === "by_territory") {
       const map = selected.map((userId) => ({
         userId,
@@ -144,6 +173,9 @@ export default function SplitCampaignData({
     if (mode === "dictate") {
       const parsed = parseSplitInstruction(instruction, people);
       if (parsed?.mode === "even") return splitEven(accounts, selected);
+      if (parsed?.mode === "weighted" && parsed.weightMap) {
+        return splitByWeights(accounts, parsed.weightMap);
+      }
       if (parsed?.mode === "by_industry") return assignBucketsRoundRobin(bucketByIndustry(accounts), selected);
       if (parsed?.mode === "by_territory" && parsed.territoryMap) {
         return assignByTerritoryMap(accounts, parsed.territoryMap);
@@ -152,7 +184,7 @@ export default function SplitCampaignData({
       return splitEven(accounts, selected);
     }
     return [];
-  }, [mode, accounts, selected, callers, territoryMap, instruction]);
+  }, [mode, accounts, selected, callers, territoryMap, industryMap, weightRows, instruction]);
 
   const summary = summariseSplit(previewPiles, callers);
   const territoryBuckets = useMemo(() => bucketByTerritory(accounts), [accounts]);
@@ -167,12 +199,14 @@ export default function SplitCampaignData({
       const parsed = mode === "dictate" ? parseSplitInstruction(instruction, callers.filter((c) => selected.includes(c.user_id))) : null;
       const method =
         mode === "even" ? "even_distribution"
-          : mode === "by_industry" ? "by_industry"
-            : mode === "by_territory" ? "by_territory"
-              : parsed?.mode === "even" ? "even_distribution"
-                : parsed?.mode === "by_industry" ? "by_industry"
-                  : parsed?.mode === "by_territory" ? "by_territory"
-                    : "ai_instructed";
+          : mode === "weighted" ? "weighted_distribution"
+            : mode === "by_industry" ? "by_industry"
+              : mode === "by_territory" ? "by_territory"
+                : parsed?.mode === "even" ? "even_distribution"
+                  : parsed?.mode === "weighted" ? "weighted_distribution"
+                    : parsed?.mode === "by_industry" ? "by_industry"
+                      : parsed?.mode === "by_territory" ? "by_territory"
+                        : "ai_instructed";
 
       const payload = {
         campaign_id: campaign.id,
@@ -181,12 +215,26 @@ export default function SplitCampaignData({
         reassign_existing: true,
       };
 
+      if (method === "weighted_distribution") {
+        payload.weight_map = (parsed?.weightMap || weightRows).map((row) => ({
+          userId: row.userId,
+          weight: row.weight,
+        }));
+      }
+
       if (method === "by_territory") {
         payload.territory_map = selected.map((userId) => ({
           userId,
           territories: (parsed?.territoryMap || []).find((row) => row.userId === userId)?.territories
             || territoryMap[userId]
             || [],
+        }));
+      }
+
+      if (method === "by_industry") {
+        payload.industry_map = selected.map((userId) => ({
+          userId,
+          industries: industryMap[userId] || [],
         }));
       }
 
@@ -299,6 +347,109 @@ export default function SplitCampaignData({
                 })}
               </div>
             </div>
+
+            {mode === "weighted" && selected.length > 0 && (
+              <div className="space-y-3 rounded-xl border border-slate-200 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Share of accounts
+                  </p>
+                  <div className="flex gap-1 rounded-full bg-slate-100 p-0.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setWeightUnit("percent")}
+                      className={`rounded-full px-2.5 py-1 ${weightUnit === "percent" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}
+                    >
+                      Percent
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setWeightUnit("days")}
+                      className={`rounded-full px-2.5 py-1 ${weightUnit === "days" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}
+                    >
+                      Days / week
+                    </button>
+                  </div>
+                </div>
+                <p className="text-xs text-slate-500">
+                  {weightUnit === "days"
+                    ? "Someone on 3 days vs 4 days gets a 3:4 share of the list."
+                    : "e.g. 60 and 40 — Cadence balances to whole accounts."}
+                </p>
+                {selected.map((userId) => {
+                  const person = callers.find((c) => c.user_id === userId);
+                  const value = Number(weights[userId]) || 0;
+                  const share = normaliseWeights(weightRows).find((row) => row.userId === userId)?.share || 0;
+                  return (
+                    <div key={userId} className="space-y-1">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="font-medium text-slate-800">{person?.full_name || "Caller"}</span>
+                        <span className="text-slate-500">
+                          {weightUnit === "days" ? `${value || 0} days` : `${value || 0}%`}
+                          {" · "}
+                          ~{Math.round(share * 100)}% of list
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={weightUnit === "days" ? 1 : 5}
+                        max={weightUnit === "days" ? 7 : 95}
+                        step={1}
+                        value={value || (weightUnit === "days" ? 3 : 50)}
+                        onChange={(e) => setWeights((current) => ({
+                          ...current,
+                          [userId]: Number(e.target.value),
+                        }))}
+                        className="w-full accent-emerald-600"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {mode === "by_industry" && selected.length > 0 && (
+              <div className="space-y-3 rounded-xl border border-slate-200 p-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Assign industries / verticals
+                </p>
+                <p className="text-xs text-slate-500">
+                  Give Finance (or any sector) to one caller. Leave empty to auto-keep industries together evenly.
+                </p>
+                {selected.map((userId) => {
+                  const person = callers.find((c) => c.user_id === userId);
+                  const chosen = industryMap[userId] || [];
+                  return (
+                    <div key={userId}>
+                      <p className="mb-1.5 text-sm font-medium text-slate-800">{person?.full_name || "Caller"}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {industryBuckets.map((bucket) => {
+                          const on = chosen.includes(bucket.label);
+                          return (
+                            <button
+                              key={bucket.id}
+                              type="button"
+                              onClick={() => {
+                                setIndustryMap((current) => {
+                                  const next = new Set(current[userId] || []);
+                                  on ? next.delete(bucket.label) : next.add(bucket.label);
+                                  return { ...current, [userId]: [...next] };
+                                });
+                              }}
+                              className={`rounded-full px-2.5 py-1 text-xs ${
+                                on ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                              }`}
+                            >
+                              {bucket.label} ({bucket.accounts.length})
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
 
             {mode === "by_territory" && selected.length > 0 && (
               <div className="space-y-3 rounded-xl border border-slate-200 p-3">

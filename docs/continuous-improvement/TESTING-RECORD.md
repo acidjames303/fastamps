@@ -262,3 +262,16 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | `npm run build` | **Pass** | → `index-DqSV_3LX.js` |
 | Secrets / credits | **Pass** | Frontend-only |
 | `base44 deploy -y --build` | **Pass** | Live `index-DqSV_3LX.js` · Split across team |
+
+## CI-045 / CI-045b TPS contact + export + push — 30 Nov 2026 ~17:05 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Unit: `contact-screening.test.mjs` | **Pass** | listed mobile + contact match |
+| Unit: `tps-export.test.mjs` | **Pass** | safe / listed row modes |
+| Unit: `split-campaign-data.test.mjs` | **Pass** | weights / industry map |
+| Unit: `prospect-push-filter.test.mjs` | **Pass** | drops TPS-listed from push |
+| `npm run build` | **Pass** | → `index-Dw7iD2I_.js` |
+| Secrets / TPS of customer numbers | **Pass** | No live screen invoke in tests |
+| `base44 deploy -y --build` | **Pass** | Live `index-Dw7iD2I_.js` · Export safe / do-not-call · Do not call — TPS/CTPS · Push into a campaign |
+| Live bundle strings | **Pass** | cadence.smartfunction.io serves listed strings |

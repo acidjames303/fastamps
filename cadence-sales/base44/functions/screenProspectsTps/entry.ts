@@ -230,6 +230,44 @@ export default async function (req) {
       }
     }
 
+    // Put matching live Contacts on the dialer’s do-not-call list when TPS/CTPS listed.
+    const listedNorms = new Set<string>();
+    for (const detail of updates) {
+      for (const row of detail.tps_ctps_results || []) {
+        if (row.result === 'listed') {
+          const n = normaliseUkNumber(row.number);
+          if (n) listedNorms.add(n);
+        }
+      }
+    }
+    if (listedNorms.size) {
+      const contacts = await base44.asServiceRole.entities.Contact.filter(
+        { organisation_id: org.id },
+        '-updated_date',
+        2000,
+      ).catch(() => []);
+      const contactPatches = [];
+      for (const contact of contacts || []) {
+        const phones = [contact.mobile, contact.direct_dial, contact.phone, contact.lusha_mobile]
+          .map((raw) => normaliseUkNumber(raw))
+          .filter(Boolean);
+        if (!phones.some((n) => listedNorms.has(n))) continue;
+        if (contact.do_not_call) continue;
+        contactPatches.push({
+          id: contact.id,
+          do_not_call: true,
+          number_status: 'bad',
+          notes: [contact.notes, 'Auto: TPS/CTPS listed — do not call']
+            .filter(Boolean)
+            .join('\n')
+            .slice(0, 2000),
+        });
+      }
+      for (let i = 0; i < contactPatches.length; i += 500) {
+        await base44.asServiceRole.entities.Contact.bulkUpdate(contactPatches.slice(i, i + 500)).catch(() => {});
+      }
+    }
+
     return Response.json({
       checked: updates.length,
       safe,

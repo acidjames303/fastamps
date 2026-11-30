@@ -28,5 +28,9 @@ export function distinctPhoneSignals(prospect = {}) {
 
 /** True when the caller should see every held number without an extra click. */
 export function shouldExpandPhoneCandidates(prospect) {
-  return distinctPhoneSignals(prospect).size >= 2;
+  if (distinctPhoneSignals(prospect).size >= 2) return true;
+  // Always surface numbers when TPS/CTPS has flagged the account.
+  return prospect?.tps_ctps_status === "listed"
+    || (Array.isArray(prospect?.tps_ctps_results)
+      && prospect.tps_ctps_results.some((row) => row?.result === "listed"));
 }

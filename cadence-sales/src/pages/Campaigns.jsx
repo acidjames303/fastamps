@@ -121,7 +121,10 @@ export default function Campaigns() {
       setCompanyCounts(countRes?.data?.companies || {});
       setProspectRowCounts(countRes?.data?.prospect_rows || {});
       setProfiles(profiles || []);
-      setCallers((profiles || []).filter((p) => p.app_role === "bdm" && p.status === "active"));
+      setCallers((profiles || []).filter((p) =>
+        p.status === "active"
+        && ["bdm", "internal_bd", "sales_manager", "organisation_admin"].includes(p.app_role),
+      ));
     } catch (e) {
       setError(e.message || "Could not load campaigns.");
     }

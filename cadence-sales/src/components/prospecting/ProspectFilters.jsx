@@ -1,6 +1,7 @@
 import React from "react";
 import { Filter, AlertCircle, Mail, Phone, CheckCircle2, Building2, ShieldCheck, PhoneOff, CircleSlash } from "lucide-react";
 import { emailFlags } from "@/lib/emailDisplay";
+import { screeningState } from "@/lib/screeningStatus";
 
 // Quick-filter chips for the prospect table — lets users focus on records
 // that need attention (missing email, generic only, missing phone, etc.)
@@ -11,9 +12,9 @@ const FILTERS = [
   { key: "no_email", label: "No email", icon: Mail },
   { key: "missing_phone", label: "Missing phone", icon: Phone },
   { key: "complete", label: "Complete", icon: CheckCircle2 },
-  { key: "screened_safe", label: "Safe to call", icon: ShieldCheck },
-  { key: "screened_listed", label: "Do not call", icon: PhoneOff },
-  { key: "screened_unchecked", label: "TPS/CTPS unchecked", icon: CircleSlash },
+  { key: "screened_safe", label: "Callable (TPS clear)", icon: ShieldCheck },
+  { key: "screened_listed", label: "Cannot call (TPS)", icon: PhoneOff },
+  { key: "screened_unchecked", label: "TPS unchecked", icon: CircleSlash },
 ];
 
 // Checks if a prospect only has a generic company inbox, not a personal email.
@@ -37,11 +38,13 @@ export function matchesFilter(prospect, filterKey) {
     case "complete":
       return prospect.enrichment_status === "complete";
     case "screened_safe":
-      return prospect.tps_ctps_status === "safe";
+      return screeningState(prospect) === "safe";
     case "screened_listed":
-      return prospect.tps_ctps_status === "listed";
-    case "screened_unchecked":
-      return !prospect.tps_ctps_status || prospect.tps_ctps_status === "unchecked";
+      return screeningState(prospect) === "listed";
+    case "screened_unchecked": {
+      const state = screeningState(prospect);
+      return state === "unchecked" || state === "expired" || state === "changed" || state === "unavailable";
+    }
     default:
       return true;
   }
