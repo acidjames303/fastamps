@@ -580,4 +580,14 @@ Live `index-zRMKJy0l.js`.
 - Dialer: block dial on DNC/TPS contacts, rose banner + **Skip to next account**.
 - Boot/auth loading: Cadence logo + wordmark (replaces bare spinner); HTML first-paint splash too.
 
+Live `index-BOFbWUmq.js`.  
 **Next:** CI-035 owner mailbox.
+
+---
+
+## Overnight idle — 30 Nov 2026 ~21:00 (Europe/London)
+
+**No code change.** Active backlog is CI-035 (owner mailbox connect) and parked CI-008. TPS/export/Dialer/branded-loading shipped earlier this evening. Per continuous-improvement rule: stop inventing work when nothing meaningful and safe remains.
+
+Live still `index-BOFbWUmq.js`.  
+**Next:** CI-035 when James connects Gmail/Outlook · resume P2 only on reported friction.
