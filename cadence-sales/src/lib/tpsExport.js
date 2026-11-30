@@ -1,3 +1,4 @@
+import * as XLSX from "xlsx";
 import { normaliseUkNumber } from "./screeningStatus.js";
 import { isNumberListed, listedNumbers } from "./contactScreening.js";
 
@@ -40,7 +41,6 @@ export function numberCallStatus(prospect, raw) {
   if (isNumberListed(prospect, raw)) return "Do not call (on TPS/CTPS)";
   if (prospect?.tps_ctps_status === "safe") return "Clear — safe to call";
   if (prospect?.tps_ctps_status === "listed") {
-    // Account has some listed numbers, but this one was not among them.
     return "Clear (other company numbers on TPS/CTPS)";
   }
   if (!prospect?.tps_ctps_status || prospect.tps_ctps_status === "unchecked") return "Not checked";
@@ -79,6 +79,33 @@ function companyOnlyListedNumbers(prospect) {
     });
 }
 
+/** Flatten AccountResearch + prospect notes for spreadsheet columns. */
+export function researchNotesFor(prospect, research = null) {
+  const findings = Array.isArray(research?.findings) ? research.findings : [];
+  const findingLines = findings
+    .map((f) => {
+      const label = String(f?.label || "").trim();
+      const value = String(f?.value || "").trim();
+      if (!label && !value) return "";
+      const source = f?.source_url ? ` [${f.source_url}]` : "";
+      return label ? `${label}: ${value}${source}` : `${value}${source}`;
+    })
+    .filter(Boolean);
+  const roles = Array.isArray(research?.target_roles)
+    ? research.target_roles.map((r) => String(r || "").trim()).filter(Boolean)
+    : [];
+  const summary = String(research?.summary || prospect?.fit_reason || "").trim();
+  const notes = String(prospect?.notes || "").trim();
+  const parts = [];
+  if (roles.length) parts.push(`Target roles: ${roles.join(", ")}`);
+  if (findingLines.length) parts.push(findingLines.join("\n"));
+  if (notes) parts.push(notes);
+  return {
+    summary,
+    notes: parts.join("\n\n"),
+  };
+}
+
 export const TPS_EXPORT_HEADERS = [
   "Company",
   "Contact",
@@ -91,21 +118,23 @@ export const TPS_EXPORT_HEADERS = [
   "Company has TPS/CTPS numbers?",
   "Safe to call this person?",
   "Do-not-call numbers (listed on TPS/CTPS)",
+  "Research summary",
+  "Research notes",
 ];
 
 /**
  * @param {"safe"|"listed"|"all"} mode
- *   safe   — people whose personal numbers are not on TPS/CTPS (callable)
- *   listed — only people/numbers that are on TPS/CTPS (client evidence pack)
- *   all    — everyone, with clear per-number status
+ * @param {Record<string, object>} researchByProspect — AccountResearch keyed by prospect id
  */
-export function buildTpsExportRows(prospects = [], mode = "all") {
+export function buildTpsExportRows(prospects = [], mode = "all", researchByProspect = {}) {
   const rows = [];
   for (const prospect of prospects || []) {
     const detail = listedDetail(prospect);
     const companyLabel = companyScreeningLabel(prospect);
     const companyHasListed = listedNumbers(prospect).size > 0
       || prospect?.tps_ctps_status === "listed";
+    const research = researchByProspect?.[prospect.id] || null;
+    const { summary: researchSummary, notes: researchNotes } = researchNotesFor(prospect, research);
 
     if (mode === "safe" && (!prospect?.tps_ctps_status || prospect.tps_ctps_status === "unchecked")) {
       continue;
@@ -140,13 +169,14 @@ export function buildTpsExportRows(prospects = [], mode = "all") {
         accountTps: companyLabel,
         safeToCall,
         detail: personBlocked || (mode !== "safe" && companyHasListed) ? detail : "",
+        researchSummary,
+        researchNotes,
         mobileListed,
         directListed,
         personBlocked,
       });
     }
 
-    // Client evidence: company switchboard (etc.) listed, but no named contact owns it.
     if (mode === "listed" && !personWithListedNumber) {
       for (const row of companyOnlyListedNumbers(prospect)) {
         rows.push({
@@ -161,6 +191,8 @@ export function buildTpsExportRows(prospects = [], mode = "all") {
           accountTps: companyLabel,
           safeToCall: "No — do not call (number on TPS/CTPS)",
           detail: `${row.role || "Number"} ${row.number}`,
+          researchSummary,
+          researchNotes,
           mobileListed: false,
           directListed: true,
           personBlocked: true,
@@ -171,76 +203,90 @@ export function buildTpsExportRows(prospects = [], mode = "all") {
   return rows;
 }
 
-export function downloadTpsCsv(prospects = [], mode = "all", filename = "cadence-tps-export.csv") {
-  const rows = buildTpsExportRows(prospects, mode);
-  const body = rows.map((row) => [
+function rowToArray(row) {
+  return [
     row.company,
     row.contact,
     row.title,
-    row.mobileListed ? `⚠ ${row.mobile}` : row.mobile,
+    row.mobileListed && row.mobile ? `DO NOT CALL: ${row.mobile}` : row.mobile,
     row.mobileTps,
-    row.directListed ? `⚠ ${row.direct}` : row.direct,
+    row.directListed && row.direct ? `DO NOT CALL: ${row.direct}` : row.direct,
     row.directTps,
     row.email,
     row.accountTps,
     row.safeToCall,
     row.detail,
-  ].map(cell).join(","));
-  const csv = "\ufeff" + [TPS_EXPORT_HEADERS.map(cell).join(","), ...body].join("\r\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    row.researchSummary || "",
+    row.researchNotes || "",
+  ];
+}
+
+function sheetNameFor(mode) {
+  if (mode === "safe") return "Safe to call";
+  if (mode === "listed") return "Do not call";
+  return "TPS status";
+}
+
+function buildWorkbook(rows, mode) {
+  const aoa = [
+    ["Listed = number on UK TPS/CTPS. Do not call = do not dial that number. Research summary / notes come from Account research on the list."],
+    [],
+    TPS_EXPORT_HEADERS,
+    ...rows.map(rowToArray),
+  ];
+  const sheet = XLSX.utils.aoa_to_sheet(aoa);
+  sheet["!cols"] = TPS_EXPORT_HEADERS.map((h) => {
+    if (h === "Research notes") return { wch: 60 };
+    if (h === "Research summary") return { wch: 40 };
+    return { wch: Math.min(36, Math.max(14, h.length + 2)) };
+  });
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, sheet, sheetNameFor(mode));
+  return wb;
+}
+
+function triggerDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+export function downloadTpsCsv(
+  prospects = [],
+  mode = "all",
+  filename = "cadence-tps-export.csv",
+  researchByProspect = {},
+) {
+  const rows = buildTpsExportRows(prospects, mode, researchByProspect);
+  const body = rows.map((row) => rowToArray(row).map(cell).join(","));
+  const csv = "\ufeff" + [TPS_EXPORT_HEADERS.map(cell).join(","), ...body].join("\r\n");
+  triggerDownload(new Blob([csv], { type: "text/csv;charset=utf-8" }), filename);
   return rows.length;
 }
 
-/** Excel-friendly HTML table — do-not-call numbers render in red when opened in Excel. */
-export function downloadTpsExcel(prospects = [], mode = "all", filename = "cadence-tps-export.xls") {
-  const rows = buildTpsExportRows(prospects, mode);
-  const esc = (value) => String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-  const red = (value, listed) => listed
-    ? `<td style="color:#b91c1c;font-weight:700;">${esc(value)}</td>`
-    : `<td>${esc(value)}</td>`;
-
-  const header = TPS_EXPORT_HEADERS.map((h) => `<th>${esc(h)}</th>`).join("");
-  const body = rows.map((row) => `<tr>
-    <td>${esc(row.company)}</td>
-    <td>${esc(row.contact)}</td>
-    <td>${esc(row.title)}</td>
-    ${red(row.mobile, row.mobileListed)}
-    <td style="${row.mobileListed ? "color:#b91c1c;font-weight:700;" : ""}">${esc(row.mobileTps)}</td>
-    ${red(row.direct, row.directListed)}
-    <td style="${row.directListed ? "color:#b91c1c;font-weight:700;" : ""}">${esc(row.directTps)}</td>
-    <td>${esc(row.email)}</td>
-    <td>${esc(row.accountTps)}</td>
-    <td style="${row.personBlocked ? "color:#b91c1c;font-weight:700;" : ""}">${esc(row.safeToCall)}</td>
-    <td>${esc(row.detail)}</td>
-  </tr>`).join("");
-
-  const legend = `<p><b>Listed</b> = number found on the UK TPS/CTPS register.
-  <b>Do not call</b> = Cadence must not dial that number (listed means do not call).
-  A company switchboard can be listed while a contact&apos;s mobile is still clear.</p>`;
-
-  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office"
-xmlns:x="urn:schemas-microsoft-com:office:excel"
-xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta charset="utf-8" /></head>
-<body>${legend}<table border="1"><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></body></html>`;
-
-  const blob = new Blob([html], { type: "application/vnd.ms-excel;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+/**
+ * Real .xlsx workbook — opens with data in Excel / Google Sheets / Numbers.
+ * Includes Research summary + Research notes for caller packs.
+ */
+export function downloadTpsExcel(
+  prospects = [],
+  mode = "all",
+  filename = "cadence-tps-export.xlsx",
+  researchByProspect = {},
+) {
+  const rows = buildTpsExportRows(prospects, mode, researchByProspect);
+  const wb = buildWorkbook(rows, mode);
+  const out = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+  const safeName = String(filename || "cadence-tps-export.xlsx").replace(/\.xls$/i, ".xlsx");
+  triggerDownload(
+    new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
+    safeName.endsWith(".xlsx") ? safeName : `${safeName}.xlsx`,
+  );
   return rows.length;
 }
 

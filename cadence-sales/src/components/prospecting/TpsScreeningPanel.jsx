@@ -8,24 +8,52 @@ import { screeningState } from "@/lib/screeningStatus";
 
 const CHUNK = 100;
 
-function Chip({ icon: Icon, label, tone }) {
+const FILTER_FOR = {
+  safe: "screened_safe",
+  listed: "screened_listed",
+  unchecked: "screened_unchecked",
+  expired: "screened_unchecked",
+};
+
+function Chip({ icon: Icon, label, tone, active, onClick, title }) {
   const tones = {
-    emerald: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    rose: "border-rose-200 bg-rose-50 text-rose-700",
-    amber: "border-amber-200 bg-amber-50 text-amber-700",
-    slate: "border-slate-200 bg-slate-50 text-slate-500",
+    emerald: active
+      ? "border-emerald-700 bg-emerald-700 text-white ring-2 ring-emerald-300"
+      : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100",
+    rose: active
+      ? "border-rose-700 bg-rose-700 text-white ring-2 ring-rose-300"
+      : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100",
+    amber: active
+      ? "border-amber-700 bg-amber-700 text-white ring-2 ring-amber-300"
+      : "border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100",
+    slate: active
+      ? "border-slate-700 bg-slate-700 text-white ring-2 ring-slate-300"
+      : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100",
   };
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${tones[tone]}`}>
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      aria-pressed={active}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${tones[tone]}`}
+    >
       <Icon className="w-3 h-3" /> {label}
-    </span>
+    </button>
   );
 }
 
 // Optional TPS / CTPS screening for a prospecting list. The BDM decides whether
 // to run it; results are stored on each prospect so they can be filtered and
 // only the safe accounts selected for pushing.
-export default function TpsScreeningPanel({ listId, prospects = [], selectedIds = [], onScreened }) {
+export default function TpsScreeningPanel({
+  listId,
+  prospects = [],
+  selectedIds = [],
+  onScreened,
+  activeFilter = "all",
+  onFilterChange,
+}) {
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState("");
@@ -39,11 +67,17 @@ export default function TpsScreeningPanel({ listId, prospects = [], selectedIds 
       safe: states.filter((s) => s === "safe").length,
       listed: states.filter((s) => s === "listed").length,
       expired: states.filter((s) => s === "expired" || s === "changed").length,
-      unchecked: states.filter((s) => s === "unchecked").length,
+      unchecked: states.filter((s) => s === "unchecked" || s === "unavailable").length,
     };
   }, [prospects]);
 
   const disconnected = connection && connection.connected === false;
+
+  const toggleFilter = (kind) => {
+    if (!onFilterChange) return;
+    const next = FILTER_FOR[kind];
+    onFilterChange(activeFilter === next ? "all" : next);
+  };
 
   const run = async (ids) => {
     if (!ids.length || running) return;
@@ -65,7 +99,7 @@ export default function TpsScreeningPanel({ listId, prospects = [], selectedIds 
         setProgress({ done: Math.min(i + CHUNK, ids.length), total: ids.length });
       }
       setNote(
-        `Checked ${ids.length} account${ids.length === 1 ? "" : "s"} — ${totals.safe} safe, ${totals.listed} listed, ${totals.unavailable} could not be verified.` +
+        `Checked ${ids.length} account${ids.length === 1 ? "" : "s"} — ${totals.safe} all-clear, ${totals.listed} have TPS/CTPS numbers, ${totals.unavailable} could not be verified.` +
           (totals.suppressed ? ` ${totals.suppressed} number${totals.suppressed === 1 ? " was" : "s were"} on our do-not-call list.` : ""),
       );
       setStatusKey((k) => k + 1);
@@ -90,8 +124,9 @@ export default function TpsScreeningPanel({ listId, prospects = [], selectedIds 
           <div>
             <p className="text-sm font-medium text-slate-900">TPS &amp; CTPS screening</p>
             <p className="text-xs text-slate-500 mt-0.5 max-w-lg">
-              Optional 121 Prodata check of every number on this list against both registers. Each number gets its own
-              result, so you can push only the accounts that are safe to call.
+              Each number is checked on its own. A company can show “has TPS/CTPS numbers” (often the switchboard)
+              while a contact’s mobile is still safe to call — only red / Do not call numbers are blocked.
+              Click a count below to filter the list.
             </p>
             <div className="mt-2">
               <ProdataConnectionStatus refreshKey={statusKey} onStatus={setConnection} />
@@ -121,10 +156,40 @@ export default function TpsScreeningPanel({ listId, prospects = [], selectedIds 
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Chip icon={ShieldCheck} tone="emerald" label={`${counts.safe} safe to call`} />
-        <Chip icon={PhoneOff} tone="rose" label={`${counts.listed} on TPS/CTPS`} />
-        {counts.expired > 0 && <Chip icon={AlertTriangle} tone="amber" label={`${counts.expired} check expired or out of date`} />}
-        <Chip icon={CircleSlash} tone="slate" label={`${counts.unchecked} not checked`} />
+        <Chip
+          icon={ShieldCheck}
+          tone="emerald"
+          label={`${counts.safe} safe to call`}
+          active={activeFilter === "screened_safe"}
+          onClick={() => toggleFilter("safe")}
+          title="Show companies where every checked number is clear"
+        />
+        <Chip
+          icon={PhoneOff}
+          tone="rose"
+          label={`${counts.listed} on TPS/CTPS`}
+          active={activeFilter === "screened_listed"}
+          onClick={() => toggleFilter("listed")}
+          title="Show companies that have at least one number on TPS/CTPS — check people cards for who is actually do-not-call"
+        />
+        {counts.expired > 0 && (
+          <Chip
+            icon={AlertTriangle}
+            tone="amber"
+            label={`${counts.expired} check expired or out of date`}
+            active={activeFilter === "screened_unchecked"}
+            onClick={() => toggleFilter("expired")}
+            title="Show companies that need re-screening"
+          />
+        )}
+        <Chip
+          icon={CircleSlash}
+          tone="slate"
+          label={`${counts.unchecked} not checked`}
+          active={activeFilter === "screened_unchecked" && counts.expired === 0}
+          onClick={() => toggleFilter("unchecked")}
+          title="Show companies not yet TPS/CTPS checked"
+        />
       </div>
 
       {running && progress && (

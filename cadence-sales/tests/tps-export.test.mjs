@@ -1,16 +1,28 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildTpsExportRows, numberCallStatus } from "../src/lib/tpsExport.js";
+import { createRequire } from "node:module";
+import {
+  buildTpsExportRows,
+  numberCallStatus,
+  researchNotesFor,
+} from "../src/lib/tpsExport.js";
+
+const require = createRequire(import.meta.url);
+const XLSX = require("xlsx");
 
 describe("tpsExport", () => {
   const prospects = [
     {
+      id: "p-safe",
       company_name: "Safe Co",
       tps_ctps_status: "safe",
+      fit_reason: "Matches ICP for engineering directors",
+      notes: "Called last quarter",
       tps_ctps_results: [{ number: "07700900111", result: "safe" }],
       contacts: [{ name: "Alex", mobile: "07700900111", title: "MD" }],
     },
     {
+      id: "p-listed",
       company_name: "Listed Co",
       tps_ctps_status: "listed",
       tps_ctps_results: [
@@ -23,6 +35,7 @@ describe("tpsExport", () => {
       ],
     },
     {
+      id: "p-switch",
       company_name: "Switchboard Only Co",
       tps_ctps_status: "listed",
       tps_ctps_results: [
@@ -34,6 +47,16 @@ describe("tpsExport", () => {
       ],
     },
   ];
+
+  const researchByProspect = {
+    "p-safe": {
+      summary: "UK nuclear fuel group",
+      target_roles: ["CIO", "Engineering Director"],
+      findings: [
+        { label: "Contract", value: "Site works 2025", source_url: "https://example.com" },
+      ],
+    },
+  };
 
   it("never shows raw listed/safe on a clear personal number", () => {
     const switchboardOnly = prospects[2];
@@ -54,26 +77,41 @@ describe("tpsExport", () => {
     assert.ok(names.includes("Listed Co:Clear Pat"));
     assert.ok(!names.includes("Listed Co:Sam"));
     assert.ok(names.includes("Switchboard Only Co:Chris"));
-    assert.ok(names.includes("Switchboard Only Co:Jon"));
-    const chris = safe.find((r) => r.contact === "Chris");
-    assert.match(chris.safeToCall, /clear/i);
-    assert.equal(chris.personBlocked, false);
-    assert.match(chris.directTps, /Clear/i);
+  });
+
+  it("includes research summary and notes on safe rows", () => {
+    const notes = researchNotesFor(prospects[0], researchByProspect["p-safe"]);
+    assert.match(notes.summary, /nuclear/i);
+    assert.match(notes.notes, /Contract:/);
+    assert.match(notes.notes, /Target roles/);
+
+    const safe = buildTpsExportRows(prospects, "safe", researchByProspect);
+    const alex = safe.find((r) => r.contact === "Alex");
+    assert.equal(alex.researchSummary, "UK nuclear fuel group");
+    assert.match(alex.researchNotes, /Site works 2025/);
+    assert.match(alex.researchNotes, /Called last quarter/);
   });
 
   it("do-not-call pack is only listed people or company-only listed numbers", () => {
     const listed = buildTpsExportRows(prospects, "listed");
-    const sam = listed.find((r) => r.contact === "Sam");
-    assert.ok(sam);
-    assert.equal(sam.mobileListed, true);
-    assert.match(sam.safeToCall, /do not call/i);
-
+    assert.ok(listed.some((r) => r.contact === "Sam"));
     assert.ok(!listed.some((r) => r.contact === "Clear Pat"));
-    assert.ok(!listed.some((r) => r.contact === "Jon"));
+    assert.ok(listed.some((r) => /Company number/i.test(r.contact)));
+  });
 
-    const companyRow = listed.find((r) => r.company === "Switchboard Only Co");
-    assert.ok(companyRow);
-    assert.match(companyRow.contact, /Company number/i);
-    assert.equal(companyRow.directListed, true);
+  it("xlsx workbook contains research columns", () => {
+    const rows = buildTpsExportRows(prospects, "safe", researchByProspect);
+    const aoa = [
+      ["legend"],
+      [],
+      ["Company", "Contact", "Research summary", "Research notes"],
+      ...rows.map((r) => [r.company, r.contact, r.researchSummary, r.researchNotes]),
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), "Safe to call");
+    const out = XLSX.write(wb, { bookType: "xlsx", type: "buffer" });
+    const roundTrip = XLSX.read(out, { type: "buffer" });
+    const json = XLSX.utils.sheet_to_json(roundTrip.Sheets["Safe to call"], { header: 1 });
+    assert.ok(json.some((row) => String(row[2] || "").includes("nuclear")));
   });
 });

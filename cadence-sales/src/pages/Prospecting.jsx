@@ -1123,6 +1123,7 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
                     selectedIds={selected}
                     safeCount={safeProspects.length}
                     listedCount={listedProspects.length}
+                    researchByProspect={researchByProspect}
                   />
                   {safeProspects.length > 0 && (
                     <button
@@ -1143,6 +1144,8 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
                   prospects={prospects}
                   selectedIds={selected}
                   onScreened={() => loadProspects(listId)}
+                  activeFilter={prospectFilter}
+                  onFilterChange={setProspectFilter}
                 />
                 {targetLists.length === 0 ? (
                   <p className="text-sm text-slate-400">

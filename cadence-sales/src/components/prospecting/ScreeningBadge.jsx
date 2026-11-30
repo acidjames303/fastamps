@@ -2,10 +2,9 @@ import React from "react";
 import { ShieldCheck, PhoneOff, AlertTriangle } from "lucide-react";
 import { screeningDetail, screeningState } from "@/lib/screeningStatus";
 
-// Shows the 121 Prodata TPS/CTPS verdict for one account. Every number on the
-// account is screened against both registers in one check, so the badge reports
-// a single verdict and lists the numbers behind it on hover. An expired check is
-// never shown as safe to call.
+// Company-level TPS/CTPS summary. "Has TPS/CTPS numbers" means at least one
+// number on the account is on a preference register — often the switchboard.
+// That does NOT mean every contact is do-not-call; look at each person card.
 export default function ScreeningBadge({ prospect, className = "" }) {
   const state = screeningState(prospect);
   const detail = screeningDetail(prospect);
@@ -19,7 +18,7 @@ export default function ScreeningBadge({ prospect, className = "" }) {
         title={[detail, until ? `Valid until ${until}` : ""].filter(Boolean).join("\n")}
         className={`inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 ${className}`}
       >
-        <ShieldCheck className="w-3 h-3" /> TPS/CTPS safe
+        <ShieldCheck className="w-3 h-3" /> All numbers clear
       </span>
     );
   }
@@ -27,10 +26,14 @@ export default function ScreeningBadge({ prospect, className = "" }) {
   if (state === "listed") {
     return (
       <span
-        title={detail || "One or more numbers are on a preference register"}
+        title={[
+          "At least one number on this company is on TPS/CTPS (often the switchboard).",
+          "Only red / Do not call numbers on people cards are blocked — other mobiles may still be safe.",
+          detail,
+        ].filter(Boolean).join("\n")}
         className={`inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-medium text-rose-700 ${className}`}
       >
-        <PhoneOff className="w-3 h-3" /> Listed — do not call
+        <PhoneOff className="w-3 h-3" /> Has TPS/CTPS numbers
       </span>
     );
   }

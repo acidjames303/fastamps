@@ -13,8 +13,29 @@ import { ChevronDown, Download, Loader2, MoreHorizontal } from "lucide-react";
 import { downloadProspectPhoneAuditCsv } from "@/lib/prospectPhoneAuditExport";
 import { downloadTpsCsv, downloadTpsExcel } from "@/lib/tpsExport";
 
+async function loadResearchByProspect(listId, seed = {}) {
+  const map = { ...seed };
+  if (!listId) return map;
+  try {
+    const records = await base44.entities.AccountResearch.filter(
+      { prospect_list_id: listId },
+      "-researched_at",
+      500,
+    );
+    // Newest first from the filter; keep first write per prospect_id.
+    for (const record of records || []) {
+      if (record?.prospect_id && !map[record.prospect_id]) {
+        map[record.prospect_id] = record;
+      }
+    }
+  } catch {
+    // Export still proceeds with whatever research we already have in memory.
+  }
+  return map;
+}
+
 /**
- * Collapses Export all / phone audit / TPS packs into one More options menu
+ * Collapses Export all / phone audit / TPS packs into one Export options menu
  * so the Prospecting toolbar stays light (Enrich stays primary).
  */
 export default function ProspectExportMenu({
@@ -23,6 +44,7 @@ export default function ProspectExportMenu({
   selectedIds = [],
   safeCount = 0,
   listedCount = 0,
+  researchByProspect = {},
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -55,6 +77,30 @@ export default function ProspectExportMenu({
     }
   };
 
+  const exportTps = async (mode, asExcel) => {
+    setBusy(true);
+    setError("");
+    try {
+      const research = await loadResearchByProspect(listId, researchByProspect);
+      if (asExcel) {
+        downloadTpsExcel(
+          scope,
+          mode,
+          mode === "safe"
+            ? `cadence-safe-to-call-${stamp()}.xlsx`
+            : `cadence-do-not-call-tps-${stamp()}.xlsx`,
+          research,
+        );
+      } else {
+        downloadTpsCsv(scope, mode, `cadence-tps-full-${stamp()}.csv`, research);
+      }
+    } catch (e) {
+      setError(e.message || "Export failed");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="space-y-1">
       <DropdownMenu>
@@ -65,7 +111,7 @@ export default function ProspectExportMenu({
             disabled={disabled || busy}
           >
             {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <MoreHorizontal className="w-4 h-4 mr-2" />}
-            More options
+            Export options
             <ChevronDown className="w-4 h-4 ml-1 opacity-60" />
           </Button>
         </DropdownMenuTrigger>
@@ -74,7 +120,7 @@ export default function ProspectExportMenu({
             <span className="font-semibold text-slate-700">Listed</span> = number on UK TPS/CTPS register.
             {" "}
             <span className="font-semibold text-slate-700">Do not call</span> = do not dial that number
-            (listed means do not call). Company switchboard can be listed while a mobile is still clear.
+            (listed means do not call). Safe to call Excel includes research notes.
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-slate-400">Exports</DropdownMenuLabel>
@@ -85,7 +131,7 @@ export default function ProspectExportMenu({
             <Download className="w-4 h-4 mr-2" /> Export all CSV
           </DropdownMenuItem>
           <DropdownMenuItem
-            disabled={!prospects.length}
+            disabled={!prospects.length || busy}
             onSelect={() => downloadProspectPhoneAuditCsv(scope, `cadence-phone-audit-${stamp()}.csv`)}
           >
             <Download className="w-4 h-4 mr-2" /> Phone audit CSV
@@ -93,22 +139,22 @@ export default function ProspectExportMenu({
           <DropdownMenuSeparator />
           <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-slate-400">TPS / CTPS packs</DropdownMenuLabel>
           <DropdownMenuItem
-            disabled={!safeCount}
+            disabled={!safeCount || busy}
             className="text-emerald-800 focus:text-emerald-900"
-            onSelect={() => downloadTpsExcel(scope, "safe", `cadence-safe-to-call-${stamp()}.xls`)}
+            onSelect={(e) => { e.preventDefault(); exportTps("safe", true); }}
           >
-            <Download className="w-4 h-4 mr-2" /> Safe to call (Excel)
+            <Download className="w-4 h-4 mr-2" /> Safe to call + research (Excel)
           </DropdownMenuItem>
           <DropdownMenuItem
-            disabled={!listedCount}
+            disabled={!listedCount || busy}
             className="text-rose-800 focus:text-rose-900"
-            onSelect={() => downloadTpsExcel(scope, "listed", `cadence-do-not-call-tps-${stamp()}.xls`)}
+            onSelect={(e) => { e.preventDefault(); exportTps("listed", true); }}
           >
-            <Download className="w-4 h-4 mr-2" /> Do not call — TPS/CTPS (red)
+            <Download className="w-4 h-4 mr-2" /> Do not call — TPS/CTPS
           </DropdownMenuItem>
           <DropdownMenuItem
-            disabled={!safeCount && !listedCount}
-            onSelect={() => downloadTpsCsv(scope, "all", `cadence-tps-full-${stamp()}.csv`)}
+            disabled={(!safeCount && !listedCount) || busy}
+            onSelect={(e) => { e.preventDefault(); exportTps("all", false); }}
           >
             <Download className="w-4 h-4 mr-2" /> Full TPS status CSV
           </DropdownMenuItem>
