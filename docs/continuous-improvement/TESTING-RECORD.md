@@ -292,3 +292,10 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | Unit: `dialer-compliance.test.mjs` | **Pass** | DNC / TPS notes block dial |
 | `npm run build` | **Pass** | branded boot + TPS UI |
 | Live strings | **Pass** | `index-BOFbWUmq.js` · Loading Cadence · Has TPS/CTPS numbers · No numbers held for this company · Skip to next account |
+
+## Overnight idle — 30 Nov 2026 ~21:00 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Backlog scan | **Idle** | CI-035 owner · CI-008 parked · no queued friction |
+| Code / deploy | **Skipped** | Nothing meaningful to ship |

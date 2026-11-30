@@ -1,6 +1,6 @@
 # Cadence continuous improvement backlog
 
-**Updated:** 30 Nov 2026 ~18:35 (Europe/London)  
+**Updated:** 30 Nov 2026 ~21:00 (Europe/London)  
 Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **P3** optional
 
 ## Active
@@ -9,6 +9,8 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 |---|---|---|---|---|---|
 | CI-035 | P1 | Connect Gmail/Outlook OAuth + verify inbox preview | James | Real mailbox read | **Next** · owner action |
 | CI-008 | P3 | Progressive disclosure polish on dense campaign screens | UX audit; generate tone/intent collapsed (CI-036) | Training burden | Parked · optional |
+
+Overnight 21:00 cycle: **idle** — CI-045d/046/047 shipped earlier today; no new James friction queued; do not invent clutter cuts.
 
 ## Done (this branch)
 
