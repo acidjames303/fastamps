@@ -355,7 +355,7 @@ export default function SpreadsheetImportPreview({ listId, existingProspects = [
             )}
           </p>
           <p className="text-xs text-slate-400">
-            CSV or Excel · every worksheet · multiple files · one row per company · max 10MB
+            CSV or Excel · every worksheet · multiple files · company or contact rows · max 10MB
           </p>
           <input
             ref={inputRef}
