@@ -26,9 +26,11 @@ Go live with **two high-volume installers** who buy FastAmps chargers through **
    Admin → Programmes → activate **FastAmps Direct Installer Pilot** (or a wholesaler-specific programme you created).  
    Requires `confirm_activation=true` after codes are imported.
 
-5. **Installers claim**  
-   Register install → scan QR or enter serial + PIN → two photos → submit.  
-   Membership must be `active` (normal join + onboarding already sets this).
+5. **Installers claim (sticker-first — no branch QR required)**  
+   Register install → **type serial + six-digit PIN from the stickers** → camera opens for  
+   (1) serial/PIN sticker photo and (2) fitted EV charger photo → submit.  
+   QR scan is optional only if a label has a QR. Membership must be `active`.  
+   Approval registers the extra warranty year (3 → 4) and the £10 reward.
 
 6. **JP reviews**  
    Admin → Review installs → Approve / Needs info / Reject.  

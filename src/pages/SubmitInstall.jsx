@@ -379,7 +379,7 @@ export default function SubmitInstall() {
       ]);
       toast({
         title: 'Install submitted',
-        description: 'Your warranty and £10 reward are pending FastAmps approval.',
+        description: 'Pending FastAmps approval for the extra warranty year (3 → 4) and your £10 reward.',
       });
       navigate('/installs');
     } catch (err) {
@@ -447,7 +447,14 @@ export default function SubmitInstall() {
           <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps Connect</div>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Register an install</h1>
           <p className="mt-2 text-muted-foreground">
-            Scan the charger QR code, or enter both its serial number and six-digit PIN. Then take two quick photos to register your installation.
+            Type the serial number and six-digit PIN from the stickers on the charger. Then photograph those stickers and the fitted EV charger to register the extra year of warranty (3 → 4 years) and your reward.
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-muted/40 p-4 text-sm text-foreground/80">
+          <div className="font-semibold">No branch QR label? That is fine.</div>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            Many wholesaler packs only have serial and PIN stickers. Enter both values below — you do not need a QR code to register this install.
           </p>
         </div>
 
@@ -470,14 +477,15 @@ export default function SubmitInstall() {
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-accent">
               <KeyRound className="h-6 w-6" />
             </div>
-            <Label htmlFor="charger-serial" className="mt-6 block">Charger serial number</Label>
+            <div className="mt-5 text-sm font-semibold">1. Enter the sticker details</div>
+            <Label htmlFor="charger-serial" className="mt-4 block">Charger serial number</Label>
             <Input
               id="charger-serial"
               required
               autoFocus
               autoComplete="off"
               autoCapitalize="characters"
-              placeholder="From the physical charger label"
+              placeholder="From the serial sticker on the charger"
               value={serialNumber}
               onChange={(event) => setSerialNumber(event.target.value.toUpperCase())}
               className="mt-2 h-12 bg-background border-border"
@@ -496,7 +504,7 @@ export default function SubmitInstall() {
               className="mt-2 h-14 bg-background border-border text-lg tracking-wider"
               aria-describedby="charger-pin-hint"
             />
-            <p id="charger-pin-hint" className="mt-1.5 text-xs text-muted-foreground">Include leading zeros if shown on the charger label.</p>
+            <p id="charger-pin-hint" className="mt-1.5 text-xs text-muted-foreground">Copy the PIN sticker exactly, including any leading zeros.</p>
             {!claimToken && resolveError && (
               <div className="mt-3 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
                 {resolveError}
@@ -505,11 +513,11 @@ export default function SubmitInstall() {
             <Button type="submit" disabled={resolving || !serialNumber.trim() || !/^[0-9]{6}$/.test(pin)} className="mt-5 h-12 w-full bg-primary text-white">
               {resolving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Checking charger...</> : 'Verify serial number and PIN'}
             </Button>
-            <Button type="button" variant="outline" onClick={() => setShowScanner(true)} className="mt-3 h-12 w-full border-accent/30 text-accent">
-              <ScanLine className="mr-2 h-4 w-4" />Scan QR code with camera
+            <Button type="button" variant="ghost" onClick={() => setShowScanner(true)} className="mt-3 h-11 w-full text-muted-foreground">
+              <ScanLine className="mr-2 h-4 w-4" />Optional: scan a charger QR if the label has one
             </Button>
-            <p className="mt-4 text-center text-xs leading-5 text-muted-foreground/80">
-              Scanning the QR code securely retrieves its linked serial number and PIN. If scanning fails, both values are required manually.
+            <p className="mt-3 text-center text-xs leading-5 text-muted-foreground/80">
+              After verification, your phone camera opens so you can photograph the stickers and the fitted charger.
             </p>
           </form>
         )}
@@ -545,17 +553,17 @@ export default function SubmitInstall() {
       )}
       <div>
         <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps Connect</div>
-        <h1 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">Photograph the installed charger</h1>
+        <h1 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">Photograph stickers and the fitted charger</h1>
         <p className="mt-2 text-muted-foreground">
-          Charger {charger.serial_number} is verified. Take two photos to confirm the physical unit and its finished installation.
+          Charger {charger.serial_number} is verified. Take two photos so FastAmps can approve the install, extend warranty from 3 to 4 years, and release your reward.
         </p>
       </div>
 
       <div className="grid sm:grid-cols-3 gap-3">
         {[
-          [CheckCircle2, '1. Charger verified', charger.product_model],
-          [Camera, '2. Take two photos', 'Serial label + fitted charger'],
-          [ShieldCheck, '3. Submit', 'Warranty and £10 pending'],
+          [CheckCircle2, '1. Serial + PIN checked', charger.product_model],
+          [Camera, '2. Two photos', 'Stickers, then fitted charger'],
+          [ShieldCheck, '3. Submit for approval', 'Warranty 3 → 4 years + £10'],
         ].map(([Icon, title, copy]) => (
           <div key={title} className="rounded-2xl border border-border bg-muted/60 p-4">
             <Icon className="w-5 h-5 text-accent" />
@@ -581,38 +589,43 @@ export default function SubmitInstall() {
         </div>
 
         <div>
-          <Label htmlFor="serial-photo">1. Photo of serial number on charger *</Label>
-          <p className="mt-1 text-xs text-muted-foreground">Show the physical serial-number label attached to this charger. Ensure every character is readable.</p>
+          <Label htmlFor="serial-photo">1. Photo of serial and PIN stickers *</Label>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Photograph the physical stickers on this charger so the serial number and PIN are both readable. One clear close-up is enough if both stickers are in frame.
+          </p>
           <label htmlFor="serial-photo" className="relative mt-2 block cursor-pointer overflow-hidden rounded-2xl border border-dashed border-primary/50 bg-primary/5 hover:bg-primary/10 transition-colors">
             {serialPreview ? (
-              <img src={serialPreview} alt="Serial number evidence preview" decoding="async" className="w-full max-h-64 object-contain" />
+              <img src={serialPreview} alt="Serial and PIN sticker evidence preview" decoding="async" className="w-full max-h-64 object-contain" />
             ) : (
               <div className="min-h-36 flex flex-col items-center justify-center px-5 text-center">
                 <Camera className="w-7 h-7 text-accent" />
-                <div className="mt-2 text-sm font-semibold">Photograph the serial-number label</div>
+                <div className="mt-2 text-sm font-semibold">Open camera — serial and PIN stickers</div>
                 <div className="mt-1 text-xs text-muted-foreground">Take photo or choose from gallery</div>
               </div>
             )}
-            <input id="serial-photo" type="file" accept="image/*" capture="environment" required aria-label="Photo showing the serial number on the charger" className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0" onChange={(event) => choosePhoto(event.target.files?.[0] || null, 'serial')} />
+            <input id="serial-photo" type="file" accept="image/*" capture="environment" required aria-label="Photo showing the serial and PIN stickers on the charger" className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0" onChange={(event) => choosePhoto(event.target.files?.[0] || null, 'serial')} />
           </label>
           {serialPhoto && (
             <div className="mt-2 space-y-1 text-xs">
-              <div className="text-accent">Serial photo ready · {serialPhoto.name}</div>
+              <div className="text-accent">Sticker photo ready · {serialPhoto.name}</div>
               <PhotoLocationNote location={photoLocations.serial} locating={locatingPhoto === 'serial'} />
             </div>
           )}
         </div>
 
         <div>
-          <Label htmlFor="photo">2. Complete installed charger photo *</Label>
+          <Label htmlFor="photo">2. Photo of the fitted EV charger *</Label>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Show the complete installed charger in place. This evidence completes warranty registration and the reward claim.
+          </p>
           <label htmlFor="photo" className="relative mt-2 block cursor-pointer overflow-hidden rounded-2xl border border-dashed border-primary/50 bg-primary/5 hover:bg-primary/10 transition-colors">
             {preview ? (
-              <img src={preview} alt="Install preview" decoding="async" className="w-full max-h-80 object-cover" />
+              <img src={preview} alt="Fitted EV charger preview" decoding="async" className="w-full max-h-80 object-cover" />
             ) : (
               <div className="min-h-52 flex flex-col items-center justify-center px-6 text-center">
                 <Camera className="w-8 h-8 text-accent" />
-                <div className="mt-3 text-sm font-semibold">Photograph the complete fitted charger</div>
-                <div className="mt-1 text-xs text-muted-foreground">Make sure the fitted charger and its position on the wall are clear.</div>
+                <div className="mt-3 text-sm font-semibold">Open camera — fitted EV charger</div>
+                <div className="mt-1 text-xs text-muted-foreground">Make sure the charger and its position on the wall are clear.</div>
               </div>
             )}
             <input
@@ -621,7 +634,7 @@ export default function SubmitInstall() {
               accept="image/*"
               capture="environment"
               required
-              aria-label="Take or choose an installed charger photo"
+              aria-label="Take or choose a fitted EV charger photo"
               className="absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"
               onChange={(event) => choosePhoto(event.target.files?.[0] || null)}
             />
@@ -635,7 +648,7 @@ export default function SubmitInstall() {
         </div>
 
         <p className="rounded-xl border border-border bg-black/[0.03] p-3 text-xs leading-5 text-muted-foreground dark:bg-black/10">
-          FastAmps records where each photo was taken — from the photo's own location data, or from your device when the photo has none. This location registers the extra year of warranty cover for this installation.
+          FastAmps records where each photo was taken — from the photo&apos;s own location data, or from your device when the photo has none. Approved evidence registers the extra year of warranty cover (3 → 4 years) for this installation.
         </p>
 
         <div className="grid md:grid-cols-2 gap-5">
@@ -687,9 +700,11 @@ export default function SubmitInstall() {
         {error && <div className="rounded-xl bg-destructive/10 border border-destructive/30 p-3 text-sm text-destructive">{error}</div>}
 
         <Button type="submit" disabled={submitting} className="w-full h-13 bg-primary text-white hover:bg-primary/85 font-semibold text-base">
-          {submitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{submitStage || 'Submitting…'}</> : 'Submit warranty and £10 reward'}
+          {submitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />{submitStage || 'Submitting…'}</> : 'Submit for 4-year warranty + £10 reward'}
         </Button>
-        <p className="text-center text-xs text-muted-foreground/80">The £10 reward appears as pending until FastAmps approves the installation.</p>
+        <p className="text-center text-xs text-muted-foreground/80">
+          FastAmps reviews the photos. Once approved, warranty extends from 3 to 4 years and the £10 reward becomes available.
+        </p>
       </form>
 
       <Link to="/installs" className="inline-flex text-sm text-muted-foreground hover:text-accent">View existing installation claims</Link>
