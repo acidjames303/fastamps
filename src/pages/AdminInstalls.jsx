@@ -91,6 +91,23 @@ export default function AdminInstalls() {
         // Moving an existing claim back to review must NOT make its charger claimable again.
         await base44.entities.Charger.update(chargerId, { claim_status: 'submitted', install_claim_id: id });
       }
+      // Best-effort installer notification (in-app + email). Never blocks the review action.
+      const notifyKind = {
+        approved: 'claim_approved',
+        rejected: 'claim_rejected',
+        needs_information: 'claim_needs_information',
+      }[data.status];
+      if (notifyKind) {
+        try {
+          await base44.functions.invoke('notify-installer', {
+            claim_id: id,
+            kind: notifyKind,
+            body: data.review_note || undefined,
+          });
+        } catch (notifyError) {
+          console.warn('notify-installer failed after claim update', notifyError);
+        }
+      }
       return result;
     },
     onMutate: async ({ id, action, data }) => {

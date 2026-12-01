@@ -21,6 +21,7 @@ import Dashboard from '@/pages/Dashboard';
 import SubmitInstall from '@/pages/SubmitInstall';
 import ChargerClaimEntry from '@/pages/ChargerClaimEntry';
 import Installs from '@/pages/Installs';
+import Notifications from '@/pages/Notifications';
 import AdminInstalls from '@/pages/AdminInstalls';
 import AdminInstallers from '@/pages/AdminInstallers';
 import AdminChargers from '@/pages/AdminChargers';
@@ -108,6 +109,7 @@ const AuthenticatedApp = () => {
           <Route path="/" element={<Dashboard />} />
           <Route path="/register-install" element={<SubmitInstall />} />
           <Route path="/installs" element={<Installs />} />
+          <Route path="/notifications" element={<Notifications />} />
           <Route path="/earnings" element={<Earnings />} />
           <Route path="/rewards" element={<Navigate to="/earnings" replace />} />
           <Route path="/profile" element={<Profile />} />

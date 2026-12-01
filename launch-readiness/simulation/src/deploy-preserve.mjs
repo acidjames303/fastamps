@@ -42,6 +42,8 @@ const defaultFns = [
   'request-voucher-v2',
   'admin-voucher-action',
   'import-charger-batch',
+  'notify-installer',
+  'manage-installer-notifications',
 ];
 const functions = fnArg >= 0
   ? String(args[fnArg + 1] || '').split(',').filter(Boolean)

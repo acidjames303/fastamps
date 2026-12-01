@@ -1,0 +1,85 @@
+{
+  "name": "DevicePushRegistration",
+  "type": "object",
+  "description": "Store-ready device token registry for future FCM/APNs. Not used for live push until credentials are configured.",
+  "properties": {
+    "installer_email": {
+      "type": "string"
+    },
+    "platform": {
+      "type": "string",
+      "enum": [
+        "ios",
+        "android",
+        "web",
+        "unknown"
+      ],
+      "default": "unknown"
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "fcm",
+        "apns",
+        "web_push",
+        "none"
+      ],
+      "default": "none"
+    },
+    "device_token": {
+      "type": "string",
+      "description": "Opaque device token from the native wrapper when available"
+    },
+    "app_version": {
+      "type": "string"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "last_seen_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Operational notes — e.g. awaiting native store wrapper"
+    }
+  },
+  "required": [
+    "installer_email",
+    "platform",
+    "provider"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "$or": [
+          { "role": "admin" },
+          { "email": "{{installer_email}}" }
+        ]
+      }
+    },
+    "read": {
+      "user_condition": {
+        "$or": [
+          { "role": "admin" },
+          { "email": "{{installer_email}}" }
+        ]
+      }
+    },
+    "update": {
+      "user_condition": {
+        "$or": [
+          { "role": "admin" },
+          { "email": "{{installer_email}}" }
+        ]
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
