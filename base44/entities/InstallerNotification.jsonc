@@ -1,0 +1,109 @@
+{
+  "name": "InstallerNotification",
+  "type": "object",
+  "properties": {
+    "installer_email": {
+      "type": "string",
+      "description": "Installer account email this notification belongs to"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "claim_approved",
+        "claim_rejected",
+        "claim_needs_information",
+        "welcome",
+        "system",
+        "push_placeholder"
+      ],
+      "description": "Notification category"
+    },
+    "title": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string"
+    },
+    "claim_id": {
+      "type": "string"
+    },
+    "serial_number": {
+      "type": "string"
+    },
+    "deep_link": {
+      "type": "string",
+      "description": "In-app path such as /installs or /earnings"
+    },
+    "email_attempted": {
+      "type": "boolean",
+      "default": false
+    },
+    "email_sent": {
+      "type": "boolean",
+      "default": false
+    },
+    "push_attempted": {
+      "type": "boolean",
+      "default": false,
+      "description": "Reserved for future FCM/APNs delivery"
+    },
+    "push_sent": {
+      "type": "boolean",
+      "default": false
+    },
+    "read_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "is_demo": {
+      "type": "boolean",
+      "default": false
+    },
+    "excluded_from_reporting": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "installer_email",
+    "kind",
+    "title",
+    "body"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.installer_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.installer_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useMatch, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Camera, CheckCircle2, KeyRound, Loader2, ScanLine, ShieldCheck } from 'lucide-react';
+import { Camera, CheckCircle2, CloudOff, KeyRound, Loader2, ScanLine, ShieldCheck } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useInstaller } from '@/hooks/useInstaller';
 import OnboardingCard from '@/components/OnboardingCard';
@@ -9,6 +9,14 @@ import DemoSignupComplete from '@/components/DemoSignupComplete';
 import QrScanner from '@/components/QrScanner';
 import PhotoLocationNote from '@/components/PhotoLocationNote';
 import { readPhotoLocation } from '@/lib/photoLocation';
+import {
+  isNetworkError,
+  isOnline,
+  listInstallDrafts,
+  queueInstallDraftFromForm,
+  saveInstallDraft,
+  syncInstallDrafts,
+} from '@/lib/offlineDraftQueue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -98,6 +106,8 @@ export default function SubmitInstall() {
   const [photo, setPhoto] = useState(null);
   const [serialPhoto, setSerialPhoto] = useState(null);
   const [photoLocations, setPhotoLocations] = useState({ installed: null, serial: null });
+  const [queuedDrafts, setQueuedDrafts] = useState([]);
+  const [syncingDrafts, setSyncingDrafts] = useState(false);
   const [locatingPhoto, setLocatingPhoto] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitStage, setSubmitStage] = useState('');
@@ -156,6 +166,56 @@ export default function SubmitInstall() {
       active = false;
     };
   }, [claimToken, installer]);
+
+  const refreshDrafts = async () => {
+    try {
+      setQueuedDrafts(await listInstallDrafts());
+    } catch {
+      setQueuedDrafts([]);
+    }
+  };
+
+  const runDraftSync = async () => {
+    if (!isOnline() || syncingDrafts) return;
+    setSyncingDrafts(true);
+    try {
+      const result = await syncInstallDrafts({
+        invokeSubmit: async (payload) => {
+          await base44.functions.invoke('submit-install-claim-v2', payload);
+        },
+      });
+      if (result.synced > 0) {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['install-claims'] }),
+          queryClient.invalidateQueries({ queryKey: ['programme-report'] }),
+        ]);
+        toast({
+          title: result.synced === 1 ? 'Queued install submitted' : `${result.synced} queued installs submitted`,
+          description: 'Drafts are always submitted through the live FastAmps claim API — never approved offline.',
+        });
+      }
+      await refreshDrafts();
+    } finally {
+      setSyncingDrafts(false);
+    }
+  };
+
+  useEffect(() => {
+    refreshDrafts();
+    const onOnline = () => {
+      refreshDrafts();
+      runDraftSync();
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+    // Intentionally mount-only: sync retries when connectivity returns.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (installer) runDraftSync();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [installer?.id]);
 
   const resolvePin = async (event) => {
     event.preventDefault();
@@ -272,7 +332,23 @@ export default function SubmitInstall() {
 
     setSubmitting(true);
     setSubmitStage('Uploading two photos…');
+    let serialUrl = '';
+    let installUrl = '';
     try {
+      if (!isOnline()) {
+        await queueInstallDraftFromForm({
+          charger,
+          form: { ...form, site_postcode: formattedPostcode },
+          photoLocations,
+          reason: 'offline',
+        });
+        await refreshDrafts();
+        toast({
+          title: 'Saved as offline draft',
+          description: 'When you are back online, reopen Register install to upload photos and submit through the normal claim API.',
+        });
+        return;
+      }
       const [preparedSerialPhoto, preparedInstallPhoto] = await Promise.all([
         compressInstallPhoto(serialPhoto), compressInstallPhoto(photo),
       ]);
@@ -280,13 +356,15 @@ export default function SubmitInstall() {
         base44.integrations.Core.UploadFile({ file: preparedSerialPhoto }),
         base44.integrations.Core.UploadFile({ file: preparedInstallPhoto }),
       ]);
+      serialUrl = serialUpload.file_url;
+      installUrl = installUpload.file_url;
       setSubmitStage('Verifying installation and submitting claim…');
       await base44.functions.invoke('submit-install-claim-v2', {
         claim_token: charger.claim_token,
         serial_number: charger.serial_number,
         pin_code: charger.pin_code,
-        serial_photo_url: serialUpload.file_url,
-        install_photo_url: installUpload.file_url,
+        serial_photo_url: serialUrl,
+        install_photo_url: installUrl,
         ...photoLocationFields('serial_photo', photoLocations.serial),
         ...photoLocationFields('install_photo', photoLocations.installed),
         install_date: form.install_date,
@@ -305,7 +383,36 @@ export default function SubmitInstall() {
       });
       navigate('/installs');
     } catch (err) {
-      setError(err.response?.data?.error || err.message || 'We could not submit this install. Please try again.');
+      if (isNetworkError(err)) {
+        await saveInstallDraft({
+          kind: 'install_claim',
+          status: serialUrl && installUrl ? 'queued' : 'needs_photos',
+          reason: 'network_error',
+          error_message: err.message || 'Network error while submitting',
+          claim_token: charger.claim_token,
+          serial_number: charger.serial_number,
+          pin_code: charger.pin_code,
+          install_date: form.install_date,
+          site_postcode: formattedPostcode,
+          wholesaler: form.wholesaler,
+          wholesaler_branch: form.wholesaler_branch,
+          consent_confirmed: form.consent_confirmed,
+          photo_locations: photoLocations,
+          serial_photo_url: serialUrl || undefined,
+          install_photo_url: installUrl || undefined,
+          created_at: new Date().toISOString(),
+        });
+        await refreshDrafts();
+        toast({
+          title: 'Saved for retry',
+          description: serialUrl && installUrl
+            ? 'Your draft will submit automatically when the connection recovers.'
+            : 'Reconnect, then reopen this screen to finish photo upload and submit.',
+        });
+        setError('');
+      } else {
+        setError(err.response?.data?.error || err.message || 'We could not submit this install. Please try again.');
+      }
     } finally {
       setSubmitting(false);
       setSubmitStage('');
@@ -412,6 +519,30 @@ export default function SubmitInstall() {
 
   return (
     <div className="max-w-3xl space-y-7">
+      {queuedDrafts.length > 0 && (
+        <div className="rounded-2xl border border-amber-400/35 bg-amber-400/10 p-4 text-sm text-amber-950 dark:text-amber-100">
+          <div className="flex items-start gap-3">
+            <CloudOff className="mt-0.5 h-5 w-5 shrink-0" />
+            <div className="min-w-0 flex-1">
+              <div className="font-semibold">
+                {queuedDrafts.length === 1 ? '1 offline install draft waiting' : `${queuedDrafts.length} offline install drafts waiting`}
+              </div>
+              <p className="mt-1 text-xs leading-5 opacity-90">
+                Drafts sync through the normal FastAmps claim API when online. Nothing is approved or rewarded offline.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={syncingDrafts || !isOnline()}
+                onClick={runDraftSync}
+                className="mt-3 h-9 border-amber-500/40 bg-background/60 text-amber-950 dark:text-amber-50"
+              >
+                {syncingDrafts ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Syncing…</> : 'Sync drafts now'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
       <div>
         <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps Connect</div>
         <h1 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">Photograph the installed charger</h1>

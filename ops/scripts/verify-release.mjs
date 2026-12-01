@@ -60,8 +60,18 @@ result.repository = {
 
 if (!liveOnly && !skipBuild) {
   try {
-    execSync('npm run build', { cwd: repoRoot, stdio: 'inherit' });
+    const appId = process.env.VITE_BASE44_APP_ID || process.env.BASE44_APP_ID || CONNECT_APP_ID;
+    const buildEnv = {
+      ...process.env,
+      VITE_BASE44_APP_ID: appId,
+      VITE_BASE44_APP_BASE_URL:
+        process.env.VITE_BASE44_APP_BASE_URL
+        || process.env.CONNECT_PRODUCTION_URL
+        || 'https://connect.fastamps.com',
+    };
+    execSync('npm run build', { cwd: repoRoot, stdio: 'inherit', env: buildEnv });
     result.local_build.build = 'ok';
+    result.local_build.app_id_injected = Boolean(appId);
   } catch (e) {
     result.local_build.build = 'failed';
     result.mismatches.push('local_build_failed');

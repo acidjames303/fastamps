@@ -42,6 +42,8 @@ const defaultFns = [
   'request-voucher-v2',
   'admin-voucher-action',
   'import-charger-batch',
+  'notify-installer',
+  'manage-installer-notifications',
 ];
 const functions = fnArg >= 0
   ? String(args[fnArg + 1] || '').split(',').filter(Boolean)
@@ -180,8 +182,15 @@ async function verify() {
 }
 
 if (!skipBuild) {
-  execSync('npm run build', { cwd: repoRoot, stdio: 'inherit' });
-  report.stages.build = { ok: true };
+  // Vite/Base44 client embeds VITE_BASE44_APP_ID at build time. Without it the
+  // published SPA shows "App not found" on login even though APIs are healthy.
+  const buildEnv = {
+    ...process.env,
+    VITE_BASE44_APP_ID: process.env.VITE_BASE44_APP_ID || appId,
+    VITE_BASE44_APP_BASE_URL: process.env.VITE_BASE44_APP_BASE_URL || base,
+  };
+  execSync('npm run build', { cwd: repoRoot, stdio: 'inherit', env: buildEnv });
+  report.stages.build = { ok: true, app_id_injected: Boolean(buildEnv.VITE_BASE44_APP_ID) };
 }
 
 if (!skipFunctions) {

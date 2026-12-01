@@ -3,12 +3,13 @@ import { Link, Outlet, NavLink, useLocation, useNavigate } from 'react-router-do
 import {
   LayoutDashboard, Camera, ListChecks, Wallet, User, Users, ShieldCheck, QrCode, BarChart3,
   FlaskConical, ChevronDown, LogOut, ShieldHalf, ShieldAlert, ClipboardCheck, Menu,
-  FileText, MoreHorizontal, Store,
+  FileText, MoreHorizontal, Store, Bell,
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useInstaller } from '@/hooks/useInstaller';
 import ThemeToggle from '@/components/ThemeToggle';
 import BrandLogo from '@/components/BrandLogo';
+import NotificationBell from '@/components/NotificationBell';
 import MoreDrawer from '@/components/mobile/MoreDrawer';
 import SubpageBackBar from '@/components/mobile/SubpageBackBar';
 import { AdminMobilePanes, InstallerMobilePanes } from '@/components/mobile/MobileTabPanes';
@@ -20,6 +21,7 @@ import {
 
 const SUBPAGE_TITLES = {
   '/profile': 'Profile',
+  '/notifications': 'Notifications',
   '/academy': 'Academy',
   '/opportunities': 'Opportunities',
   '/leaderboard': 'Leaderboard',
@@ -44,6 +46,7 @@ const installerDesktopNav = [
 // Pilot launch: keep More limited to working installer journeys.
 // Academy / Opportunities / Leaderboard / Coach stay routed but unlinked until ready.
 const installerMoreItems = [
+  { to: '/notifications', label: 'Notifications', icon: Bell },
   { to: '/profile', label: 'Profile', icon: User },
   { to: '/programme-terms', label: 'Programme terms', icon: FileText },
 ];
@@ -169,6 +172,7 @@ export default function Layout() {
               </>
             )}
 
+            <NotificationBell />
             <ThemeToggle />
             <button type="button" onClick={() => base44.auth.logout(window.location.origin + '/login')} className="ml-1 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Sign out">
               <LogOut className="w-4 h-4" />
@@ -176,6 +180,7 @@ export default function Layout() {
           </nav>
 
           <div className="flex md:hidden shrink-0 items-center gap-1">
+            <NotificationBell />
             <ThemeToggle />
             <button type="button" onClick={() => base44.auth.logout(window.location.origin + '/login')} className="h-11 w-11 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Sign out" aria-label="Sign out">
               <LogOut className="w-5 h-5" />
