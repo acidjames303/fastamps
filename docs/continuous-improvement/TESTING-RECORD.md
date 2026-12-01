@@ -299,3 +299,10 @@ James's live path is Campaigns → Find prospects → Import existing research �
 |---|---|---|
 | Backlog scan | **Idle** | CI-035 owner · CI-008 parked · no queued friction |
 | Code / deploy | **Skipped** | Nothing meaningful to ship |
+
+## Overnight idle — 1 Dec 2026 ~00:00 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Backlog scan | **Idle** | CI-035 owner · CI-008 parked · queue empty |
+| Code / deploy | **Skipped** | Nothing meaningful to ship |

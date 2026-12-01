@@ -591,3 +591,12 @@ Live `index-BOFbWUmq.js`.
 
 Live still `index-BOFbWUmq.js`.  
 **Next:** CI-035 when James connects Gmail/Outlook · resume P2 only on reported friction.
+
+---
+
+## Overnight idle — 1 Dec 2026 ~00:00 (Europe/London)
+
+**No code change.** Same state: CI-035 owner action · CI-008 parked · nothing meaningful and safe to invent.
+
+Live still `index-BOFbWUmq.js`.  
+**Next:** CI-035 owner mailbox.
