@@ -618,3 +618,12 @@ Live still `index-BOFbWUmq.js`.
 
 Live still `index-BOFbWUmq.js`.  
 **Next:** CI-035 owner mailbox.
+
+---
+
+## Overnight idle — 1 Dec 2026 ~09:00 (Europe/London)
+
+**No code change.** CI-035 owner · CI-008 parked · queue empty. Stop inventing polish.
+
+Live still `index-BOFbWUmq.js`.  
+**Next:** CI-035 owner mailbox.
