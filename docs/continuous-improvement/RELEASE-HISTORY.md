@@ -609,3 +609,12 @@ Live still `index-BOFbWUmq.js`.
 
 Live still `index-BOFbWUmq.js`.  
 **Next:** CI-035 owner mailbox.
+
+---
+
+## Overnight idle — 1 Dec 2026 ~06:00 (Europe/London)
+
+**No code change.** Same backlog; nothing meaningful and safe to invent.
+
+Live still `index-BOFbWUmq.js`.  
+**Next:** CI-035 owner mailbox.
