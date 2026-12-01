@@ -1,17 +1,17 @@
 {
   "app": "FastAmps Connect",
   "production_url": "https://connect.fastamps.com",
-  "updated_at": "2026-12-01T16:49:30.355Z",
+  "updated_at": "2026-12-01T17:22:36.926Z",
   "last_health_check": "2026-11-26T18:26:30.963Z",
   "last_health_status": "online",
   "last_spa_asset": "assets/index-Ct1Q8Oqd.js",
   "last_verified_release": {
     "verdict": "VERIFIED",
-    "checked_at": "2026-12-01T16:49:29.153Z",
-    "git_head": "6da18efb32c95292f9dd6c84dda43f9265c0590d",
-    "git_branch": "cursor/store-readiness-notifications-fb1b",
-    "spa_js": "assets/index-Bt233cQV.js",
-    "spa_js_sha256": "cc7b122bfe4546f0",
+    "checked_at": "2026-12-01T17:22:35.533Z",
+    "git_head": "3445dbd127b0fdf9fa13da5148d6f0b3f20b6cfd",
+    "git_branch": "cursor/two-installer-pilot-fb1b",
+    "spa_js": "assets/index-BGLNJ6jc.js",
+    "spa_js_sha256": "691dc8cdedfad452",
     "local_match": true
   },
   "last_alerts": [],
