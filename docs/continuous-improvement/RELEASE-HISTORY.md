@@ -702,6 +702,15 @@ Live still `index-BlwMkamF.js`.
 
 ---
 
+## Overnight idle — 1 Dec 2026 ~21:00 (Europe/London)
+
+**No code change.** Same state: CI-049/050 live · CI-035 owner · CI-008 parked. No wrong-action clutter remaining.
+
+Live still `index-BlwMkamF.js`.  
+**Next:** James re-import FullEnrich · CI-035 owner mailbox.
+
+---
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 **No code change.** Scanned daily paths for duplicate primary CTAs / competing peer emerald buttons (post–CI-048 rule: prefer idle unless clear wrong-action risk).
