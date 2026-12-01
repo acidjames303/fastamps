@@ -335,5 +335,7 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | Unit: `campaign-next-action.test.mjs` | **Pass** | resume beats inbox; inbox when idle admin |
 | Unit: dialer-compliance + import-next-action | **Pass** | regression |
 | `npm run build` | **Pass** | → `index-CDbqcx4W.js` |
+| `base44 deploy -y --build` | **Pass** | App deployed; rollback `513d5e8` |
+| Live host bundle | **Pass** | cadence.smartfunction.io serves `index-CDbqcx4W.js` · Today · what next |
 | Secrets / schema / live email | **Pass** | Frontend-only; same prepareCallingSession / dialer deep-links |
 | Authenticated click-through | Pending | No invitation session in agent env |
