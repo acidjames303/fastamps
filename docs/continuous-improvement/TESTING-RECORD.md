@@ -344,6 +344,13 @@ James's live path is Campaigns → Find prospects → Import existing research �
 
 | Check | Result | Notes |
 |---|---|---|
+| Backlog scan | **Idle** | CI-035 owner · CI-008 parked · no competing primaries after CI-048 |
+| Code / deploy | **Skipped** | Nothing meaningful to ship |
+
+## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
 | Daily-path CTA scan | **Idle** | Today / Dialer / Campaigns / Prospecting — no peer emerald primaries |
 | Backlog | **Idle** | CI-035 owner · CI-008 parked · no queued friction |
 | Code / deploy | **Skipped** | Nothing meaningful to ship |

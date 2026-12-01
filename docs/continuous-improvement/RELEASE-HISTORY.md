@@ -649,6 +649,15 @@ Frontend-only. Rollback SHA: `513d5e8`. Live `index-CDbqcx4W.js`.
 
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
+**No code change.** Scanned Today / Dialer / Campaigns / Prospecting for competing emerald primaries after CI-048 — none remain. Active backlog is CI-035 (owner mailbox) and parked CI-008. Stop inventing polish.
+
+Live still `index-CDbqcx4W.js`.  
+**Next:** CI-035 when James connects Gmail/Outlook.
+
+---
+
+## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
+
 **No code change.** Scanned daily paths for duplicate primary CTAs / competing peer emerald buttons (post–CI-048 rule: prefer idle unless clear wrong-action risk).
 
 - **Today:** greeting only; single emerald in `TodayNextStep`; empty-state has no CTA; inbox strip only when not ranked next  
