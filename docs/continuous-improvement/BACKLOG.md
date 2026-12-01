@@ -65,7 +65,7 @@ Friction 15:20: shipping **CI-050** (Prospecting select all + delete selected) s
 | CI-047 | P3 | Branded Cadence boot/auth loading (logo + wordmark) | Done · live `index-BOFbWUmq.js` |
 | CI-048 | P2 | Today — one primary CTA (drop header Start calling; inbox strip only when not next) | Done · live `index-CDbqcx4W.js` |
 | CI-049 | P1 | FullEnrich import: map `Contact` + `Contact Mobile` so numbers are not marked missing | Done · live `index-DSBs5Oel.js` |
-| CI-050 | P1 | Prospecting: Select all visible + Delete N selected (bulk wipe bad import) | Done |
+| CI-050 | P1 | Prospecting: Select all visible + Delete N selected (bulk wipe bad import) | Done · live `index-BlwMkamF.js` |
 
 ## Parking lot
 

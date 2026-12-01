@@ -357,6 +357,14 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | `npm run build` | **Pass** | → `index-DSBs5Oel.js` |
 | Secrets / schema / live email | **Pass** | Frontend column map only |
 
+## CI-050 Prospecting select all + delete selected — 1 Dec 2026 ~15:20 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| `npm run build` | **Pass** | → `index-BlwMkamF.js` |
+| Secrets / schema | **Pass** | Uses existing Prospect.delete / deleteMany |
+| Manual | Pending | James: Select all → Delete selected → re-import FullEnrich |
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 | Check | Result | Notes |

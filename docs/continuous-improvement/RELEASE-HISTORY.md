@@ -687,7 +687,7 @@ James needed to wipe the blank FullEnrich import (202 companies, 0 people) befor
 - Header checkbox: indeterminate when partial; selects/clears visible filtered rows only
 - `deleteMany({ id: { $in } })` with per-id fallback
 
-Frontend-only. Rollback: prior CI-049 SHA on branch.
+Frontend-only. Rollback SHA: `3f65219`. Live `index-BlwMkamF.js`.
 
 **Next:** James deletes blank rows → re-imports FullEnrich sheet · CI-035.
 
