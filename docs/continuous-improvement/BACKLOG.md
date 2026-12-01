@@ -1,6 +1,6 @@
 # Cadence continuous improvement backlog
 
-**Updated:** 1 Dec 2026 ~09:00 (Europe/London)  
+**Updated:** 1 Dec 2026 ~12:00 (Europe/London)  
 Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **P3** optional
 
 ## Active
@@ -10,7 +10,7 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | CI-035 | P1 | Connect Gmail/Outlook OAuth + verify inbox preview | James | Real mailbox read | **Next** · owner action |
 | CI-008 | P3 | Progressive disclosure polish on dense campaign screens | UX audit; generate tone/intent collapsed (CI-036) | Training burden | Parked · optional |
 
-Overnight 09:00 cycle: **idle** — still waiting on CI-035 owner mailbox; no queued friction; do not invent clutter cuts.
+Overnight 12:00 cycle: shipped **CI-048** (Today one primary CTA). Next still CI-035 owner mailbox.
 
 ## Done (this branch)
 
@@ -63,6 +63,7 @@ Overnight 09:00 cycle: **idle** — still waiting on CI-035 owner mailbox; no qu
 | CI-045d | P2 | TPS pill hover, highlight listed switchboard, company held-numbers copy | Done · live `index-BOFbWUmq.js` |
 | CI-046 | P2 | Dialer skip/banner for TPS/DNC — block dial + skip CTA | Done · live `index-BOFbWUmq.js` |
 | CI-047 | P3 | Branded Cadence boot/auth loading (logo + wordmark) | Done · live `index-BOFbWUmq.js` |
+| CI-048 | P2 | Today — one primary CTA (drop header Start calling; inbox strip only when not next) | Done · live `index-CDbqcx4W.js` |
 
 ## Parking lot
 

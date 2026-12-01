@@ -627,3 +627,20 @@ Live still `index-BOFbWUmq.js`.
 
 Live still `index-BOFbWUmq.js`.  
 **Next:** CI-035 owner mailbox.
+
+---
+
+## CI-048 — 1 Dec 2026 ~12:00 (Europe/London)
+
+**Today: one primary CTA.**
+
+After CI-019/CI-020, Today stacked a header emerald **Start calling** next to **Today · what next**. On resume that header started a new `prepareCallingSession` while what-next correctly deep-linked to the last company — two emerald primaries, wrong action risk.
+
+- Removed header Start calling — greeting only  
+- `todayNextAction` computed once; `TodayNextStep` owns the primary CTA  
+- Violet Admin inbox strip only when inbox is *not* already the ranked next  
+- Empty-state Find prospects CTA removed (what-next already covers prospect/inbox)  
+
+Frontend-only. Rollback SHA: `513d5e8`. Live `index-CDbqcx4W.js`.
+
+**Next:** CI-035 owner mailbox · stop inventing peer polish until friction reported.

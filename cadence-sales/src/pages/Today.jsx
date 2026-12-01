@@ -15,6 +15,7 @@ import { useAuth } from "@/lib/AuthContext";
 import ContextHelp from "@/components/help/ContextHelp";
 import TodayNextStep from "@/components/today/TodayNextStep";
 import { readLastDialResume } from "@/lib/dialPosition";
+import { todayNextAction } from "@/lib/campaignNextAction";
 
 const CAMPAIGN_KEY = "cadence_today_campaign";
 
@@ -149,35 +150,34 @@ export default function Today() {
 
   const hasWork = Object.values(sections).some((s) => s && s.length > 0) || needsScheduling.length > 0;
 
+  // One ranked next action — header / inbox strip must not compete with this.
+  const nextAction = todayNextAction({
+    dueNow: (sections.due_now || []).length,
+    overdue: (sections.overdue || []).length,
+    newProspects: (sections.new_prospects || []).length,
+    pendingIrs,
+    canProspect,
+    isAdmin,
+    hasCallingWork: hasWork,
+    lastDialResume,
+  });
+
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-4xl font-semibold tracking-tight text-slate-900">
-            {greeting}, {name}.
-          </h1>
-          <p className="text-slate-500 mt-2">
-            Your day at a glance — who you've spoken to, who needs a follow-up, and which calls went better.
-            {" "}
-            <ContextHelp title="How callbacks work">When a call results in a callback, Cadence creates a Task with a due date. Callbacks appear in your Today list on the due date. Completed callbacks are tracked automatically — no notes or calls are lost.</ContextHelp>
-          </p>
-        </div>
-        <Button onClick={startCalling} disabled={starting || !hasWork} className="rounded-full bg-emerald-600 hover:bg-emerald-700 h-11 px-6">
-          {starting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <PhoneCall className="w-4 h-4 mr-2" />}
-          {starting ? "Starting…" : "Start calling"}
-        </Button>
+      {/* Header — greeting only; primary CTA lives in Today · what next */}
+      <div>
+        <h1 className="font-display text-4xl font-semibold tracking-tight text-slate-900">
+          {greeting}, {name}.
+        </h1>
+        <p className="text-slate-500 mt-2">
+          Your day at a glance — who you've spoken to, who needs a follow-up, and which calls went better.
+          {" "}
+          <ContextHelp title="How callbacks work">When a call results in a callback, Cadence creates a Task with a due date. Callbacks appear in your Today list on the due date. Completed callbacks are tracked automatically — no notes or calls are lost.</ContextHelp>
+        </p>
       </div>
 
       <TodayNextStep
-        dueNow={(sections.due_now || []).length}
-        overdue={(sections.overdue || []).length}
-        newProspects={(sections.new_prospects || []).length}
-        pendingIrs={pendingIrs}
-        canProspect={canProspect}
-        isAdmin={isAdmin}
-        hasCallingWork={hasWork}
-        lastDialResume={lastDialResume}
+        next={nextAction}
         onStartCalling={startCalling}
         starting={starting}
       />
@@ -222,7 +222,8 @@ export default function Today() {
         ))}
       </div>
 
-      {isAdmin && pendingIrs > 0 && (
+      {/* Secondary inbox nudge only when calling/resume outranks inbox in what-next */}
+      {isAdmin && pendingIrs > 0 && nextAction.kind !== "inbox" && (
         <Link
           to="/manager-inbox"
           className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50 px-5 py-4 hover:border-violet-300 transition-colors"
@@ -253,24 +254,16 @@ export default function Today() {
 
       {err && <p className="text-sm text-rose-600">{err}</p>}
 
-      {/* Empty state */}
+      {/* Empty state — message only; CTA already in Today · what next */}
       {!hasWork && (
         <div className="rounded-3xl bg-white border border-slate-200 p-12 text-center">
           <Inbox className="w-8 h-8 text-slate-300 mx-auto mb-3" />
           <h2 className="font-display text-xl font-semibold text-slate-900">You're all caught up</h2>
           <p className="text-slate-500 mt-1">
             {canProspect
-              ? "No tasks due today — build the pipeline or continue a campaign."
+              ? "No tasks due today — use Today · what next above to build the pipeline or open the inbox."
               : "No tasks due today. New work will appear here when it is pushed to you."}
           </p>
-          {canProspect && (
-            <Link
-              to="/campaigns?tab=prospect"
-              className="mt-4 inline-flex items-center rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-500"
-            >
-              Find prospects <ArrowRight className="ml-1.5 h-4 w-4" />
-            </Link>
-          )}
         </div>
       )}
 

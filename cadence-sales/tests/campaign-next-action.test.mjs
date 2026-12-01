@@ -97,4 +97,18 @@ import { campaignNextAction, todayNextAction } from "../src/lib/campaignNextActi
   assert.match(next.title, /Acme Ltd/);
 }
 
+{
+  // CI-048: inbox only wins when there is no calling/resume work — so Today can hide the peer strip.
+  const inbox = todayNextAction({ isAdmin: true, pendingIrs: 2 });
+  assert.equal(inbox.kind, "inbox");
+  assert.equal(inbox.href, "/manager-inbox");
+
+  const resumeBeatsInbox = todayNextAction({
+    isAdmin: true,
+    pendingIrs: 2,
+    lastDialResume: { companyId: "co1", companyName: "Acme" },
+  });
+  assert.equal(resumeBeatsInbox.kind, "resume");
+}
+
 console.log("campaign-next-action.test.mjs: ok");

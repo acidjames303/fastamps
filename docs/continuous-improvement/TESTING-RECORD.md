@@ -327,3 +327,13 @@ James's live path is Campaigns → Find prospects → Import existing research �
 |---|---|---|
 | Backlog scan | **Idle** | CI-035 owner · CI-008 parked · queue empty |
 | Code / deploy | **Skipped** | Nothing meaningful to ship |
+
+## CI-048 Today one primary CTA — 1 Dec 2026 ~12:00 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Unit: `campaign-next-action.test.mjs` | **Pass** | resume beats inbox; inbox when idle admin |
+| Unit: dialer-compliance + import-next-action | **Pass** | regression |
+| `npm run build` | **Pass** | → `index-CDbqcx4W.js` |
+| Secrets / schema / live email | **Pass** | Frontend-only; same prepareCallingSession / dialer deep-links |
+| Authenticated click-through | Pending | No invitation session in agent env |

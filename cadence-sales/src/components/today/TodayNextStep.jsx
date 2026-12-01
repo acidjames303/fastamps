@@ -2,31 +2,14 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Inbox, PhoneCall, Target } from "lucide-react";
-import { todayNextAction } from "@/lib/campaignNextAction";
 
-// First thing on Today: one clear next move based on real work, role and progress.
+// First thing on Today: one clear next move (caller / resume / inbox / pipeline).
 export default function TodayNextStep({
-  dueNow = 0,
-  overdue = 0,
-  newProspects = 0,
-  pendingIrs = 0,
-  canProspect = false,
-  isAdmin = false,
-  hasCallingWork = false,
-  lastDialResume = null,
+  next,
   onStartCalling,
   starting = false,
 }) {
-  const next = todayNextAction({
-    dueNow,
-    overdue,
-    newProspects,
-    pendingIrs,
-    canProspect,
-    isAdmin,
-    hasCallingWork,
-    lastDialResume,
-  });
+  if (!next) return null;
 
   const Icon = next.kind === "inbox" ? Inbox : next.kind === "prospect" ? Target : PhoneCall;
 
