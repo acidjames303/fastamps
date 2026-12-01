@@ -54,27 +54,32 @@
   "rls": {
     "create": {
       "user_condition": {
-        "$or": [
-          { "role": "admin" },
-          { "email": "{{installer_email}}" }
-        ]
+        "role": "admin"
       }
     },
     "read": {
-      "user_condition": {
-        "$or": [
-          { "role": "admin" },
-          { "email": "{{installer_email}}" }
-        ]
-      }
+      "$or": [
+        {
+          "data.installer_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     },
     "update": {
-      "user_condition": {
-        "$or": [
-          { "role": "admin" },
-          { "email": "{{installer_email}}" }
-        ]
-      }
+      "$or": [
+        {
+          "data.installer_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
     },
     "delete": {
       "user_condition": {
