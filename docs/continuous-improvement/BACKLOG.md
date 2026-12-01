@@ -10,7 +10,7 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | CI-035 | P1 | Connect Gmail/Outlook OAuth + verify inbox preview | James | Real mailbox read | **Next** · owner action |
 | CI-008 | P3 | Progressive disclosure polish on dense campaign screens | UX audit; generate tone/intent collapsed (CI-036) | Training burden | Parked · optional |
 
-Overnight/friction 15:15: shipped **CI-049** (FullEnrich `Contact` / `Contact Mobile` import mapping). Re-import needed for already-blank Zenitech sheet.
+Friction 15:20: shipping **CI-050** (Prospecting select all + delete selected) so blank FullEnrich imports can be wiped before re-import.
 
 ## Done (this branch)
 
@@ -65,6 +65,7 @@ Overnight/friction 15:15: shipped **CI-049** (FullEnrich `Contact` / `Contact Mo
 | CI-047 | P3 | Branded Cadence boot/auth loading (logo + wordmark) | Done · live `index-BOFbWUmq.js` |
 | CI-048 | P2 | Today — one primary CTA (drop header Start calling; inbox strip only when not next) | Done · live `index-CDbqcx4W.js` |
 | CI-049 | P1 | FullEnrich import: map `Contact` + `Contact Mobile` so numbers are not marked missing | Done · live `index-DSBs5Oel.js` |
+| CI-050 | P1 | Prospecting: Select all visible + Delete N selected (bulk wipe bad import) | Done |
 
 ## Parking lot
 

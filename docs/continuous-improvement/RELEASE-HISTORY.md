@@ -677,6 +677,22 @@ Frontend-only. Rollback SHA: `67e5a5a`. Live `index-DSBs5Oel.js`.
 
 ---
 
+## CI-050 — 1 Dec 2026 ~15:20 (Europe/London)
+
+**Prospecting: select all + delete selected.**
+
+James needed to wipe the blank FullEnrich import (202 companies, 0 people) before re-importing. Header select-all existed; bulk delete did not.
+
+- Toolbar **Select all N** + **Delete N selected** (confirm)
+- Header checkbox: indeterminate when partial; selects/clears visible filtered rows only
+- `deleteMany({ id: { $in } })` with per-id fallback
+
+Frontend-only. Rollback: prior CI-049 SHA on branch.
+
+**Next:** James deletes blank rows → re-imports FullEnrich sheet · CI-035.
+
+---
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 **No code change.** Scanned daily paths for duplicate primary CTAs / competing peer emerald buttons (post–CI-048 rule: prefer idle unless clear wrong-action risk).

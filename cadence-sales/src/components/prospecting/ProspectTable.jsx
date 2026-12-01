@@ -73,9 +73,19 @@ export default function ProspectTable({ prospects, selected, setSelected, onEnri
   const [numbersOpen, setNumbersOpen] = useState(null);
   const [diagProspect, setDiagProspect] = useState(null);
   const [researchRecord, setResearchRecord] = useState(null);
-  const all = prospects.length > 0 && selected.length === prospects.length;
+  const visibleIds = prospects.map((p) => p.id);
+  const selectedVisibleCount = selected.filter((id) => visibleIds.includes(id)).length;
+  const all = prospects.length > 0 && selectedVisibleCount === prospects.length;
+  const some = selectedVisibleCount > 0 && !all;
   const toggle = (id) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
-  const toggleAll = () => setSelected(all ? [] : prospects.map((p) => p.id));
+  // Header checkbox selects / clears only the rows currently on screen (filters applied).
+  const toggleAll = () => {
+    if (all) {
+      setSelected((s) => s.filter((id) => !visibleIds.includes(id)));
+      return;
+    }
+    setSelected((s) => [...new Set([...s, ...visibleIds])]);
+  };
 
   // Shift-click range selection — click a row, then shift+click another to
   // select all rows in between.
@@ -103,7 +113,14 @@ export default function ProspectTable({ prospects, selected, setSelected, onEnri
     <div className="rounded-3xl bg-white border border-slate-200 overflow-hidden" data-cadence-build="people-v3">
       {/* Desktop table header — all people visible; no separate Number column */}
       <div className="hidden sm:grid grid-cols-12 gap-3 px-5 py-3 bg-slate-50 text-xs uppercase tracking-widest text-slate-400">
-        <span className="col-span-1 flex items-center"><Checkbox checked={all} onCheckedChange={toggleAll} /></span>
+        <span className="col-span-1 flex items-center">
+          <Checkbox
+            checked={all ? true : some ? "indeterminate" : false}
+            onCheckedChange={toggleAll}
+            aria-label="Select all visible companies"
+            title="Select all visible companies"
+          />
+        </span>
         <span className="col-span-3">Company</span>
         <span className="col-span-5">People · mobiles · emails</span>
         <span className="col-span-1">Fit / status</span>

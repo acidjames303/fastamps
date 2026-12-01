@@ -790,6 +790,37 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
     finally { setBusyId(null); }
   };
 
+  // Delete every checked company (e.g. wipe a bad FullEnrich import, then re-import).
+  const deleteSelected = async () => {
+    const ids = [...selected];
+    if (!ids.length) return;
+    const label = ids.length === 1
+      ? (prospects.find((p) => p.id === ids[0])?.company_name || "1 company")
+      : `${ids.length} companies`;
+    if (!confirm(`Delete ${label} from this list? This cannot be undone from here.`)) return;
+    setBusyId("bulk-delete");
+    setErr("");
+    setMsg("");
+    try {
+      try {
+        await base44.entities.Prospect.deleteMany({ id: { $in: ids } });
+      } catch {
+        for (let i = 0; i < ids.length; i += 25) {
+          // eslint-disable-next-line no-await-in-loop
+          await Promise.all(ids.slice(i, i + 25).map((id) => base44.entities.Prospect.delete(id)));
+        }
+      }
+      setSelected([]);
+      await loadProspects(listId);
+      await loadListCounts();
+      setMsg(`Deleted ${ids.length} compan${ids.length === 1 ? "y" : "ies"}.`);
+    } catch (e) {
+      setErr(e.message || "Could not delete the selected companies.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const deleteList = async () => {
     if (!listId) return;
     const current = lists.find((l) => l.id === listId);
@@ -1125,8 +1156,18 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
                     listedCount={listedProspects.length}
                     researchByProspect={researchByProspect}
                   />
+                  {visibleProspects.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSelected(visibleProspects.map((p) => p.id))}
+                      className="text-xs font-medium text-slate-600 hover:text-slate-900"
+                    >
+                      Select all {visibleProspects.length}
+                    </button>
+                  )}
                   {safeProspects.length > 0 && (
                     <button
+                      type="button"
                       onClick={() => setSelected(safeProspects.map((p) => p.id))}
                       className="text-xs font-medium text-emerald-700 hover:text-emerald-800"
                     >
@@ -1134,9 +1175,23 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
                     </button>
                   )}
                   {selected.length > 0 && (
-                    <button onClick={() => setSelected([])} className="text-xs text-slate-400 hover:text-slate-600">
-                      Clear {selected.length} selected
-                    </button>
+                    <>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={deleteSelected}
+                        disabled={busyId === "bulk-delete"}
+                        className="rounded-full border-rose-200 text-rose-700 hover:bg-rose-50 hover:text-rose-800"
+                      >
+                        {busyId === "bulk-delete"
+                          ? <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          : <Trash2 className="w-4 h-4 mr-2" />}
+                        Delete {selected.length} selected
+                      </Button>
+                      <button type="button" onClick={() => setSelected([])} className="text-xs text-slate-400 hover:text-slate-600">
+                        Clear selection
+                      </button>
+                    </>
                   )}
                 </div>
                 <TpsScreeningPanel
