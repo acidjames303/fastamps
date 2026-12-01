@@ -365,6 +365,13 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | Secrets / schema | **Pass** | Uses existing Prospect.delete / deleteMany |
 | Manual | Pending | James: Select all → Delete selected → re-import FullEnrich |
 
+## Overnight idle — 1 Dec 2026 ~18:00 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Backlog scan | **Idle** | CI-049/050 closed FullEnrich friction · CI-035 owner · CI-008 parked |
+| Code / deploy | **Skipped** | Nothing meaningful to ship |
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 | Check | Result | Notes |
