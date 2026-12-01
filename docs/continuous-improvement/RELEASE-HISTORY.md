@@ -656,6 +656,27 @@ Live still `index-CDbqcx4W.js`.
 
 ---
 
+## CI-049 — 1 Dec 2026 ~15:15 (Europe/London)
+
+**FullEnrich spreadsheet phones ignored → false “202 missing numbers”.**
+
+James uploaded `FullEnrich-Zenitech Blanks Enriched FE`. File has ~525 `Contact Mobile` values, but Company list import did not recognise:
+
+- header **Contact** (only `contactname` / `fullname` …)
+- header **Contact Mobile** (only `mobile` / `mobilephone` …)
+
+So all **202** accounts imported with zero people/phones and Cadence prompted Fill phones (202).
+
+- `spreadsheetAccounts`: map `contact` + `contactmobile`
+- Missing-phone next-step counts contact-level numbers too  
+- Re-import the sheet after deploy (existing blank prospects are unchanged)
+
+Frontend-only. Rollback SHA: `67e5a5a`. Live `index-DSBs5Oel.js`.
+
+**Next:** CI-035 owner mailbox · re-import Zenitech FullEnrich sheet.
+
+---
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 **No code change.** Scanned daily paths for duplicate primary CTAs / competing peer emerald buttons (post–CI-048 rule: prefer idle unless clear wrong-action risk).

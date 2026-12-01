@@ -12,18 +12,24 @@ import SplitCampaignData from "@/components/campaigns/SplitCampaignData";
 import { importNextAction } from "@/lib/importNextAction";
 
 
+const dialableNumbers = (prospect) => {
+  const own = [prospect.mobile, prospect.direct_dial, prospect.company_phone, prospect.phone, prospect.landline].filter(Boolean);
+  const fromContacts = (prospect.contacts || []).flatMap((contact) => [contact.mobile, contact.direct_dial, contact.phone].filter(Boolean));
+  return new Set([...own, ...fromContacts]);
+};
+
 const numberCount = (prospects) => {
   let accounts = 0;
   let numbers = 0;
   prospects.forEach((prospect) => {
-    const own = [prospect.mobile, prospect.direct_dial, prospect.company_phone, prospect.phone, prospect.landline].filter(Boolean);
-    const fromContacts = (prospect.contacts || []).flatMap((contact) => [contact.mobile, contact.direct_dial, contact.phone].filter(Boolean));
-    const all = new Set([...own, ...fromContacts]);
+    const all = dialableNumbers(prospect);
     if (all.size) accounts += 1;
     numbers += all.size;
   });
   return { accounts, numbers };
 };
+
+const prospectNeedsPhone = (prospect) => dialableNumbers(prospect).size === 0;
 
 // One import path: companies first, research documents second, then one ranked next step.
 // Nothing paid runs without approval; existing accounts are never overwritten.
@@ -52,8 +58,9 @@ export default function ImportResearchSection({
   };
 
   const imported = prospects.filter((prospect) => importedIds.includes(prospect.id));
-  const missingPhone = imported.filter((prospect) => !prospect.mobile && !prospect.direct_dial);
-  const missingEmail = imported.filter((prospect) => !prospect.email);
+  // Count company + contact numbers — FullEnrich-style imports put mobiles on people, not only prospect.mobile.
+  const missingPhone = imported.filter(prospectNeedsPhone);
+  const missingEmail = imported.filter((prospect) => !prospect.email && !(prospect.contacts || []).some((c) => c.email));
   const numbers = numberCount(imported);
   const hasAccounts = prospects.length > 0;
   const canSplit = !!(resolvedCampaign?.id && callers.length);

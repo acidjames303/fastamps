@@ -14,16 +14,19 @@ const NAME_KEYS = [
 ];
 
 const CONTACT_NAME_KEYS = [
-  "contactname", "contactfullname", "fullname", "decisionmaker", "leadname", "personname", "contactperson",
+  // FullEnrich / provider exports often use a bare "Contact" header.
+  "contactname", "contactfullname", "contact", "fullname", "decisionmaker", "leadname", "personname", "contactperson",
 ];
 const FIRST_NAME_KEYS = ["firstname", "forename", "givenname"];
 const LAST_NAME_KEYS = ["lastname", "surname", "familyname"];
 const TITLE_KEYS = ["jobtitle", "jobrole", "title", "position", "role", "job"];
 const EMAIL_KEYS = ["email", "emailaddress", "workemail", "businessemail", "contactemail"];
 // Prefer mobile, then direct, then generic phone columns. Keys are normalised
-// (spaces/punctuation stripped), so "Mobile phone" → mobilephone.
+// (spaces/punctuation stripped), so "Mobile phone" → mobilephone,
+// "Contact Mobile" → contactmobile (FullEnrich).
 const MOBILE_KEYS = [
-  "mobilephone", "mobile", "mobilenumber", "mobilephonenumber", "cell", "cellphone", "handphone",
+  "contactmobile", "contactmobilenumber", "mobilephone", "mobile", "mobilenumber",
+  "mobilephonenumber", "cell", "cellphone", "handphone",
 ];
 const DIRECT_KEYS = [
   "directphonenumber", "directphone", "directdial", "directtelephone", "directtel",

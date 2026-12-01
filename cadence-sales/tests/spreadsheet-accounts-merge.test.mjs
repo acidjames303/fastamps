@@ -92,4 +92,38 @@ assert.equal(lists.find((a) => a.company_name === "Acme Ltd").contacts.length, 2
   assert.equal(pilotish[0].contacts[0].linkedin, "https://www.linkedin.com/in/example");
 }
 
+{
+  // FullEnrich exports: bare "Contact" + "Contact Mobile" (often duplicated).
+  const fullenrich = toAccounts([
+    {
+      Company: "Zenitech Pilot Ltd",
+      Contact: "Ada Lovelace",
+      "Job title": "CTO",
+      "Contact Mobile": "+44 7818 636816",
+      "Contact email": "ada@zenitech.example",
+      Website: "https://zenitech.example",
+      Industry: "IT Services",
+    },
+    {
+      Company: "Zenitech Pilot Ltd",
+      Contact: "Ben Franklin",
+      "Job title": "VP Sales",
+      "Contact Mobile": "",
+      "Contact email": "ben@zenitech.example",
+      Website: "https://zenitech.example",
+    },
+  ]).accounts;
+  assert.equal(fullenrich.length, 1);
+  assert.equal(fullenrich[0].contacts.length, 2);
+  const ada = fullenrich[0].contacts.find((c) => c.name === "Ada Lovelace");
+  assert.equal(ada.mobile, "+44 7818 636816");
+  assert.equal(ada.phone, "+44 7818 636816");
+  assert.equal(ada.phone_source, "import");
+  const mapping = mod.inferColumnMapping([
+    "Company", "Contact", "Job title", "Contact Mobile", "Contact email", "Website", "Industry",
+  ]);
+  assert.equal(mapping.find((m) => m.label === "Contact name").column, "Contact");
+  assert.equal(mapping.find((m) => m.label === "Phone").column, "Contact Mobile");
+}
+
 console.log("spreadsheet-accounts-merge.test.mjs: ok");

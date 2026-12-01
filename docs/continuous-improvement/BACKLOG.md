@@ -1,6 +1,6 @@
 # Cadence continuous improvement backlog
 
-**Updated:** 1 Dec 2026 ~15:00 (Europe/London)  
+**Updated:** 1 Dec 2026 ~15:15 (Europe/London)  
 Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **P3** optional
 
 ## Active
@@ -10,7 +10,7 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | CI-035 | P1 | Connect Gmail/Outlook OAuth + verify inbox preview | James | Real mailbox read | **Next** · owner action |
 | CI-008 | P3 | Progressive disclosure polish on dense campaign screens | UX audit; generate tone/intent collapsed (CI-036) | Training burden | Parked · optional |
 
-Overnight 15:00 scan: **Idle** — no competing peer emerald primaries on Today / Dialer / Campaigns / Prospecting toolbar after CI-048. Next still CI-035 owner mailbox.
+Overnight/friction 15:15: shipped **CI-049** (FullEnrich `Contact` / `Contact Mobile` import mapping). Re-import needed for already-blank Zenitech sheet.
 
 ## Done (this branch)
 
@@ -64,6 +64,7 @@ Overnight 15:00 scan: **Idle** — no competing peer emerald primaries on Today 
 | CI-046 | P2 | Dialer skip/banner for TPS/DNC — block dial + skip CTA | Done · live `index-BOFbWUmq.js` |
 | CI-047 | P3 | Branded Cadence boot/auth loading (logo + wordmark) | Done · live `index-BOFbWUmq.js` |
 | CI-048 | P2 | Today — one primary CTA (drop header Start calling; inbox strip only when not next) | Done · live `index-CDbqcx4W.js` |
+| CI-049 | P1 | FullEnrich import: map `Contact` + `Contact Mobile` so numbers are not marked missing | Done · live `index-DSBs5Oel.js` |
 
 ## Parking lot
 

@@ -347,6 +347,16 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | Backlog scan | **Idle** | CI-035 owner · CI-008 parked · no competing primaries after CI-048 |
 | Code / deploy | **Skipped** | Nothing meaningful to ship |
 
+## CI-049 FullEnrich Contact Mobile mapping — 1 Dec 2026 ~15:15 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Reproduce on uploaded xlsx | **Pass** | Before: 202 accounts, 0 phones. After: 175 with phones, 525 contact mobiles mapped |
+| Unit: `spreadsheet-accounts-merge.test.mjs` | **Pass** | FullEnrich Contact / Contact Mobile regression |
+| Unit: import-next-action | **Pass** | |
+| `npm run build` | **Pass** | → `index-DSBs5Oel.js` |
+| Secrets / schema / live email | **Pass** | Frontend column map only |
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 | Check | Result | Notes |
