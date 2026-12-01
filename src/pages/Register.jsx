@@ -13,7 +13,8 @@ import { safeReturnTo } from "@/lib/authReturnTo";
 
 export default function Register() {
   const [params] = useSearchParams();
-  const invite = (params.get("invite") || "links-electrical-shrewsbury").trim().toLowerCase();
+  // No Links default — plain join is the two-installer / dual-wholesaler path.
+  const invite = (params.get("invite") || "").trim().toLowerCase();
   const intent = params.get("intent") || "join";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,6 +30,10 @@ export default function Register() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      if (!invite) {
+        if (!cancelled) setProgrammeActive(true);
+        return;
+      }
       try {
         const response = await base44.functions.invoke("manage-incentive-programme", {
           action: "public_invite",
@@ -177,9 +182,9 @@ export default function Register() {
           Back to options
         </Link>
       </div>
-      {intent === "join" && programmeActive === false ? (
+      {intent === "join" && invite && programmeActive === false ? (
         <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
-          The participating programme is not active yet. You can still create an account, but live installation rewards stay closed until FastAmps activates the programme. Prefer the interest list?{" "}
+          That invitation programme is not active yet. You can still create an account, then FastAmps will activate rewards when your charger codes are live. Prefer the interest list?{" "}
           <Link className="text-primary font-medium hover:underline" to={`/pre-register?invite=${encodeURIComponent(invite)}`}>
             Pre-register instead
           </Link>

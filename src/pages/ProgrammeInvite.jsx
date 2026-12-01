@@ -99,7 +99,9 @@ export default function ProgrammeInvite() {
             </Link>
           </Button>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            The Links Electrical Shrewsbury controlled beta remains inactive until FastAmps authorises genuine charger codes and programme activation.
+            {code === 'links-electrical-shrewsbury'
+              ? 'Links Electrical is not the current FastAmps go-live path. Pre-register and we will notify you if that programme opens.'
+              : 'This invitation is not active yet. Pre-register and FastAmps will notify you when charger codes and rewards are ready for your wholesaler.'}
           </p>
         </div>
       )}

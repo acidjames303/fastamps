@@ -79,21 +79,37 @@ Deno.serve(async (req) => {
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: installer.user_email,
           from_name: "FastAmps Connect",
-          subject: "FastAmps Connect is now available in your area!",
+          subject: "FastAmps Connect is ready — start registering installs",
           body: [
             `Hi ${String(installer.full_name || "").split(" ")[0] || "there"},`,
             "",
-            "Good news! FastAmps Connect is now available through a participating electrical wholesaler in your area.",
+            "Your FastAmps Connect account is active. You can register installations and earn rewards on eligible FastAmps chargers.",
             "",
-            `Participating branch: ${wholesaler} – ${branch}`,
+            `Your nominated wholesaler: ${wholesaler} – ${branch}`,
             "",
-            "You can now activate your account and start earning rewards for eligible FastAmps charger installations.",
+            "1. Open Connect and sign in",
+            "2. Scan the charger QR (or enter serial + PIN)",
+            "3. Photograph the serial label and the fitted charger",
+            "4. Submit — FastAmps reviews, then rewards become available",
             "",
             "Open FastAmps Connect: https://connect.fastamps.com/login",
             "",
             "FastAmps Connect",
           ].join("\n"),
         });
+        try {
+          await base44.asServiceRole.entities.InstallerNotification.create({
+            installer_email: String(installer.user_email || "").toLowerCase(),
+            kind: "welcome",
+            title: "Your account is active",
+            body: "You can register FastAmps installs and earn rewards. Scan the charger QR, take both photos, and submit for review.",
+            deep_link: "/register-install",
+            email_attempted: true,
+            email_sent: true,
+          });
+        } catch (inboxError) {
+          console.error("activation inbox notification failed", inboxError);
+        }
         await base44.asServiceRole.entities.Installer.update(installer.id, {
           availability_notified_at: now,
         });

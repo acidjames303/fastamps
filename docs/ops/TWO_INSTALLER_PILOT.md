@@ -1,0 +1,61 @@
+# Two-installer dual-wholesaler pilot
+
+Updated: 2026-12-01 (Europe/London)
+
+## Intent
+
+Go live with **two high-volume installers** who buy FastAmps chargers through **two different wholesalers**.
+
+- **Not** a Links Electrical Shrewsbury rollout.
+- Links programme record stays **draft** / invitation disabled unless JP explicitly authorises it later.
+- Incentives: photo claim → admin approve → installer redemption request → **manual voucher send** (Giftbit live still blocked for V1).
+
+## End-to-end flow
+
+1. **Installer accounts**  
+   Each installer opens https://connect.fastamps.com/welcome → Join (or `/invite/fastamps-direct-pilot` once that programme is active) → complete onboarding with their wholesaler + branch.
+
+2. **Codes land with JP**  
+   Serial / PIN / QR codes for stock those installers will fit.
+
+3. **JP uploads codes**  
+   Admin → QR batches (`/admin/chargers`) → import CSV via `import-charger-batch`.  
+   Set `supplied_to_name_raw` / branch (or distribution fields) to the correct wholesaler — **do not** label them as Links Shrewsbury unless they truly are.
+
+4. **Activate programme (if using invite)**  
+   Admin → Programmes → activate **FastAmps Direct Installer Pilot** (or a wholesaler-specific programme you created).  
+   Requires `confirm_activation=true` after codes are imported.
+
+5. **Installers claim**  
+   Register install → scan QR or enter serial + PIN → two photos → submit.  
+   Membership must be `active` (normal join + onboarding already sets this).
+
+6. **JP reviews**  
+   Admin → Review installs → Approve / Needs info / Reject.  
+   Approvals notify the installer (in-app + email).
+
+7. **Issue incentives**  
+   After **three unique approved installs**, installer requests redemption in Wallet.  
+   Admin → Vouchers → **Mark as sent manually** (or Giftbit only when deliberately enabled later).
+
+## Programme codes
+
+| Code | Role |
+| --- | --- |
+| `fastamps-direct-pilot` | Shared pilot invitation (ensure via Admin Programmes) |
+| `links-electrical-shrewsbury` | **Not current path** — stays draft |
+| Custom `create_programme` | Optional per-wholesaler invite when names are known |
+
+## Safety checks
+
+- `ops:verify-release` fails if Links invite reports `active: true`.
+- Claim API blocks Links-Shrewsbury-tagged chargers while that programme is not active — other wholesaler stock is unaffected.
+- Giftbit live payout cannot be enabled via `update_programme`.
+
+## When wholesaler names arrive
+
+1. Create two draft programmes (or rename notes on Direct Pilot).  
+2. Import each installer’s codes with matching wholesaler fields.  
+3. Activate the pilot programme.  
+4. Send invite URLs / QR to the two installers.  
+5. Run one end-to-end photo claim on a non-payable QA code first if needed, then genuine codes.
