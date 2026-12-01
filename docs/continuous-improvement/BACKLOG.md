@@ -1,6 +1,6 @@
 # Cadence continuous improvement backlog
 
-**Updated:** 1 Dec 2026 ~12:00 (Europe/London)  
+**Updated:** 1 Dec 2026 ~15:00 (Europe/London)  
 Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **P3** optional
 
 ## Active
@@ -10,7 +10,7 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | CI-035 | P1 | Connect Gmail/Outlook OAuth + verify inbox preview | James | Real mailbox read | **Next** · owner action |
 | CI-008 | P3 | Progressive disclosure polish on dense campaign screens | UX audit; generate tone/intent collapsed (CI-036) | Training burden | Parked · optional |
 
-Overnight 12:00 cycle: shipped **CI-048** (Today one primary CTA). Next still CI-035 owner mailbox.
+Overnight 15:00 scan: **Idle** — no competing peer emerald primaries on Today / Dialer / Campaigns / Prospecting toolbar after CI-048. Next still CI-035 owner mailbox.
 
 ## Done (this branch)
 

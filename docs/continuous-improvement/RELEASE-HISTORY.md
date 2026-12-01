@@ -644,3 +644,19 @@ After CI-019/CI-020, Today stacked a header emerald **Start calling** next to **
 Frontend-only. Rollback SHA: `513d5e8`. Live `index-CDbqcx4W.js`.
 
 **Next:** CI-035 owner mailbox · stop inventing peer polish until friction reported.
+
+---
+
+## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
+
+**No code change.** Scanned daily paths for duplicate primary CTAs / competing peer emerald buttons (post–CI-048 rule: prefer idle unless clear wrong-action risk).
+
+- **Today:** greeting only; single emerald in `TodayNextStep`; empty-state has no CTA; inbox strip only when not ranked next  
+- **Dialer:** one emerald Dial in call controls; empty/filter states one primary each  
+- **Campaigns list:** `CampaignNextStep` owns emerald primary; face Pause/Contacts/Split/Push stay outline  
+- **Prospecting toolbar:** Enrich sole emerald in action row; Export in menu; Push emerald lives in separate push panel (disabled until selection)  
+
+CI-035 owner · CI-008 parked · stop inventing peer polish until friction reported.
+
+Live still `index-CDbqcx4W.js`.  
+**Next:** CI-035 owner mailbox.

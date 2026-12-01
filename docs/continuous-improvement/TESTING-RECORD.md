@@ -339,3 +339,11 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | Live host bundle | **Pass** | cadence.smartfunction.io serves `index-CDbqcx4W.js` · Today · what next |
 | Secrets / schema / live email | **Pass** | Frontend-only; same prepareCallingSession / dialer deep-links |
 | Authenticated click-through | Pending | No invitation session in agent env |
+
+## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Daily-path CTA scan | **Idle** | Today / Dialer / Campaigns / Prospecting — no peer emerald primaries |
+| Backlog | **Idle** | CI-035 owner · CI-008 parked · no queued friction |
+| Code / deploy | **Skipped** | Nothing meaningful to ship |
