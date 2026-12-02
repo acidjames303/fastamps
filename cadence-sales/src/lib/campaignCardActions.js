@@ -13,12 +13,14 @@ export function campaignCardActionSlots({
   return {
     showPauseActivate: isManager && !terminal,
     showContacts: true,
+    // Managers oversee callers from Accounts — keep it on the card face, not under More.
+    showAccounts: isManager,
     showPush: isManager,
     showSplit: isManager,
     more: [
       "open",
       "data_quality",
-      "accounts_notes",
+      !isManager && "accounts_notes",
       canProspect && "find_prospects",
       isAdmin && "email_drafts",
       isManager && "delete",

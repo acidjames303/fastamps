@@ -502,7 +502,11 @@ export default function Campaigns() {
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="font-semibold text-slate-900">
-                              <Link to={`/contacts?campaign=${c.id}`} className="hover:text-emerald-600" title="See the contacts in this campaign">
+                              <Link
+                                to={isManager ? `/campaigns/${c.id}/accounts` : `/contacts?campaign=${c.id}`}
+                                className="hover:text-emerald-600"
+                                title={isManager ? "Oversee callers and contacts for this campaign" : "See the contacts in this campaign"}
+                              >
                                 {c.name}
                               </Link>
                             </h3>
@@ -578,6 +582,17 @@ export default function Campaigns() {
                               >
                                 {statusBusy === c.id ? <Loader2 className="w-4 h-4 animate-spin" /> : isActive ? <Pause className="w-4 h-4 mr-1" /> : <Play className="w-4 h-4 mr-1" />}
                                 {isActive ? "Pause" : "Activate"}
+                              </Button>
+                            )}
+                            {slots.showAccounts && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="rounded-full h-9"
+                                onClick={() => navigate(`/campaigns/${c.id}/accounts`)}
+                                title="See callers, live progress, and contacts for this campaign"
+                              >
+                                <ClipboardList className="w-4 h-4 mr-1" /> Oversee callers
                               </Button>
                             )}
                             {slots.showContacts && (

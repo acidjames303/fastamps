@@ -28,6 +28,7 @@ export default async function (req) {
 
     const body = await req.json().catch(() => ({}));
     const campaignId = body?.campaign_id;
+    const callerFilter = String(body?.caller_user_id || '').trim();
     if (!campaignId) return Response.json({ error: 'campaign_id is required' }, { status: 400 });
 
     const campaign = await svc.Campaign.get(campaignId).catch(() => null);
@@ -67,9 +68,28 @@ export default async function (req) {
       profiles.map((p) => [p.user_id, p.full_name || p.email || 'Caller']),
     );
 
+    // One assignment per company — prefer in-progress / locked over completed.
+    const STATUS_RANK: Record<string, number> = {
+      in_progress: 4,
+      available: 3,
+      assigned: 3,
+      completed: 1,
+    };
+    const assignmentByCompany = new Map<string, any>();
+    for (const row of assignments || []) {
+      if (!row?.company_id) continue;
+      const existing = assignmentByCompany.get(row.company_id);
+      const nextRank = (STATUS_RANK[row.status] || 2) + (row.locked_by_user_id ? 0.5 : 0);
+      const prevRank = existing
+        ? (STATUS_RANK[existing.status] || 2) + (existing.locked_by_user_id ? 0.5 : 0)
+        : -1;
+      if (!existing || nextRank >= prevRank) assignmentByCompany.set(row.company_id, row);
+    }
+
     const accounts = new Map<string, any>();
     const ensure = (key: string, name?: string) => {
       if (!accounts.has(key)) {
+        const assignment = assignmentByCompany.get(key);
         accounts.set(key, {
           id: key,
           name: name || 'Unknown account',
@@ -88,6 +108,12 @@ export default async function (req) {
           calls: 0,
           conversations: 0,
           last_contact_at: null,
+          assigned_user_id: assignment?.assigned_user_id || '',
+          assigned_user_name: assignment?.assigned_user_id
+            ? (callerName.get(assignment.assigned_user_id) || 'Caller')
+            : '',
+          assignment_status: assignment?.status || '',
+          locked_by_user_id: assignment?.locked_by_user_id || '',
         });
       }
       return accounts.get(key);
@@ -159,7 +185,7 @@ export default async function (req) {
       }
     }
 
-    const rows = [...accounts.values()]
+    let rows = [...accounts.values()]
       .map((a) => ({
         ...a,
         contacts: a.contacts
@@ -172,6 +198,31 @@ export default async function (req) {
         if (aTime !== bTime) return bTime - aTime;
         return String(a.name).localeCompare(String(b.name));
       });
+
+    // Caller rollup before optional filter — BDM sees every assignee on the campaign.
+    const callerStats = new Map<string, any>();
+    for (const a of rows) {
+      const uid = a.assigned_user_id;
+      if (!uid) continue;
+      if (!callerStats.has(uid)) {
+        callerStats.set(uid, {
+          user_id: uid,
+          name: a.assigned_user_name || callerName.get(uid) || 'Caller',
+          accounts: 0,
+          called: 0,
+          in_progress: 0,
+        });
+      }
+      const bucket = callerStats.get(uid);
+      bucket.accounts += 1;
+      if (a.calls > 0) bucket.called += 1;
+      if (a.assignment_status === 'in_progress' || a.locked_by_user_id) bucket.in_progress += 1;
+    }
+    const callers = [...callerStats.values()].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+
+    if (callerFilter) {
+      rows = rows.filter((a) => a.assigned_user_id === callerFilter);
+    }
 
     const emailSet = new Set<string>();
     let people = 0;
@@ -187,12 +238,15 @@ export default async function (req) {
     return Response.json({
       campaign: { id: campaign.id, name: campaign.name },
       accounts: rows,
+      callers,
+      caller_filter: callerFilter || null,
       totals: {
         accounts: rows.length,
         people,
         emails: emailSet.size,
         notes,
         called: rows.filter((a) => a.calls > 0).length,
+        unassigned: rows.filter((a) => !a.assigned_user_id).length,
       },
     });
   } catch (error) {
