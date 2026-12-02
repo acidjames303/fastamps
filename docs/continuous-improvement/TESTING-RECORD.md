@@ -415,6 +415,14 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | Backlog | **Idle** | CI-035 owner · CI-008 parked · queue empty |
 | Code / deploy | **Skipped** | Nothing meaningful to ship |
 
+## Overnight idle — 2 Dec 2026 ~12:00 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Wrong-action / competing-primary scan | **Idle** | Today / Dialer / Campaigns / Prospecting / Import next — no clear peer-primary or wrong-action after CI-048/049/050 |
+| Backlog | **Idle** | CI-035 owner · CI-008 parked · queue empty |
+| Code / deploy | **Skipped** | Prefer idle unless clear risk |
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 | Check | Result | Notes |

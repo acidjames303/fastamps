@@ -760,6 +760,21 @@ Live still `index-BlwMkamF.js`.
 
 ---
 
+## Overnight idle — 2 Dec 2026 ~12:00 (Europe/London)
+
+**No code change.** Quick scan for wrong-action / competing-primary (fewer decisions, less clutter). Prefer idle unless clear risk.
+
+- **Today:** greeting only; single emerald in `TodayNextStep`; inbox strip only when not ranked next  
+- **Dialer:** one emerald Dial in call controls; empty/filter states one primary each  
+- **Campaigns:** `CampaignNextStep` owns emerald; face Pause/Contacts/Split/Push stay outline  
+- **Prospecting / Import next:** Enrich sole toolbar emerald; ranked fill-phones only when majority missing (CI-049/050 live)  
+- **Excluded:** OAuth/secrets/auth/schema/billing/credits · CI-035 owner · CI-008 parked  
+
+Live still `index-BlwMkamF.js`.  
+**Next:** CI-035 owner mailbox · resume P2 only on reported friction.
+
+---
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 **No code change.** Scanned daily paths for duplicate primary CTAs / competing peer emerald buttons (post–CI-048 rule: prefer idle unless clear wrong-action risk).
