@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Phone, Split, Target, Upload, Users } from "lucide-react";
+import { ArrowRight, ClipboardList, Phone, Split, Target, Upload, Users } from "lucide-react";
 import { campaignNextAction } from "@/lib/campaignNextAction";
 
 const ICONS = {
@@ -9,6 +9,7 @@ const ICONS = {
   find_contacts: Target,
   split_team: Split,
   activate: Users,
+  oversee_callers: ClipboardList,
   start_calling: Phone,
   waiting_companies: Target,
   waiting_contacts: Users,

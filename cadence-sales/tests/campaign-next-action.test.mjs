@@ -26,12 +26,27 @@ import { campaignNextAction, todayNextAction } from "../src/lib/campaignNextActi
 }
 
 {
+  // CI-052: managers oversee — do not send BDM into Dialer as the primary.
   const next = campaignNextAction({
     companies: 12,
     contacts: 40,
     status: "active",
     canProspect: true,
     isManager: true,
+    campaignId: "c1",
+  });
+  assert.equal(next.id, "oversee_callers");
+  assert.match(next.href, /\/campaigns\/c1\/accounts/);
+  assert.equal(next.secondaryLabel, "Open Dialer");
+}
+
+{
+  const next = campaignNextAction({
+    companies: 12,
+    contacts: 40,
+    status: "active",
+    canProspect: false,
+    isManager: false,
     campaignId: "c1",
   });
   assert.equal(next.id, "start_calling");
@@ -51,7 +66,7 @@ import { campaignNextAction, todayNextAction } from "../src/lib/campaignNextActi
   });
   assert.equal(next.id, "split_team");
   assert.equal(next.action, "split");
-  assert.equal(next.secondaryLabel, "Start calling");
+  assert.equal(next.secondaryLabel, "Oversee callers");
 }
 
 {
