@@ -67,7 +67,7 @@ Overnight 15:00: shipped **CI-052** — manager Recommended next = Oversee calle
 | CI-049 | P1 | FullEnrich import: map `Contact` + `Contact Mobile` so numbers are not marked missing | Done · live `index-DSBs5Oel.js` |
 | CI-050 | P1 | Prospecting: Select all visible + Delete N selected (bulk wipe bad import) | Done · live `index-BlwMkamF.js` |
 | CI-051 | P1 | BDM Oversee callers on campaign Accounts — live who/where + previously called edit | Done · live `index-DRhVOQTO.js` · PR #26 |
-| CI-052 | P1 | Manager campaign Recommended next → Oversee callers (Dialer secondary) | Done · live `index-BqTqNj4r.js` |
+| CI-052 | P1 | Manager campaign Recommended next → Oversee callers (Dialer secondary) | Done · live `index-C5v3Ijv9.js` |
 
 ## Parking lot
 

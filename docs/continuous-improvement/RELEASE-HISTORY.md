@@ -794,7 +794,7 @@ After CI-051, active campaigns still pushed BDMs into Dialer via emerald Recomme
 - Split secondary also **Oversee callers** when campaign is active  
 - Callers unchanged: **Start calling**  
 
-Rollback SHA: `e0ad30b`. Live `index-BqTqNj4r.js`.
+Rollback SHA: `e0ad30b`. Live `index-C5v3Ijv9.js`.
 
 **Next:** CI-035 owner mailbox · use Oversee callers on live campaigns.
 
