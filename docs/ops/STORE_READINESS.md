@@ -13,6 +13,11 @@ Updated: 2026-12-01 (Europe/London)
 | Native FCM / APNs push | **Hook only** | `DevicePushRegistration` + `register_push_token` — no live send until store wrappers + provider credentials |
 | Giftbit / Links activation | **Blocked** | Unchanged V1 commercial rule |
 
+## Commercial go-live (parallel)
+
+Current commercial path is the **two-installer dual-wholesaler pilot**, not Links Electrical.
+See `docs/ops/TWO_INSTALLER_PILOT.md`.
+
 ## Store path (next steps after this merge)
 
 1. Wrap the published PWA with Capacitor (or equivalent) for iOS + Android.

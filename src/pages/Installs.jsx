@@ -65,7 +65,7 @@ export default function Installs() {
         <section className="rounded-3xl border border-dashed border-primary/40 bg-primary/5 p-8 md:p-12 text-center">
           <ShieldCheck className="mx-auto w-9 h-9 text-accent" />
           <h2 className="mt-4 text-xl font-semibold">Your first reward starts here</h2>
-          <p className="mt-2 text-sm text-muted-foreground max-w-md mx-auto">Upload a clear installation photo and the charger details. FastAmps will validate the warranty and reward together.</p>
+          <p className="mt-2 text-sm text-muted-foreground max-w-md mx-auto">Enter the serial and PIN from the charger stickers, photograph the stickers and the fitted EV charger. FastAmps validates the 3 → 4 year warranty upgrade and the reward together.</p>
           <Button asChild className="mt-6 bg-primary text-white hover:bg-primary/85">
             <Link to="/register-install">Register your first install</Link>
           </Button>

@@ -69,7 +69,9 @@ export default function Dashboard() {
         <div className="p-7 md:p-10">
           <div className="text-[11px] uppercase tracking-[0.22em] text-accent">Simple. Robust. Reliable.</div>
           <h1 className="mt-3 max-w-2xl text-4xl md:text-5xl font-semibold tracking-tight">{firstName}, every FastAmps install should pay.</h1>
-          <p className="mt-4 max-w-xl text-foreground/70">Enter the unique charger PIN or scan its QR code, photograph the fitted charger, then submit the warranty and reward in one go.</p>
+          <p className="mt-4 max-w-xl text-foreground/70">
+            Enter the serial number and PIN from the charger stickers, photograph those stickers and the fitted EV charger, then submit. Approved installs extend warranty from 3 to 4 years and unlock your reward — no branch QR label required.
+          </p>
           <Button asChild className="mt-7 h-12 bg-primary text-white hover:bg-primary/85 font-semibold px-6">
             <Link to="/register-install"><Camera className="w-4 h-4 mr-2" />Register an install</Link>
           </Button>

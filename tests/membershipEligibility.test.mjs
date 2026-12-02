@@ -59,4 +59,23 @@ test('wholesaler fallback directory includes Links Shrewsbury and nationwide exa
   assert.match(fallback, /CEF/);
   assert.match(fallback, /Edmundson Electrical/);
   assert.match(fallback, /YESSS Electrical/);
+  assert.match(fallback, /Parr Electrical/);
+  assert.match(fallback, /Huddersfield/);
+});
+
+test('two-installer pilot is the go-live path; Links stays gated', () => {
+  const manage = read('base44/functions/manage-incentive-programme/entry.ts');
+  const register = read('src/pages/Register.jsx');
+  const admin = read('src/pages/AdminProgrammes.jsx');
+  const doc = read('docs/ops/TWO_INSTALLER_PILOT.md');
+  assert.match(manage, /ensure_direct_pilot/);
+  assert.match(manage, /fastamps-direct-pilot/);
+  assert.match(manage, /confirm_links_electrical/);
+  assert.match(manage, /create_programme/);
+  assert.match(manage, /Giftbit live payout is blocked/);
+  assert.doesNotMatch(register, /invite \|\| "links-electrical-shrewsbury"/);
+  assert.match(admin, /Two-installer pilot/);
+  assert.match(admin, /ensure_direct_pilot/);
+  assert.match(doc, /Not.*Links Electrical/);
+  assert.match(doc, /manual voucher/);
 });

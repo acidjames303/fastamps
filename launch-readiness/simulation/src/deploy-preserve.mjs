@@ -44,6 +44,8 @@ const defaultFns = [
   'import-charger-batch',
   'notify-installer',
   'manage-installer-notifications',
+  'manage-incentive-programme',
+  'activate-installer-membership',
 ];
 const functions = fnArg >= 0
   ? String(args[fnArg + 1] || '').split(',').filter(Boolean)

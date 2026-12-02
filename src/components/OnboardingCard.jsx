@@ -222,6 +222,7 @@ export default function OnboardingCard({ user }) {
               </div>
 
               <datalist id="fastamps-wholesaler-options">
+                <option value="Parr Electrical" />
                 <option value="CEF" />
                 <option value="Edmundson Electrical" />
                 <option value="Yesss Electrical" />

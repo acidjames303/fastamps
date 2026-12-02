@@ -56,6 +56,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === "ensure_links_beta") {
+      // Kept for schema/ops continuity. Links Electrical is NOT the current go-live path.
       const code = "links-electrical-shrewsbury";
       const existing = await base44.asServiceRole.entities.IncentiveProgramme.filter({ programme_code: code });
       if (existing.length) {
@@ -73,11 +74,103 @@ Deno.serve(async (req) => {
         claim_verification: "manual_admin_approval",
         payout_mode: "held_pending_authorisation",
         expected_charger_allocation: 200,
-        invitation_enabled: true,
-        notes: "Draft/inactive until Edd authorises genuine charger codes and JP explicitly activates the programme. Do not auto-activate.",
+        invitation_enabled: false,
+        notes: "NOT the current rollout. Two-installer / dual-wholesaler pilot runs separately. Keep draft until JP explicitly authorises Links.",
         last_status_changed_by: user.email,
       });
       return Response.json({ programme, created: true });
+    }
+
+    if (action === "ensure_direct_pilot") {
+      // Current commercial path: two high-volume installers via separate wholesalers.
+      const code = "fastamps-direct-pilot";
+      const existing = await base44.asServiceRole.entities.IncentiveProgramme.filter({ programme_code: code });
+      if (existing.length) {
+        return Response.json({ programme: existing[0], created: false });
+      }
+      const programme = await base44.asServiceRole.entities.IncentiveProgramme.create({
+        name: "FastAmps Direct Installer Pilot",
+        programme_code: code,
+        wholesaler_name: "Multiple wholesalers",
+        branch_name: "Installer-nominated",
+        country: "United Kingdom",
+        currency: "GBP",
+        programme_type: "controlled_commercial_beta",
+        status: "draft",
+        claim_verification: "manual_admin_approval",
+        payout_mode: "manual_release",
+        expected_charger_allocation: 100,
+        invitation_enabled: true,
+        notes: "Two-installer pilot (not Links). Activate when JP has genuine charger codes for the two installers and is ready for photo claims + manual incentive issuance.",
+        last_status_changed_by: user.email,
+      });
+      return Response.json({ programme, created: true });
+    }
+
+    if (action === "create_programme") {
+      const programmeCode = String(body.programme_code || "").trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+      const name = String(body.name || "").trim();
+      const wholesalerName = String(body.wholesaler_name || "").trim();
+      const branchName = String(body.branch_name || "").trim();
+      if (!programmeCode || !name || !wholesalerName || !branchName) {
+        return Response.json({
+          error: "programme_code, name, wholesaler_name and branch_name are required.",
+        }, { status: 400 });
+      }
+      if (programmeCode === "links-electrical-shrewsbury") {
+        return Response.json({ error: "Use ensure_links_beta for the Links programme record. It stays draft." }, { status: 400 });
+      }
+      const existing = await base44.asServiceRole.entities.IncentiveProgramme.filter({ programme_code: programmeCode });
+      if (existing.length) {
+        return Response.json({ error: "A programme with that code already exists.", programme: existing[0] }, { status: 409 });
+      }
+      const programme = await base44.asServiceRole.entities.IncentiveProgramme.create({
+        name,
+        programme_code: programmeCode,
+        wholesaler_name: wholesalerName,
+        branch_name: branchName,
+        country: "United Kingdom",
+        currency: "GBP",
+        programme_type: body.programme_type === "commercial_rollout" ? "commercial_rollout" : "controlled_commercial_beta",
+        status: "draft",
+        claim_verification: "manual_admin_approval",
+        payout_mode: body.payout_mode === "giftbit_live" ? "manual_release" : (body.payout_mode || "manual_release"),
+        expected_charger_allocation: Number(body.expected_charger_allocation) || undefined,
+        invitation_enabled: body.invitation_enabled !== false,
+        notes: String(body.notes || "").trim() || undefined,
+        last_status_changed_by: user.email,
+      });
+      return Response.json({ programme, created: true });
+    }
+
+    if (action === "update_programme") {
+      const id = String(body.programme_id || "").trim();
+      if (!id) return Response.json({ error: "programme_id is required." }, { status: 400 });
+      const current = await base44.asServiceRole.entities.IncentiveProgramme.filter({ id });
+      const programme = current[0];
+      if (!programme) return Response.json({ error: "Programme not found." }, { status: 404 });
+      if (programme.programme_code === "links-electrical-shrewsbury" && body.status === "active") {
+        // Activation still goes through set_status with confirm_activation.
+      }
+      const patch: Record<string, unknown> = {
+        last_status_changed_by: user.email,
+      };
+      for (const key of ["name", "wholesaler_name", "branch_name", "notes"] as const) {
+        if (body[key] != null && String(body[key]).trim()) patch[key] = String(body[key]).trim();
+      }
+      if (typeof body.invitation_enabled === "boolean") patch.invitation_enabled = body.invitation_enabled;
+      if (body.expected_charger_allocation != null && Number.isFinite(Number(body.expected_charger_allocation))) {
+        patch.expected_charger_allocation = Number(body.expected_charger_allocation);
+      }
+      if (body.payout_mode === "manual_release" || body.payout_mode === "held_pending_authorisation") {
+        patch.payout_mode = body.payout_mode;
+      }
+      // Never silently flip Giftbit live from this endpoint.
+      if (body.payout_mode === "giftbit_live") {
+        return Response.json({ error: "Giftbit live payout is blocked for V1. Use manual_release." }, { status: 400 });
+      }
+      const updated = await base44.asServiceRole.entities.IncentiveProgramme.update(programme.id, patch);
+      return Response.json({ programme: updated });
     }
 
     if (action === "set_status") {
@@ -95,6 +188,17 @@ Deno.serve(async (req) => {
       const current = await base44.asServiceRole.entities.IncentiveProgramme.filter({ id });
       const programme = current[0];
       if (!programme) return Response.json({ error: "Programme not found." }, { status: 404 });
+
+      // Extra guard: Links Electrical is explicitly not the current rollout.
+      if (
+        status === "active"
+        && programme.programme_code === "links-electrical-shrewsbury"
+        && body.confirm_links_electrical !== true
+      ) {
+        return Response.json({
+          error: "Links Electrical is not the current go-live path. Set confirm_links_electrical=true only if JP explicitly authorises that programme.",
+        }, { status: 400 });
+      }
 
       const now = new Date().toISOString();
       const patch: Record<string, unknown> = {

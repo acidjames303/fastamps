@@ -29,10 +29,10 @@ export default function Welcome() {
       <div className="space-y-4">
         <section className="rounded-2xl border border-border bg-muted/30 p-4">
           <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-primary font-semibold">
-            <Store className="h-3.5 w-3.5" /> Active programme
+            <Store className="h-3.5 w-3.5" /> Installer rewards
           </div>
           <p className="mt-3 text-sm text-foreground/80 leading-relaxed">
-            Bought a FastAmps charger from a participating wholesaler? Join and start earning.
+            Install FastAmps chargers sourced through your wholesaler? Create your account, enter the charger code, photograph the install, and earn rewards after FastAmps approval.
           </p>
           <Button asChild className="mt-4 w-full h-12 font-semibold">
             <Link to={joinTo}>

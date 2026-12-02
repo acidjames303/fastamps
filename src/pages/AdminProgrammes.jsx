@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import QRCode from 'qrcode';
 import {
-  CheckCircle2, Loader2, Pause, Play, Power, QrCode, RefreshCw, Users,
+  CheckCircle2, Loader2, Pause, Play, Power, QrCode, RefreshCw, Users, Plus,
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useInstaller } from '@/hooks/useInstaller';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/use-toast';
 import { FASTAMPS_CONNECT_URL } from '@/lib/appUrl';
 
@@ -21,18 +22,31 @@ function statusBadge(status) {
   return styles[status] || styles.draft;
 }
 
+function inviteUrlFor(code) {
+  return `${FASTAMPS_CONNECT_URL}/invite/${encodeURIComponent(code)}`;
+}
+
 export default function AdminProgrammes() {
   const { data: identity } = useInstaller();
   const isAdmin = identity?.user?.role === 'admin';
   const qc = useQueryClient();
-  const [inviteQr, setInviteQr] = useState('');
+  const [inviteQrByCode, setInviteQrByCode] = useState({});
   const [filter, setFilter] = useState('');
+  const [createForm, setCreateForm] = useState({
+    name: '',
+    programme_code: '',
+    wholesaler_name: '',
+    branch_name: '',
+    expected_charger_allocation: '50',
+    notes: '',
+  });
 
   const { data: programmes = [], isLoading } = useQuery({
     queryKey: ['incentive-programmes'],
     enabled: isAdmin,
     queryFn: async () => {
       await base44.functions.invoke('manage-incentive-programme', { action: 'ensure_links_beta' });
+      await base44.functions.invoke('manage-incentive-programme', { action: 'ensure_direct_pilot' });
       const response = await base44.functions.invoke('manage-incentive-programme', { action: 'list' });
       return response?.data?.programmes || response?.programmes || [];
     },
@@ -53,6 +67,15 @@ export default function AdminProgrammes() {
     queryFn: () => base44.entities.Installer.list('-created_date', 500),
   });
 
+  const pilotProgrammes = useMemo(
+    () => programmes.filter((item) => item.programme_code !== 'links-electrical-shrewsbury'),
+    [programmes],
+  );
+  const linksProgramme = programmes.find((item) => item.programme_code === 'links-electrical-shrewsbury');
+  const defaultActivateCode = pilotProgrammes.find((item) => item.status === 'active')?.programme_code
+    || pilotProgrammes.find((item) => item.programme_code === 'fastamps-direct-pilot')?.programme_code
+    || 'fastamps-direct-pilot';
+
   const preRegistered = useMemo(
     () => installers.filter((item) => item.membership_status === 'pre_registered' && !item.excluded_from_reporting),
     [installers],
@@ -72,6 +95,8 @@ export default function AdminProgrammes() {
         programme_id: programme.id,
         status,
         confirm_activation: status === 'active',
+        confirm_links_electrical:
+          status === 'active' && programme.programme_code === 'links-electrical-shrewsbury' ? true : undefined,
       });
       const data = response?.data || response;
       if (data?.error) throw new Error(data.error);
@@ -84,13 +109,40 @@ export default function AdminProgrammes() {
     onError: (error) => toast({ title: 'Update failed', description: error.message, variant: 'destructive' }),
   });
 
+  const createMutation = useMutation({
+    mutationFn: async () => {
+      const response = await base44.functions.invoke('manage-incentive-programme', {
+        action: 'create_programme',
+        ...createForm,
+        expected_charger_allocation: Number(createForm.expected_charger_allocation) || undefined,
+        payout_mode: 'manual_release',
+      });
+      const data = response?.data || response;
+      if (data?.error) throw new Error(data.error);
+      return data.programme;
+    },
+    onSuccess: () => {
+      setCreateForm({
+        name: '',
+        programme_code: '',
+        wholesaler_name: '',
+        branch_name: '',
+        expected_charger_allocation: '50',
+        notes: '',
+      });
+      qc.invalidateQueries({ queryKey: ['incentive-programmes'] });
+      toast({ title: 'Programme created (draft)' });
+    },
+    onError: (error) => toast({ title: 'Could not create programme', description: error.message, variant: 'destructive' }),
+  });
+
   const activateInstaller = useMutation({
     mutationFn: async (installer) => {
       const response = await base44.functions.invoke('activate-installer-membership', {
         action: 'activate',
         installer_id: installer.id,
-        send_notification: false,
-        programme_code: 'links-electrical-shrewsbury',
+        send_notification: true,
+        programme_code: defaultActivateCode,
       });
       const data = response?.data || response;
       if (data?.error) throw new Error(data.error);
@@ -98,20 +150,15 @@ export default function AdminProgrammes() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['admin-installers-membership'] });
-      toast({ title: 'Installer activated' });
+      toast({ title: 'Installer activated', description: 'Email + in-app notification sent when possible.' });
     },
     onError: (error) => toast({ title: 'Activation failed', description: error.message, variant: 'destructive' }),
   });
 
-  const linksProgramme = programmes.find((item) => item.programme_code === 'links-electrical-shrewsbury') || programmes[0];
-  const inviteUrl = linksProgramme
-    ? `${FASTAMPS_CONNECT_URL}/invite/${encodeURIComponent(linksProgramme.programme_code)}`
-    : '';
-
-  const renderInviteQr = async () => {
-    if (!inviteUrl) return;
-    const dataUrl = await QRCode.toDataURL(inviteUrl, { width: 360, margin: 2 });
-    setInviteQr(dataUrl);
+  const renderInviteQr = async (code) => {
+    const url = inviteUrlFor(code);
+    const dataUrl = await QRCode.toDataURL(url, { width: 360, margin: 2 });
+    setInviteQrByCode((current) => ({ ...current, [code]: dataUrl }));
   };
 
   if (!isAdmin) return <div className="text-sm text-muted-foreground">Administrator access required.</div>;
@@ -122,9 +169,10 @@ export default function AdminProgrammes() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="text-[11px] uppercase tracking-[0.18em] text-primary">Programme management</div>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight">Controlled beta & rollout demand</h1>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight">Two-installer pilot & demand</h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-              Links Electrical Shrewsbury stays draft/inactive until genuine codes are authorised. Nationwide pre-registration demand is listed below without activating unrelated branches.
+              Current go-live is two high-volume installers buying through separate wholesalers — not Links Electrical.
+              Create or activate a pilot programme, import their charger codes, then they photograph installs for manual incentive issuance.
             </p>
           </div>
           <Button variant="outline" onClick={() => qc.invalidateQueries()} className="h-11">
@@ -135,73 +183,136 @@ export default function AdminProgrammes() {
 
       {isLoading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading programmes…</div>
-      ) : linksProgramme ? (
-        <section className="rounded-3xl border border-border p-6 space-y-4">
+      ) : (
+        <section className="space-y-4">
+          {pilotProgrammes.map((programme) => {
+            const inviteUrl = inviteUrlFor(programme.programme_code);
+            return (
+              <article key={programme.id} className="rounded-3xl border border-border p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-semibold">{programme.name}</h2>
+                    <div className="mt-1 text-sm text-muted-foreground">
+                      {programme.wholesaler_name} – {programme.branch_name} · {programme.currency} · code <span className="font-mono">{programme.programme_code}</span>
+                    </div>
+                  </div>
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${statusBadge(programme.status)}`}>
+                    {programme.status}
+                  </span>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-3 text-sm">
+                  <div className="rounded-2xl border border-border p-4">
+                    <div className="text-muted-foreground text-xs uppercase tracking-wide">Expected allocation</div>
+                    <div className="mt-1 text-2xl font-semibold">{programme.expected_charger_allocation || '—'}</div>
+                  </div>
+                  <div className="rounded-2xl border border-border p-4">
+                    <div className="text-muted-foreground text-xs uppercase tracking-wide">Claim verification</div>
+                    <div className="mt-1 font-medium">Manual administrator approval</div>
+                  </div>
+                  <div className="rounded-2xl border border-border p-4">
+                    <div className="text-muted-foreground text-xs uppercase tracking-wide">Payout mode</div>
+                    <div className="mt-1 font-medium">{String(programme.payout_mode || 'manual_release').replaceAll('_', ' ')}</div>
+                  </div>
+                </div>
+                {programme.notes ? <p className="text-xs text-muted-foreground">{programme.notes}</p> : null}
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    disabled={statusMutation.isPending || programme.status === 'active'}
+                    onClick={() => {
+                      if (!window.confirm('Activate only after genuine charger codes for these installers are imported. Continue?')) return;
+                      statusMutation.mutate({ programme, status: 'active' });
+                    }}
+                  >
+                    <Play className="mr-2 h-4 w-4" /> Activate
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={statusMutation.isPending || programme.status === 'paused'}
+                    onClick={() => statusMutation.mutate({ programme, status: 'paused' })}
+                  >
+                    <Pause className="mr-2 h-4 w-4" /> Pause
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={statusMutation.isPending || programme.status === 'closed'}
+                    onClick={() => statusMutation.mutate({ programme, status: 'closed' })}
+                  >
+                    <Power className="mr-2 h-4 w-4" /> Close
+                  </Button>
+                  <Button variant="outline" onClick={() => renderInviteQr(programme.programme_code)}>
+                    <QrCode className="mr-2 h-4 w-4" /> Invitation QR
+                  </Button>
+                </div>
+                <div className="text-xs text-muted-foreground break-all">Invitation URL: {inviteUrl}</div>
+                {inviteQrByCode[programme.programme_code] ? (
+                  <div className="rounded-2xl border border-border p-4 inline-block">
+                    <img src={inviteQrByCode[programme.programme_code]} alt={`${programme.name} invitation QR`} className="h-48 w-48" />
+                  </div>
+                ) : null}
+              </article>
+            );
+          })}
+        </section>
+      )}
+
+      <section className="rounded-3xl border border-border p-6 space-y-4">
+        <div className="flex items-center gap-2">
+          <Plus className="h-5 w-5 text-primary" />
+          <h2 className="text-xl font-semibold">Add wholesaler programme</h2>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          When you know the two wholesalers, create one programme each (or keep the shared Direct Pilot). Status starts as draft.
+        </p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="prog-name">Name</Label>
+            <Input id="prog-name" value={createForm.name} onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })} placeholder="e.g. City Electrical – Leeds pilot" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="prog-code">Invitation code</Label>
+            <Input id="prog-code" value={createForm.programme_code} onChange={(e) => setCreateForm({ ...createForm, programme_code: e.target.value.toLowerCase() })} placeholder="e.g. city-electrical-leeds" className="font-mono" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="prog-wholesaler">Wholesaler</Label>
+            <Input id="prog-wholesaler" value={createForm.wholesaler_name} onChange={(e) => setCreateForm({ ...createForm, wholesaler_name: e.target.value })} placeholder="Wholesaler company" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="prog-branch">Branch / town</Label>
+            <Input id="prog-branch" value={createForm.branch_name} onChange={(e) => setCreateForm({ ...createForm, branch_name: e.target.value })} placeholder="Branch or town" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="prog-alloc">Expected chargers</Label>
+            <Input id="prog-alloc" type="number" min="1" value={createForm.expected_charger_allocation} onChange={(e) => setCreateForm({ ...createForm, expected_charger_allocation: e.target.value })} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="prog-notes">Notes</Label>
+            <Input id="prog-notes" value={createForm.notes} onChange={(e) => setCreateForm({ ...createForm, notes: e.target.value })} placeholder="Optional ops notes" />
+          </div>
+        </div>
+        <Button
+          disabled={createMutation.isPending || !createForm.name || !createForm.programme_code || !createForm.wholesaler_name || !createForm.branch_name}
+          onClick={() => createMutation.mutate()}
+          className="bg-primary text-white"
+        >
+          {createMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
+          Create draft programme
+        </Button>
+      </section>
+
+      {linksProgramme ? (
+        <section className="rounded-3xl border border-dashed border-amber-500/40 bg-amber-500/5 p-6 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-semibold">{linksProgramme.name}</h2>
-              <div className="mt-1 text-sm text-muted-foreground">
-                {linksProgramme.wholesaler_name} – {linksProgramme.branch_name} · {linksProgramme.currency} · {linksProgramme.country}
-              </div>
+              <h2 className="text-lg font-semibold">{linksProgramme.name}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Kept on file as draft. Not the current rollout — do not activate unless JP explicitly authorises Links Electrical.
+              </p>
             </div>
             <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${statusBadge(linksProgramme.status)}`}>
               {linksProgramme.status}
             </span>
           </div>
-          <div className="grid gap-3 sm:grid-cols-3 text-sm">
-            <div className="rounded-2xl border border-border p-4">
-              <div className="text-muted-foreground text-xs uppercase tracking-wide">Expected allocation</div>
-              <div className="mt-1 text-2xl font-semibold">{linksProgramme.expected_charger_allocation || '—'}</div>
-            </div>
-            <div className="rounded-2xl border border-border p-4">
-              <div className="text-muted-foreground text-xs uppercase tracking-wide">Claim verification</div>
-              <div className="mt-1 font-medium">Manual administrator approval</div>
-            </div>
-            <div className="rounded-2xl border border-border p-4">
-              <div className="text-muted-foreground text-xs uppercase tracking-wide">Payout mode</div>
-              <div className="mt-1 font-medium">Held pending authorisation</div>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              disabled={statusMutation.isPending || linksProgramme.status === 'active'}
-              onClick={() => {
-                if (!window.confirm('Activate only after Edd-authorised codes are imported and JP approves go-live. Continue?')) return;
-                statusMutation.mutate({ programme: linksProgramme, status: 'active' });
-              }}
-            >
-              <Play className="mr-2 h-4 w-4" /> Activate
-            </Button>
-            <Button
-              variant="outline"
-              disabled={statusMutation.isPending || linksProgramme.status === 'paused'}
-              onClick={() => statusMutation.mutate({ programme: linksProgramme, status: 'paused' })}
-            >
-              <Pause className="mr-2 h-4 w-4" /> Pause
-            </Button>
-            <Button
-              variant="outline"
-              disabled={statusMutation.isPending || linksProgramme.status === 'closed'}
-              onClick={() => statusMutation.mutate({ programme: linksProgramme, status: 'closed' })}
-            >
-              <Power className="mr-2 h-4 w-4" /> Close
-            </Button>
-            <Button variant="outline" onClick={renderInviteQr}>
-              <QrCode className="mr-2 h-4 w-4" /> Invitation QR
-            </Button>
-          </div>
-          {inviteUrl ? (
-            <div className="text-xs text-muted-foreground break-all">Invitation URL: {inviteUrl}</div>
-          ) : null}
-          {inviteQr ? (
-            <div className="rounded-2xl border border-border p-4 inline-block">
-              <img src={inviteQr} alt="Links Electrical programme invitation QR" className="h-48 w-48" />
-              <div className="mt-2 text-xs text-muted-foreground max-w-[12rem]">
-                Counter display QR. Inactive programmes route installers to pre-registration.
-              </div>
-            </div>
-          ) : null}
         </section>
       ) : null}
 
@@ -211,6 +322,9 @@ export default function AdminProgrammes() {
           <h2 className="text-xl font-semibold">Pre-registered installers</h2>
           <span className="text-sm text-muted-foreground">({preRegistered.length})</span>
         </div>
+        <p className="text-xs text-muted-foreground">
+          Activation attributes programme <span className="font-mono">{defaultActivateCode}</span> and notifies the installer.
+        </p>
         <div className="overflow-auto">
           <table className="min-w-full text-sm">
             <thead className="text-left text-muted-foreground">
