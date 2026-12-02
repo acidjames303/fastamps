@@ -738,6 +738,19 @@ Live still `index-BlwMkamF.js`.
 
 ---
 
+## Overnight idle — 2 Dec 2026 ~09:00 (Europe/London)
+
+**No code change.** Quick scan for wrong-action / competing-primary (fewer decisions, less clutter). Prefer idle unless clear risk.
+
+- **Today / Dialer / Campaigns / Prospecting:** still one ranked emerald primary each (post CI-048–050)  
+- **Import next:** ranked fill-phones only when majority missing — FullEnrich mapping live (CI-049)  
+- **Excluded:** OAuth/secrets/auth/schema/billing/credits · CI-035 owner · CI-008 parked  
+
+Live still `index-BlwMkamF.js`.  
+**Next:** James FullEnrich re-import · CI-035 owner mailbox.
+
+---
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 **No code change.** Scanned daily paths for duplicate primary CTAs / competing peer emerald buttons (post–CI-048 rule: prefer idle unless clear wrong-action risk).
