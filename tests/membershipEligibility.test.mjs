@@ -59,6 +59,8 @@ test('wholesaler fallback directory includes Links Shrewsbury and nationwide exa
   assert.match(fallback, /CEF/);
   assert.match(fallback, /Edmundson Electrical/);
   assert.match(fallback, /YESSS Electrical/);
+  assert.match(fallback, /Parr Electrical/);
+  assert.match(fallback, /Huddersfield/);
 });
 
 test('two-installer pilot is the go-live path; Links stays gated', () => {

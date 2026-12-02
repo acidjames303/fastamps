@@ -54,6 +54,26 @@ Go live with **two high-volume installers** who buy FastAmps chargers through **
 - Claim API blocks Links-Shrewsbury-tagged chargers while that programme is not active — other wholesaler stock is unaffected.
 - Giftbit live payout cannot be enabled via `update_programme`.
 
+## Live real-world beta batches (2026-12-02)
+
+| Batch | Count | Status | Serial range (examples) |
+| --- | --- | --- | --- |
+| `CSV Parr Electrical` | 27 | all `available`, `qr_generated=true` | `100004596` … `100004658` |
+| `CSV Edmundson Electrical Huddersfield` | 32 | all `available`, `qr_generated=true` | `100004373` … `100004572` |
+
+Verified 2026-12-02 (Europe/London): **59/59** serial+PIN pairs resolve via `resolve-charger-claim` for a signed-in installer. Wrong PIN rejected. Not demo. Links gate does not apply.
+
+Wholesaler supply fields were backfilled from batch names for admin review:
+- Parr Electrical
+- Edmundson Electrical – Huddersfield
+
+Active programmes:
+- `fastamps-direct-pilot`
+- `parr-electrical-beta`
+- `edmundson-huddersfield-beta`
+
+Installer path: type sticker serial+PIN → photo stickers → photo fitted charger → admin approve → warranty 3→4 years + reward.
+
 ## When wholesaler names arrive
 
 1. Create two draft programmes (or rename notes on Direct Pilot).  

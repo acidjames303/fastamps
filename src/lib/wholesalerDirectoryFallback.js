@@ -3,6 +3,8 @@
  * These are demand-capture entries only — not programme activations.
  */
 export const WHOLESALER_DIRECTORY_FALLBACK = [
+  { id: 'fb-parr-electrical', wholesaler_name: 'Parr Electrical', branch_name: 'Parr Electrical', town: '', postcode: '', programme_availability: 'active' },
+  { id: 'fb-edmundson-huddersfield', wholesaler_name: 'Edmundson Electrical', branch_name: 'Huddersfield', town: 'Huddersfield', postcode: 'HD1', programme_availability: 'active' },
   { id: 'fb-links-shrewsbury', wholesaler_name: 'Links Electrical', branch_name: 'Shrewsbury', town: 'Shrewsbury', postcode: 'SY1', programme_availability: 'planned' },
   { id: 'fb-links-supplies-shrewsbury', wholesaler_name: 'Links Electrical Supplies Ltd', branch_name: 'Shrewsbury', town: 'Shrewsbury', postcode: 'SY1', programme_availability: 'planned' },
   { id: 'fb-cef-shrewsbury', wholesaler_name: 'CEF', branch_name: 'Shrewsbury', town: 'Shrewsbury', postcode: 'SY1', programme_availability: 'not_available' },
