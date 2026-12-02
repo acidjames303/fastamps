@@ -1,6 +1,6 @@
 # Cadence continuous improvement backlog
 
-**Updated:** 2 Dec 2026 ~15:00 (Europe/London)  
+**Updated:** 2 Dec 2026 ~18:00 (Europe/London)  
 Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **P3** optional
 
 ## Active
@@ -10,7 +10,7 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | CI-035 | P1 | Connect Gmail/Outlook OAuth + verify inbox preview | James | Real mailbox read | **Next** · owner action |
 | CI-008 | P3 | Progressive disclosure polish on dense campaign screens | UX audit; generate tone/intent collapsed (CI-036) | Training burden | Parked · optional |
 
-Overnight 15:00: shipped **CI-052** — manager Recommended next = Oversee callers (Dialer secondary). CI-051 oversight UI is on stacked PR #26.
+Overnight 18:00 cycle: **idle** — CI-051/052 live; waiting on CI-035 owner mailbox; do not invent clutter cuts.
 
 ## Done (this branch)
 
