@@ -15,6 +15,7 @@ export function campaignNextAction({
   const importHref = `/campaigns?tab=prospect&import=1&campaign=${encodeURIComponent(campaignId)}`;
   const dialerHref = `/dialer?list=${encodeURIComponent(campaignId)}`;
   const contactsHref = `/contacts?campaign=${encodeURIComponent(campaignId)}`;
+  const accountsHref = `/campaigns/${encodeURIComponent(campaignId)}/accounts`;
   const terminal = ["completed", "archived"].includes(status);
 
   if (!companies) {
@@ -61,8 +62,8 @@ export function campaignNextAction({
       detail: "Even / 50-50 (or territory) into each caller’s Dialer queue",
       href: null,
       action: "split",
-      secondaryHref: status === "active" ? dialerHref : null,
-      secondaryLabel: status === "active" ? "Start calling" : "Activate",
+      secondaryHref: status === "active" ? accountsHref : null,
+      secondaryLabel: status === "active" ? "Oversee callers" : "Activate",
       secondaryAction: status !== "active" ? "activate" : null,
     };
   }
@@ -74,6 +75,18 @@ export function campaignNextAction({
       detail: `${contacts} contact${contacts === 1 ? "" : "s"} ready — activate before callers start`,
       href: null,
       action: "activate",
+    };
+  }
+
+  // Managers oversee — Dialer is secondary. Callers still get Start calling.
+  if (isManager) {
+    return {
+      id: "oversee_callers",
+      label: "Oversee callers",
+      detail: `${contacts} contact${contacts === 1 ? "" : "s"} — see who is calling and review history`,
+      href: accountsHref,
+      secondaryHref: dialerHref,
+      secondaryLabel: "Open Dialer",
     };
   }
 

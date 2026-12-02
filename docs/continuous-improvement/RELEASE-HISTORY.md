@@ -801,6 +801,22 @@ Live still `index-BlwMkamF.js`.
 
 ---
 
+## CI-052 — 2 Dec 2026 ~15:00 (Europe/London)
+
+**Manager Recommended next → Oversee callers (not Dialer).**
+
+After CI-051, active campaigns still pushed BDMs into Dialer via emerald Recommended next. Wrong action for oversight.
+
+- Managers: primary **Oversee callers** → `/campaigns/:id/accounts`; Dialer secondary  
+- Split secondary also **Oversee callers** when campaign is active  
+- Callers unchanged: **Start calling**  
+
+Rollback SHA: `e0ad30b`. Live `index-BqTqNj4r.js`.
+
+**Next:** CI-035 owner mailbox · use Oversee callers on live campaigns.
+
+---
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 **No code change.** Scanned daily paths for duplicate primary CTAs / competing peer emerald buttons (post–CI-048 rule: prefer idle unless clear wrong-action risk).
