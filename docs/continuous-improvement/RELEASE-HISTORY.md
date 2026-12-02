@@ -756,6 +756,23 @@ Live still `index-BlwMkamF.js`.
 
 ---
 
+## CI-051 — 2 Dec 2026 ~12:35 (Europe/London)
+
+**BDM Oversee callers on campaign Accounts.**
+
+James: open a campaign (e.g. Tunstall) as BDM → see contacts and where JP/Colleen are — currently calling which company — then review previously called people and edit missing data. Not Dialer.
+
+- Campaign card: **Oversee callers** on the face; title links to Accounts for managers  
+- `getCampaignAccounts`: assignee + callers rollup + `?caller=` filter  
+- Accounts page: live caller strip (15s heartbeat), caller filter chips, previously called + ContactDetailModal edit  
+- Prospect table collapsed by default for managers (still available)
+
+Rollback SHA: `e0ad30b`. Bundle: `index-DRhVOQTO.js`.
+
+**Next:** CI-035 owner mailbox · James try Oversee callers on a live campaign.
+
+---
+
 ## Overnight idle — 2 Dec 2026 ~09:00 (Europe/London)
 
 **No code change.** Quick scan for wrong-action / competing-primary (fewer decisions, less clutter). Prefer idle unless clear risk.

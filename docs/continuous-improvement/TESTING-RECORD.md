@@ -414,6 +414,15 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | Backlog scan | **Idle** | CI-049/050 live · CI-035 owner · CI-008 parked · queue empty |
 | Code / deploy | **Skipped** | Nothing meaningful to ship |
 
+## CI-051 BDM Oversee callers — 2 Dec 2026 ~12:35 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Unit: `campaign-card-actions.test.mjs` | **Pass** | showAccounts on manager face |
+| `npm run build` | **Pass** | → `index-DRhVOQTO.js` |
+| Secrets / schema / live email | **Pass** | Extends getCampaignAccounts + existing getTeamWorkload |
+| Manual | Pending | James: Campaigns → Oversee callers on Tunstall |
+
 ## Overnight idle — 2 Dec 2026 ~09:00 (Europe/London)
 
 | Check | Result | Notes |

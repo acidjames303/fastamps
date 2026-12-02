@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { campaignCardActionSlots } from "../src/lib/campaignCardActions.js";
 
 describe("campaignCardActionSlots", () => {
-  it("keeps Pause, Contacts, Push, and Split on the face for managers", () => {
+  it("keeps Pause, Oversee callers, Contacts, Push, and Split on the face for managers", () => {
     const slots = campaignCardActionSlots({
       isManager: true,
       isAdmin: false,
@@ -11,24 +11,26 @@ describe("campaignCardActionSlots", () => {
       status: "active",
     });
     assert.equal(slots.showPauseActivate, true);
+    assert.equal(slots.showAccounts, true);
     assert.equal(slots.showContacts, true);
     assert.equal(slots.showPush, true);
     assert.equal(slots.showSplit, true);
     assert.ok(!slots.more.includes("split"));
+    assert.ok(!slots.more.includes("accounts_notes"));
     assert.ok(slots.more.includes("data_quality"));
-    assert.ok(slots.more.includes("accounts_notes"));
     assert.ok(slots.more.includes("find_prospects"));
     assert.ok(slots.more.includes("delete"));
     assert.ok(!slots.more.includes("email_drafts"));
   });
 
-  it("hides Pause/Push/Split for callers; still shows Contacts", () => {
+  it("hides Pause/Push/Split/Oversee for callers; still shows Contacts", () => {
     const slots = campaignCardActionSlots({
       isManager: false,
       canProspect: false,
       status: "active",
     });
     assert.equal(slots.showPauseActivate, false);
+    assert.equal(slots.showAccounts, false);
     assert.equal(slots.showPush, false);
     assert.equal(slots.showSplit, false);
     assert.equal(slots.showContacts, true);
