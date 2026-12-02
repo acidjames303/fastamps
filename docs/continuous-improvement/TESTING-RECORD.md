@@ -444,7 +444,7 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | Check | Result | Notes |
 |---|---|---|
 | Unit: `campaign-next-action.test.mjs` | **Pass** | manager → oversee_callers; caller → start_calling |
-| `npm run build` | **Pass** | → `index-BqTqNj4r.js` |
+| `npm run build` | **Pass** | → `index-C5v3Ijv9.js` |
 | Secrets / schema | **Pass** | Frontend next-action only |
 
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
