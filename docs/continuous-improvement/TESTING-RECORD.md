@@ -438,6 +438,13 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | `npm run build` | **Pass** | → `index-C5v3Ijv9.js` |
 | Secrets / schema | **Pass** | Frontend next-action only |
 
+## Overnight idle — 2 Dec 2026 ~18:00 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Backlog scan | **Idle** | CI-051/052 live · CI-035 owner · CI-008 parked |
+| Code / deploy | **Skipped** | Nothing meaningful to ship |
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 | Check | Result | Notes |
