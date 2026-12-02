@@ -42,6 +42,21 @@ export default async function (req) {
       || (linkedin && (c.linkedin || '').toLowerCase() === linkedin.toLowerCase())
     );
 
+    // If this company is already assigned on the campaign, the new person belongs
+    // to that caller — not only to whoever typed them in.
+    let ownerUserId = user.id;
+    if (campaignId) {
+      const assignment = await base44.asServiceRole.entities.CampaignAssignment.filter(
+        { campaign_id: campaignId, company_id: company.id, organisation_id: org.id },
+        '-assigned_at',
+        5,
+      ).catch(() => []);
+      const active = (assignment || []).find((row) =>
+        row.assigned_user_id && !['completed', 'removed', 'suppressed'].includes(row.status),
+      );
+      if (active?.assigned_user_id) ownerUserId = active.assigned_user_id;
+    }
+
     let contact;
     let created = false;
     if (duplicate) {
@@ -51,6 +66,8 @@ export default async function (req) {
       if (!duplicate.email && email) patch.email = email;
       if (!duplicate.linkedin && linkedin) patch.linkedin = linkedin;
       if (contextNote && !duplicate.notes) patch.notes = contextNote;
+      if (campaignId && !duplicate.campaign_id) patch.campaign_id = campaignId;
+      if (ownerUserId && duplicate.owner_user_id !== ownerUserId) patch.owner_user_id = ownerUserId;
       contact = Object.keys(patch).length
         ? await base44.asServiceRole.entities.Contact.update(duplicate.id, patch)
         : duplicate;
@@ -74,9 +91,28 @@ export default async function (req) {
         campaign_id: campaignId,
         lawful_basis: 'legitimate_interest',
         organisation_id: org.id,
-        owner_user_id: user.id,
+        owner_user_id: ownerUserId,
       });
       created = true;
+    }
+
+    // Ensure the company stays on the campaign membership list for Contacts / Dialer.
+    if (campaignId) {
+      const members = await base44.asServiceRole.entities.TargetListMember.filter(
+        { target_list_id: campaignId, company_id: company.id, organisation_id: org.id },
+        '-created_date',
+        5,
+      ).catch(() => []);
+      if (!(members || []).length) {
+        await base44.asServiceRole.entities.TargetListMember.create({
+          organisation_id: org.id,
+          target_list_id: campaignId,
+          company_id: company.id,
+          contact_id: contact.id,
+          added_by_user_id: user.id,
+          source: 'add_contact',
+        }).catch(() => {});
+      }
     }
 
     const found = { phone: '', email: '' };
