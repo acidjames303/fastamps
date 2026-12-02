@@ -740,6 +740,15 @@ Live still `index-BlwMkamF.js`.
 
 ## Overnight idle — 2 Dec 2026 ~09:00 (Europe/London)
 
+**No code change.** CI-049/050 live · CI-035 owner · CI-008 parked. Stop inventing polish.
+
+Live still `index-BlwMkamF.js`.  
+**Next:** James re-import FullEnrich · CI-035 owner mailbox.
+
+---
+
+## Overnight idle — 2 Dec 2026 ~09:00 (Europe/London)
+
 **No code change.** Quick scan for wrong-action / competing-primary (fewer decisions, less clutter). Prefer idle unless clear risk.
 
 - **Today / Dialer / Campaigns / Prospecting:** still one ranked emerald primary each (post CI-048–050)  
