@@ -5,6 +5,7 @@ import DictateButton from "@/components/dialer/DictateButton";
 import OutcomeSelect from "@/components/dialer/OutcomeSelect";
 import { CheckCircle2, ChevronDown, ChevronUp, AlertTriangle, UserSearch, X } from "lucide-react";
 import { OUTCOMES } from "@/lib/outcomeRules";
+import { defaultFindReplacement, shouldOfferReplacementFind } from "@/lib/replacementContact";
 import { useDraftAutosave } from "@/hooks/useDraftAutosave";
 
 const CONVERSATION_TYPES = [
@@ -44,6 +45,7 @@ export default function OutcomePanel({ contact, company, disabled, saving, onSav
   const [conversationType, setConversationType] = useState("");
   const [dismissFollowUp, setDismissFollowUp] = useState(false);
   const [dismissInfoRequest, setDismissInfoRequest] = useState(false);
+  const [findReplacement, setFindReplacement] = useState(false);
 
   useEffect(() => {
     setOutcome("");
@@ -57,6 +59,7 @@ export default function OutcomePanel({ contact, company, disabled, saving, onSav
     setConversationType("");
     setDismissFollowUp(false);
     setDismissInfoRequest(false);
+    setFindReplacement(false);
   }, [contact?.id, company?.id, company?.territory, company?.account_manager_name, company?.account_manager_email]);
 
   const rule = OUTCOMES[outcome];
@@ -64,7 +67,7 @@ export default function OutcomePanel({ contact, company, disabled, saving, onSav
   const isQualifiedOutcome = outcome === "connected_qualified";
   const isInfoRequest = (rule?.primary || outcome) === "connected_information_requested";
   const needsNotes = rule?.notes_required;
-  const isWrongPerson = outcome === "connected_wrong_person";
+  const offersReplacement = shouldOfferReplacementFind(outcome);
   const isConnectedOutcome = rule?.category === "connected";
 
   const selectOutcome = (code) => {
@@ -72,8 +75,9 @@ export default function OutcomePanel({ contact, company, disabled, saving, onSav
     const r = OUTCOMES[code];
     if (r?.category === "connected") {
       if (code === "gatekeeper" || code === "gatekeeper_pa_screened") setConversationType("gatekeeper");
-      else if (code === "connected_wrong_person" || code === "connected_contact_left") setConversationType("wrong_person");
-      else setConversationType("decision_maker");
+      else if (code === "connected_wrong_person" || code === "connected_contact_left" || code === "identify_new_contact") {
+        setConversationType("wrong_person");
+      } else setConversationType("decision_maker");
     } else {
       setConversationType("");
     }
@@ -84,6 +88,7 @@ export default function OutcomePanel({ contact, company, disabled, saving, onSav
       setDismissFollowUp(false);
     }
     if (code === "connected_qualified") setShowQualification(true);
+    setFindReplacement(defaultFindReplacement(code));
   };
 
   const canSave = () => {
@@ -118,6 +123,7 @@ export default function OutcomePanel({ contact, company, disabled, saving, onSav
         qualified: !!(qualification.need && qualification.next_step),
       };
     }
+    if (offersReplacement) data.find_replacement = !!findReplacement;
     const saved = await onSave(data);
     // Keep the draft if the save failed, so nothing typed is lost.
     if (saved !== false) clearDraft();
@@ -183,12 +189,28 @@ export default function OutcomePanel({ contact, company, disabled, saving, onSav
         </div>
       )}
 
-      {isWrongPerson && (
-        <div className="rounded-2xl bg-sky-50 border border-sky-200 p-3 flex items-start gap-2">
-          <UserSearch className="w-4 h-4 text-sky-600 mt-0.5 shrink-0" />
-          <p className="text-xs text-sky-700">
-            Select the correct contact from the decision-makers list on the right, then save. A research task will be created to verify the right person.
-          </p>
+      {offersReplacement && (
+        <div className="rounded-2xl bg-sky-50 border border-sky-200 p-3 space-y-2">
+          <div className="flex items-start gap-2">
+            <UserSearch className="w-4 h-4 text-sky-600 mt-0.5 shrink-0" />
+            <p className="text-xs text-sky-700">
+              {outcome === "identify_new_contact"
+                ? "Cadence will look for someone in a similar role at this company and add them to the account."
+                : "You can pick another decision-maker from the list, or ask Cadence to find a new contact in a similar role."}
+            </p>
+          </div>
+          <label className="flex items-start gap-2 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={findReplacement}
+              onChange={(e) => setFindReplacement(e.target.checked)}
+              disabled={disabled || saving}
+              className="mt-0.5 h-4 w-4 rounded border-sky-300 text-sky-700 focus:ring-sky-400"
+            />
+            <span className="text-xs text-sky-900 font-medium">
+              Find a new contact for this role (Lusha)
+            </span>
+          </label>
         </div>
       )}
 

@@ -185,10 +185,15 @@ export default async function (req) {
         contactPatch.call_status = 'callback';
       } else if (outcome === 'connected_not_interested') {
         contactPatch.call_status = 'not_interested';
+      } else if (primaryOutcome === 'connected_wrong_person') {
+        contactPatch.call_status = 'connected';
+        contactPatch.number_status = 'wrong_person';
       } else {
         contactPatch.call_status = 'connected';
       }
-      if (contact.number_status === 'untested') contactPatch.number_status = 'good';
+      if (primaryOutcome !== 'connected_wrong_person' && contact.number_status === 'untested') {
+        contactPatch.number_status = 'good';
+      }
     } else if (outcomeRule.category === 'no_answer') {
       contactPatch.call_status = 'attempted';
       if (contact.number_status === 'untested') contactPatch.number_status = 'good';

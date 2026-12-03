@@ -21,6 +21,7 @@ export const OUTCOMES = {
   connected_future_potential: { code: 'connected_future_potential', label: 'Future potential', category: 'connected', primary: 'connected_interested', requires_follow_up: true, requires_follow_up_date: true, notes_required: false },
   connected_not_suitable: { code: 'connected_not_suitable', label: 'Not suitable', category: 'connected', primary: 'connected_not_interested', requires_follow_up: false, requires_follow_up_date: false, notes_required: false },
   connected_contact_left: { code: 'connected_contact_left', label: 'Contact has left', category: 'connected', primary: 'connected_wrong_person', requires_follow_up: true, requires_follow_up_date: false, notes_required: false },
+  identify_new_contact: { code: 'identify_new_contact', label: 'Identify new contact', category: 'connected', primary: 'connected_wrong_person', requires_follow_up: true, requires_follow_up_date: false, notes_required: false },
   gatekeeper_pa_screened: { code: 'gatekeeper_pa_screened', label: 'PA screened', category: 'connected', primary: 'gatekeeper', requires_follow_up: true, requires_follow_up_date: false, notes_required: false },
   away_from_desk: { code: 'away_from_desk', label: 'Away from desk', category: 'no_answer', primary: 'no_answer', requires_follow_up: true, requires_follow_up_date: false, notes_required: false },
   in_a_meeting: { code: 'in_a_meeting', label: 'In a meeting', category: 'no_answer', primary: 'no_answer', requires_follow_up: true, requires_follow_up_date: false, notes_required: false },
@@ -50,7 +51,7 @@ export const OUTCOME_CATEGORIES = [
     outcomes: [
       'connected_interested', 'connected_future_potential', 'connected_callback',
       'connected_not_interested', 'connected_not_suitable',
-      'connected_wrong_person', 'connected_contact_left',
+      'connected_wrong_person', 'connected_contact_left', 'identify_new_contact',
       'connected_information_requested', 'connected_send_info',
       'connected_qualified', 'gatekeeper', 'gatekeeper_pa_screened',
     ],
