@@ -651,6 +651,48 @@ export default function Dialer() {
         setSuppressedCount((n) => n + 1);
       }
 
+      // Left / wrong / identify-new → optionally source a similar-role replacement via Lusha.
+      if (data.find_replacement && company?.id) {
+        setAddedNotice("Looking for a new contact in a similar role…");
+        try {
+          const replaceRes = await base44.functions.invoke("findReplacementContact", {
+            company_id: company.id,
+            contact_id: contact.id,
+            campaign_id: listId || "",
+          });
+          const payload = replaceRes?.data || replaceRes || {};
+          if (payload.found && payload.contact) {
+            const fresh = payload.contact;
+            setContacts((prev) =>
+              prev.some((c) => c.id === fresh.id)
+                ? prev.map((c) => (c.id === fresh.id ? fresh : c))
+                : [fresh, ...prev],
+            );
+            setSelectedContact(fresh);
+            setAddedNotice(
+              payload.message
+                || `New contact ${fresh.full_name} added — ready to dial.`,
+            );
+            // Stay on this account so the caller can dial the replacement.
+            setSaving(false);
+            setState("ready");
+            setCallEnded(false);
+            callStartRef.current = null;
+            callEndRef.current = null;
+            return true;
+          }
+          setAddedNotice(
+            payload.message
+              || "Couldn't find a new relevant contact for this company.",
+          );
+        } catch (err) {
+          setAddedNotice(
+            err?.message
+              || "Couldn't find a new relevant contact for this company.",
+          );
+        }
+      }
+
       advance();
       return true;
     } catch (e) {

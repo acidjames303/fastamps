@@ -459,6 +459,16 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | Live host HTTP + bundle | **Pass** | cadence.smartfunction.io serves `index-CZHe2lGC.js` |
 | Live auth click-through | Pending | Push into existing campaign → Dialer/Contacts blue Fresh |
 
+## CI-054 Identify new contact (Lusha) — 3 Dec 2026 ~12:05 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Unit: `replacement-contact.test.mjs` | **Pass** | role titles + checkbox defaults |
+| Unit: `fresh-contact.test.mjs` | **Pass** | regression |
+| `npm run build` | **Pass** | → `index-CO270gki.js` |
+| Secrets / schema | **Pass** | Uses existing Lusha key; no schema migration |
+| Live Lusha click-through | Pending | After deploy — Contact has left + tick → replacement or failure message |
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 | Check | Result | Notes |

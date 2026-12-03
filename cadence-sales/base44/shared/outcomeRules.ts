@@ -202,6 +202,13 @@ export const OUTCOMES = {
     closes_current_task: true, suppresses_future_calls: false, qualification_effect: 'none',
     notes_required: false, follow_up_task_type: 'research_review',
   },
+  identify_new_contact: {
+    code: 'identify_new_contact', label: 'Identify new contact', category: 'connected',
+    primary: 'connected_wrong_person', legacy: 'identify_new_contact',
+    requires_follow_up: true, requires_follow_up_date: false, default_follow_up_delay_minutes: 1440,
+    closes_current_task: true, suppresses_future_calls: false, qualification_effect: 'none',
+    notes_required: false, follow_up_task_type: 'research_review',
+  },
   gatekeeper_pa_screened: {
     code: 'gatekeeper_pa_screened', label: 'PA screened', category: 'connected',
     primary: 'gatekeeper', legacy: 'pa_screened',

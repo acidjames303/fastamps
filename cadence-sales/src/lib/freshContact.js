@@ -15,5 +15,6 @@ export function freshContactLabel(contact) {
   if (!isFreshContact(contact)) return "";
   const source = String(contact.data_source || "").toLowerCase();
   if (source === "prospect_push" || source.includes("push")) return "Fresh data";
+  if (source === "lusha_replacement" || source.includes("replacement")) return "Fresh data";
   return "New";
 }

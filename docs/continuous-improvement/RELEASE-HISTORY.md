@@ -834,6 +834,24 @@ Rollback: revert `pushProspectsToTargetList`, `freshContact.js`, Dialer/ContactR
 
 ---
 
+## CI-054 — 3 Dec 2026 ~12:05 (Europe/London)
+
+**Identify new contact after left / wrong person — Lusha finds a similar-role replacement.**
+
+James friction: when a caller logs that someone has left (or is the wrong contact), Cadence should source a relevant replacement for that role at the same company.
+
+- New Dialer outcome **Identify new contact** (maps to wrong-person primary)
+- Checkbox on Contact has left / Wrong person / Identify new contact: **Find a new contact for this role (Lusha)**
+- `findReplacementContact`: Lusha V3 prospecting by company + job title / campaign target roles → enrich → create Contact (`data_source: lusha_replacement`, blue Fresh until dialled)
+- Failure toast: *Couldn't find a new relevant contact for this company.*
+- Left/wrong contacts get `number_status: wrong_person`
+
+Rollback: remove `findReplacementContact` + OutcomePanel checkbox + Dialer hook. Build → `index-CO270gki.js`.
+
+**Next:** deploy + verify live · CI-035 owner mailbox.
+
+---
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 **No code change.** Scanned daily paths for duplicate primary CTAs / competing peer emerald buttons (post–CI-048 rule: prefer idle unless clear wrong-action risk).
