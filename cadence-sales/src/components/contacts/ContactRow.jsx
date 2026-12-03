@@ -1,7 +1,8 @@
 import React, { useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { AlertTriangle, Trash2, ChevronRight, Phone, Pencil } from "lucide-react";
+import { AlertTriangle, Trash2, ChevronRight, Phone, Pencil, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
+import { freshContactLabel, isFreshContact } from "@/lib/freshContact";
 
 const statusStyles = {
   good: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -43,13 +44,18 @@ export default function ContactRow({ contact, selected, onSelect, onClick, onEdi
 
       {/* Main row content */}
       <div
-        className={`relative z-10 flex items-center bg-white transition-transform ${onClick ? "cursor-pointer hover:bg-slate-50" : ""}`}
+        className={`relative z-10 flex items-center transition-transform ${
+          isFreshContact(contact) ? "bg-sky-50" : "bg-white"
+        } ${onClick ? "cursor-pointer hover:bg-slate-50" : ""}`}
         style={{ transform: `translateX(${swipeX}px)` }}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
         onClick={() => onClick?.(contact)}
       >
+        {isFreshContact(contact) && (
+          <span className="absolute left-0 top-0 bottom-0 w-1 bg-sky-500" aria-hidden />
+        )}
         {/* Selection checkbox */}
         {onSelect && (
           <input
@@ -64,7 +70,14 @@ export default function ContactRow({ contact, selected, onSelect, onClick, onEdi
         {/* Grid content */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-3 items-center px-3 md:px-4 py-4 text-sm flex-1 min-w-0">
           <div className="min-w-0">
-            <p className="font-medium text-slate-900 truncate">{contact.full_name}</p>
+            <p className="font-medium text-slate-900 truncate inline-flex items-center gap-1.5 flex-wrap">
+              {contact.full_name}
+              {isFreshContact(contact) && (
+                <span className="inline-flex items-center gap-0.5 rounded-full border border-sky-200 bg-sky-100 px-1.5 py-0.5 text-[10px] font-semibold text-sky-800">
+                  <Sparkles className="h-3 w-3" /> {freshContactLabel(contact)}
+                </span>
+              )}
+            </p>
             <p className="text-slate-500 text-xs truncate">{contact.job_title}</p>
           </div>
           <div className="text-slate-700 truncate hidden md:block">{contact.company}</div>

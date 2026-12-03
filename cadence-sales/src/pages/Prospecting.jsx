@@ -749,7 +749,7 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
       await loadProspects(listId);
       const skipped = listed.length + (result.skipped_listed || 0);
       setMsg(
-        `Pushed ${result.pushed} of ${callable.length} callable prospect${callable.length === 1 ? "" : "s"}`
+        `Pushed ${result.pushed} of ${callable.length} into ${targetLists.find((t) => t.id === pushListId)?.name || "campaign"} — fresh contacts show blue until called`
         + `${result.failed ? ` (${result.failed} failed)` : ""}`
         + `${skipped ? ` · ${skipped} TPS-listed skipped` : ""}.`,
       );
@@ -1214,7 +1214,8 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
                   <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-3">
                     <p className="text-sm font-semibold text-slate-800">Push into a campaign / caller account</p>
                     <p className="text-xs text-slate-500">
-                      TPS/CTPS-listed numbers are never pushed. After push, open the campaign to Split 50/50 or check Accounts &amp; notes.
+                      Choose an existing campaign to add fresh numbers into the same list — callers see them in blue as Fresh data until dialled.
+                      TPS/CTPS-listed numbers are never pushed. New companies auto-join callers already on that campaign.
                     </p>
                     <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
                       <span className="text-xs uppercase tracking-widest text-slate-400 hidden sm:inline">Push to:</span>
@@ -1238,12 +1239,14 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
                         className="rounded-full bg-emerald-600 hover:bg-emerald-700 w-full sm:w-auto"
                       >
                         {pushing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ArrowRight className="w-4 h-4 mr-2" />}
-                        {pushing ? "Pushing…" : `Push ${selected.length || ""} callable`}
+                        {pushing
+                          ? "Pushing…"
+                          : `Push ${selected.length || ""} into ${targetLists.find((t) => t.id === pushListId)?.name || "campaign"}`}
                       </Button>
                       {pushListId ? (
                         <Button variant="outline" className="rounded-full border-slate-300 w-full sm:w-auto" asChild>
                           <Link to={`/campaigns/${pushListId}/accounts`}>
-                            Check account / add people
+                            Open that campaign
                           </Link>
                         </Button>
                       ) : (
@@ -1260,7 +1263,9 @@ Only include REAL companies you can verify exist (use Google, Companies House, t
                         <Send className="w-4 h-4 mr-2" /> Push to Outreach
                       </Button>
                     </div>
-                    <p className="text-xs text-slate-400">Tick callable rows (or use “Select N safe to call”), push, then Split on the campaign card for multi-caller 50/60/40 shares.</p>
+                    <p className="text-xs text-slate-400">
+                      Tick callable rows → pick the same campaign → Push. First-time campaigns still need Split for multi-caller shares.
+                    </p>
                   </div>
                 )}
                 {pushing && (

@@ -438,6 +438,16 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | `npm run build` | **Pass** | → `index-C5v3Ijv9.js` |
 | Secrets / schema | **Pass** | Frontend next-action only |
 
+## CI-053 Fresh campaign push + blue New — 3 Dec 2026 ~11:15 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Unit: `fresh-contact.test.mjs` | **Pass** | isFreshContact / label Fresh data vs New; clears after call / DNC |
+| Unit: `dialer-compliance.test.mjs` | **Pass** | regression |
+| `npm run build` | **Pass** | → `index-CZHe2lGC.js` |
+| Secrets / schema / credits | **Pass** | No entity schema change; uses existing Contact fields |
+| Live auth click-through | Pending | After `base44 deploy` — push into existing campaign → Dialer/Contacts blue Fresh |)
+
 ## Overnight idle — 2 Dec 2026 ~18:00 (Europe/London)
 
 | Check | Result | Notes |

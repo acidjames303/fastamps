@@ -1,7 +1,8 @@
 import React from "react";
-import { Phone, PhoneOff, CheckCircle2, AlertCircle, Pencil, Smartphone } from "lucide-react";
+import { Phone, PhoneOff, CheckCircle2, AlertCircle, Pencil, Smartphone, Sparkles } from "lucide-react";
 import LushaBadge, { isLushaSource } from "@/components/phones/LushaBadge";
 import { contactIsDoNotCall, contactIsUndialable } from "@/lib/dialerCompliance";
+import { freshContactLabel, isFreshContact } from "@/lib/freshContact";
 
 // Selectable list of decision-maker Contacts under the current Company.
 // Clicking a row selects it as the person to dial. Reuses one
@@ -23,6 +24,8 @@ export default function DecisionMakerList({ contacts, selectedId, onSelect, onEd
         const active = c.id === selectedId;
         const undialable = contactIsUndialable(c);
         const tpsBlocked = contactIsDoNotCall(c);
+        const fresh = isFreshContact(c);
+        const freshLabel = freshContactLabel(c);
         return (
           <div
             key={c.id}
@@ -31,6 +34,8 @@ export default function DecisionMakerList({ contacts, selectedId, onSelect, onEd
                 ? "border-rose-200 bg-rose-50/80"
                 : active
                 ? "border-slate-900 bg-slate-50"
+                : fresh
+                ? "border-sky-300 bg-sky-50/80 hover:border-sky-400"
                 : "border-slate-200 bg-white hover:border-slate-300"
             }`}
           >
@@ -41,7 +46,14 @@ export default function DecisionMakerList({ contacts, selectedId, onSelect, onEd
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-900 truncate">{c.full_name}</p>
+                  <p className="text-sm font-medium text-slate-900 truncate inline-flex items-center gap-1.5 flex-wrap">
+                    {c.full_name}
+                    {fresh && (
+                      <span className="inline-flex items-center gap-0.5 rounded-full border border-sky-200 bg-sky-100 px-1.5 py-0.5 text-[10px] font-semibold text-sky-800">
+                        <Sparkles className="h-3 w-3" /> {freshLabel}
+                      </span>
+                    )}
+                  </p>
                   <p className="text-xs text-slate-500 truncate">{c.job_title || "Role unknown"}</p>
                 </div>
                 {active && <CheckCircle2 className="w-4 h-4 text-slate-900 shrink-0" />}

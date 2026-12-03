@@ -73,9 +73,10 @@ export default async function (req) {
     if (!target_list_id) return Response.json({ error: 'target_list_id required' }, { status: 400 });
     if (!prospect_ids.length) return Response.json({ error: 'prospect_ids required' }, { status: 400 });
 
-    await assertListOwned(base44, org, target_list_id);
+    const campaign = await assertListOwned(base44, org, target_list_id);
 
     const svc = base44.asServiceRole.entities;
+    const nowIso = new Date().toISOString();
 
     const loaded = await svc.Prospect.filter(
       { organisation_id: org.id, id: { $in: prospect_ids } }, '-created_date', MAX_PER_CALL,
@@ -215,9 +216,18 @@ export default async function (req) {
         if (existing) {
           const patch = contactPatches.get(existing.id) || { id: existing.id };
           if (!clean(existing.job_title) && person.title) patch.job_title = person.title;
-          if (!digits(existing.phone) && digits(person.phone)) patch.phone = person.phone;
+          const addedPhone = !digits(existing.phone) && digits(person.phone);
+          if (addedPhone) patch.phone = person.phone;
           if (!clean(existing.email) && person.email) patch.email = person.email;
           if (!clean(existing.linkedin) && person.linkedin) patch.linkedin = person.linkedin;
+          // Fresh data on an uncalled contact — show blue "Fresh data" until first dial.
+          const neverCalled = !(Number(existing.call_count || 0) > 0 || existing.last_called);
+          if (neverCalled && (addedPhone || Object.keys(patch).length > 1)) {
+            patch.call_status = 'new';
+            patch.number_status = existing.number_status || 'untested';
+            patch.data_source = 'prospect_push';
+            patch.source_collected_at = nowIso;
+          }
           if (Object.keys(patch).length > 1) contactPatches.set(existing.id, patch);
           return;
         }
@@ -232,7 +242,11 @@ export default async function (req) {
           linkedin: person.linkedin,
           industry: p.industry || '',
           employee_range: p.employee_range || '',
-          source: p.provider_used || '',
+          source: p.provider_used || 'prospect_push',
+          data_source: 'prospect_push',
+          source_collected_at: nowIso,
+          call_status: 'new',
+          number_status: 'untested',
           campaign_id: target_list_id,
           organisation_id: org.id,
           owner_user_id: user.id,
@@ -297,6 +311,41 @@ export default async function (req) {
       await svc.Prospect.bulkUpdate(part).catch(() => {});
     }
 
+    // If this campaign already has callers, assign newly added companies into their queues
+    // (round-robin) so fresh data shows up without a second Split / Push-to-caller.
+    let assignments_created = 0;
+    const roster = [...new Set((campaign?.assigned_user_ids || []).filter(Boolean))];
+    if (roster.length && membersToCreate.length) {
+      const existingAssignments = await svc.CampaignAssignment.filter(
+        { organisation_id: org.id, campaign_id: target_list_id }, '-created_date', 2000,
+      ).catch(() => []);
+      const assignedCompanies = new Set(
+        (existingAssignments || []).map((a) => a.company_id).filter(Boolean),
+      );
+      const toAssign = membersToCreate
+        .map((m) => m.company_id)
+        .filter((id) => id && !assignedCompanies.has(id));
+      const uniqueNew = [...new Set(toAssign)];
+      if (uniqueNew.length) {
+        const rows = uniqueNew.map((companyId, i) => ({
+          organisation_id: org.id,
+          campaign_id: target_list_id,
+          company_id: companyId,
+          assigned_user_id: roster[i % roster.length],
+          assigned_by_user_id: user.id,
+          status: 'assigned',
+          assignment_method: 'fresh_push',
+          assigned_at: nowIso,
+          priority: 'normal',
+          lock_version: 1,
+        }));
+        for (const part of chunks(rows, WRITE_CHUNK)) {
+          await svc.CampaignAssignment.bulkCreate(part).catch(() => {});
+        }
+        assignments_created = rows.length;
+      }
+    }
+
     return Response.json({
       ok: true,
       pushed: pushed.length,
@@ -305,6 +354,7 @@ export default async function (req) {
       contacts_created: contactsToCreate.length,
       contacts_updated: contactPatches.size,
       members_added: membersToCreate.length,
+      assignments_created,
       skipped_listed: skipped_listed.length,
     });
   } catch (e) {

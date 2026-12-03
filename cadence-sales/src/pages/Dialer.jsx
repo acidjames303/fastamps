@@ -32,6 +32,7 @@ import {
   dialBlockReason,
   partitionDialContacts,
 } from "@/lib/dialerCompliance";
+import { isFreshContact } from "@/lib/freshContact";
 
 // Outcomes that mean a real lead: the lead sheet is drafted automatically.
 const LEAD_SHEET_OUTCOMES = [
@@ -434,6 +435,10 @@ export default function Dialer() {
         const aBad = contactIsUndialable(a) ? 1 : 0;
         const bBad = contactIsUndialable(b) ? 1 : 0;
         if (aBad !== bBad) return aBad - bBad;
+        // Fresh / newly pushed people float above already-worked contacts.
+        const aFresh = isFreshContact(a) ? 0 : 1;
+        const bFresh = isFreshContact(b) ? 0 : 1;
+        if (aFresh !== bFresh) return aFresh - bFresh;
         const ta = a.last_called ? new Date(a.last_called).getTime() : 0;
         const tb = b.last_called ? new Date(b.last_called).getTime() : 0;
         return ta - tb;
@@ -816,6 +821,11 @@ export default function Dialer() {
               "No decision-maker selected"
             )}
           </p>
+          {contacts.some((c) => isFreshContact(c)) && (
+            <p className="text-xs text-sky-300 mt-1">
+              Fresh data in this account — blue contacts have not been called yet
+            </p>
+          )}
           {suppressedCount > 0 && (
             <p className="text-xs text-amber-300 mt-1">
               {suppressedCount} {suppressedCount === 1 ? "contact" : "contacts"} on do-not-call / TPS-CTPS
