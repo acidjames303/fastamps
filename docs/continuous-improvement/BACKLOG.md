@@ -1,6 +1,6 @@
 # Cadence continuous improvement backlog
 
-**Updated:** 2 Dec 2026 ~18:00 (Europe/London)  
+**Updated:** 3 Dec 2026 ~11:05 (Europe/London)  
 Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **P3** optional
 
 ## Active
@@ -10,7 +10,7 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | CI-035 | P1 | Connect Gmail/Outlook OAuth + verify inbox preview | James | Real mailbox read | **Next** · owner action |
 | CI-008 | P3 | Progressive disclosure polish on dense campaign screens | UX audit; generate tone/intent collapsed (CI-036) | Training burden | Parked · optional |
 
-Overnight 18:00 cycle: **idle** — CI-051/052 live; waiting on CI-035 owner mailbox; do not invent clutter cuts.
+Friction 11:15: **CI-053** shipped locally (`index-CZHe2lGC.js`) — push into same campaign + blue Fresh/New until called; deploy next.
 
 ## Done (this branch)
 
@@ -68,6 +68,7 @@ Overnight 18:00 cycle: **idle** — CI-051/052 live; waiting on CI-035 owner mai
 | CI-050 | P1 | Prospecting: Select all visible + Delete N selected (bulk wipe bad import) | Done · live `index-BlwMkamF.js` |
 | CI-051 | P1 | BDM Oversee callers on campaign Accounts — live who/where + previously called edit | Done · live `index-DRhVOQTO.js` · PR #26 |
 | CI-052 | P1 | Manager campaign Recommended next → Oversee callers (Dialer secondary) | Done · live `index-C5v3Ijv9.js` |
+| CI-053 | P1 | Push fresh data into same campaign + blue Fresh/New until called | Done |
 
 ## Parking lot
 

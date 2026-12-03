@@ -800,6 +800,23 @@ Rollback SHA: `e0ad30b`. Live `index-C5v3Ijv9.js`.
 
 ---
 
+## CI-053 — 3 Dec 2026 ~11:15 (Europe/London)
+
+**Push fresh data into the same campaign; callers see blue Fresh/New until dialled.**
+
+James friction: after a campaign is live, more numbers / richer contact data should land in that same campaign — not a new list — and callers need a clear “this is new” cue.
+
+- Prospecting push into an existing target list marks new/gap-filled contacts `call_status: new` + `data_source: prospect_push`
+- Newly added companies auto-assign round-robin to `campaign.assigned_user_ids` (`assignment_method: fresh_push`) so Split is not required again
+- Dialer decision-makers + Contacts list: sky blue row + **Fresh data** / **New** badge until first call (`isFreshContact`)
+- Fresh contacts sort to the top of the Dialer person list
+
+Rollback: revert `pushProspectsToTargetList`, `freshContact.js`, Dialer/ContactRow/DecisionMakerList/Prospecting. Build → `index-CZHe2lGC.js`.
+
+**Next:** deploy + verify live · CI-035 owner mailbox.
+
+---
+
 ## Overnight idle — 2 Dec 2026 ~18:00 (Europe/London)
 
 **No code change.** CI-051/052 live; daily paths one primary each. Stop inventing polish.
