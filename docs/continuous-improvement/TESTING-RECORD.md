@@ -467,7 +467,9 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | Unit: `fresh-contact.test.mjs` | **Pass** | regression |
 | `npm run build` | **Pass** | → `index-CO270gki.js` |
 | Secrets / schema | **Pass** | Uses existing Lusha key; no schema migration |
-| Live Lusha click-through | Pending | After deploy — Contact has left + tick → replacement or failure message |
+| `base44 deploy -y --build` | **Pass** | `findReplacementContact` + `completeCallOutcome` redeployed |
+| Live host HTTP + bundle | **Pass** | cadence.smartfunction.io serves `index-CO270gki.js` |
+| Live Lusha click-through | Pending | Contact has left + tick → replacement or failure message |
 
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 

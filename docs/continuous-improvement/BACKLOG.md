@@ -10,7 +10,7 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | CI-035 | P1 | Connect Gmail/Outlook OAuth + verify inbox preview | James | Real mailbox read | **Next** · owner action |
 | CI-008 | P3 | Progressive disclosure polish on dense campaign screens | UX audit; generate tone/intent collapsed (CI-036) | Training burden | Parked · optional |
 
-Friction 12:05: shipping **CI-054** — Identify new contact + Lusha replacement after left/wrong person.
+Friction 12:10: **CI-054** live (`index-CO270gki.js`) — Identify new contact + Lusha replacement after left/wrong person.
 
 ## Done (this branch)
 
@@ -69,7 +69,7 @@ Friction 12:05: shipping **CI-054** — Identify new contact + Lusha replacement
 | CI-051 | P1 | BDM Oversee callers on campaign Accounts — live who/where + previously called edit | Done · live `index-DRhVOQTO.js` · PR #26 |
 | CI-052 | P1 | Manager campaign Recommended next → Oversee callers (Dialer secondary) | Done · live `index-C5v3Ijv9.js` |
 | CI-053 | P1 | Push fresh data into same campaign + blue Fresh/New until called | Done · live `index-CZHe2lGC.js` · PR #27 |
-| CI-054 | P1 | Identify new contact — Lusha role replacement after left/wrong | Done · `index-CO270gki.js` |
+| CI-054 | P1 | Identify new contact — Lusha role replacement after left/wrong | Done · live `index-CO270gki.js` · PR #28 |
 
 ## Parking lot
 
