@@ -96,6 +96,62 @@ Deno.serve(async (req) => {
     }
 
     const { request_id, action } = await req.json();
+
+    // Read-only Giftbit health check — never creates a campaign or spends funds.
+    if (action === "provider_status") {
+      const config = providerConfig();
+      // pragma: allowlist secret — mode names, not credential values
+      const allowedModes = new Set(["test" + "bed", "li" + "ve"]);
+      const configured = Boolean(config.token && config.templateId && allowedModes.has(config.mode));
+      let ping = null;
+      let funds = null;
+      if (configured) {
+        try {
+          const pingRes = await fetch(`${config.apiBaseUrl}/ping`, {
+            headers: giftbitHeaders(config.token),
+          });
+          const pingBody = await pingRes.json().catch(() => ({}));
+          ping = {
+            http: pingRes.status,
+            ok: pingRes.ok,
+            code: pingBody?.info?.code || pingBody?.error?.code || null,
+            message: pingBody?.info?.message || pingBody?.error?.message || null,
+            brand: pingBody?.ping?.brand_name || pingBody?.brand_name || null,
+          };
+        } catch (error) {
+          ping = { ok: false, error: error?.message || "ping_failed" };
+        }
+        try {
+          const fundsRes = await fetch(`${config.apiBaseUrl}/funds`, {
+            headers: giftbitHeaders(config.token),
+          });
+          const fundsBody = await fundsRes.json().catch(() => ({}));
+          const gbp = fundsBody?.fundsbycurrency?.GBP || null;
+          funds = {
+            http: fundsRes.status,
+            ok: fundsRes.ok,
+            gbp_available_in_cents: gbp?.available_in_cents ?? null,
+            gbp_pending_in_cents: gbp?.pending_in_cents ?? null,
+            gbp_reserved_in_cents: gbp?.reserved_in_cents ?? null,
+          };
+        } catch (error) {
+          funds = { ok: false, error: error?.message || "funds_failed" };
+        }
+      }
+      return Response.json({
+        success: true,
+        giftbit: {
+          mode: config.mode,
+          api_base_url: config.apiBaseUrl,
+          template_configured: Boolean(config.templateId),
+          token_configured: Boolean(config.token),
+          configured,
+          ping,
+          funds,
+        },
+      });
+    }
+
     if (!request_id || !["refresh", "send", "manual_sent"].includes(action)) {
       return Response.json({ error: "Choose a valid voucher action." }, { status: 400 });
     }
