@@ -67,13 +67,16 @@ test('both registration paths use directory-backed wholesaler search', () => {
   const preRegister = read('src/pages/PreRegister.jsx');
   const onboarding = read('src/components/OnboardingCard.jsx');
   const searchUi = read('src/components/WholesalerBranchSearch.jsx');
+  const autocomplete = read('src/lib/wholesalerAutocomplete.js');
   const searchFn = read('base44/functions/search-wholesaler-branches/entry.ts');
   assert.match(preRegister, /WholesalerBranchSearch/);
   assert.match(preRegister, /Add another wholesaler/);
   assert.match(onboarding, /WholesalerBranchSearch/);
   assert.match(onboarding, /Add another wholesaler/);
-  assert.match(searchUi, /aria-autocomplete="list"/);
+  assert.match(searchUi, /bestPrefixCompletion/);
   assert.match(searchUi, /Exact branch/);
+  assert.match(autocomplete, /bestPrefixCompletion/);
+  assert.match(searchFn, /autocomplete/);
   assert.match(searchFn, /Parr Electrical/);
   assert.match(searchFn, /Huddersfield/);
 });

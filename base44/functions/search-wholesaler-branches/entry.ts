@@ -61,7 +61,10 @@ Deno.serve(async (req) => {
     // Public pre-registration needs directory search without admin role.
     const body = await req.json().catch(() => ({}));
     const query = String(body.query || "").trim().toLowerCase();
-    const limit = Math.min(Math.max(Number(body.limit) || 12, 1), 40);
+    const autocomplete = body.autocomplete === true;
+    const limit = autocomplete
+      ? Math.min(Math.max(Number(body.limit) || 5000, 1), 5000)
+      : Math.min(Math.max(Number(body.limit) || 12, 1), 40);
 
     const branches: Record<string, unknown>[] = [...CURATED_BRANCHES];
     for (let skip = 0; skip < 5000; skip += PAGE) {
@@ -71,17 +74,34 @@ Deno.serve(async (req) => {
       if (page.length < PAGE) break;
     }
 
+    const unique = dedupeBranches(branches);
+
+    if (autocomplete) {
+      const companies = [...new Set(unique.map((row) => String(row.wholesaler_name || "").trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+      return Response.json({
+        companies,
+        branches: unique.map((row) => ({
+          wholesaler: row.wholesaler_name,
+          branch: row.branch_name,
+          town: row.town || "",
+          postcode: row.postcode || "",
+        })),
+        total_directory: unique.length,
+      });
+    }
+
     const tokens = query.split(/\s+/).filter(Boolean);
     const matched = (!query
-      ? branches
-      : branches.filter((branch) => {
+      ? unique
+      : unique.filter((branch) => {
         const text = haystack(branch);
         // Match when every search token appears somewhere in the branch record.
         return tokens.every((token) => text.includes(token));
       })
     );
 
-    const filtered = dedupeBranches(matched)
+    const filtered = matched
       .sort((a, b) => {
         const rank = (row: Record<string, unknown>) => {
           const availability = String(row.programme_availability || "not_available");
@@ -103,7 +123,7 @@ Deno.serve(async (req) => {
         label: `${branch.wholesaler_name} – ${branch.branch_name}`,
       }));
 
-    return Response.json({ results: filtered, total_directory: dedupeBranches(branches).length });
+    return Response.json({ results: filtered, total_directory: unique.length });
   } catch (error) {
     console.error("search-wholesaler-branches failed", error);
     return Response.json({ error: error?.message || "Wholesaler search failed." }, { status: 500 });
