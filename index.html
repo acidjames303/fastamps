@@ -18,7 +18,7 @@
         var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         try {
           var t = localStorage.getItem('fastamps-theme');
-          var authRoute = /^\/(login|register|forgot-password|reset-password)(\/|$)/i.test(location.pathname);
+          var authRoute = /^\/(login|register|pre-register|welcome|forgot-password|reset-password|invite)(\/|$)/i.test(location.pathname);
           if (t === 'light' && !authRoute) {
             root.classList.remove('dark');
             root.classList.add('light');

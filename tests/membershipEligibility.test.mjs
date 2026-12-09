@@ -66,11 +66,58 @@ test('wholesaler fallback directory includes Links Shrewsbury and nationwide exa
 test('both registration paths use directory-backed wholesaler search', () => {
   const preRegister = read('src/pages/PreRegister.jsx');
   const onboarding = read('src/components/OnboardingCard.jsx');
+  const searchUi = read('src/components/WholesalerBranchSearch.jsx');
+  const autocomplete = read('src/lib/wholesalerAutocomplete.js');
   const searchFn = read('base44/functions/search-wholesaler-branches/entry.ts');
   assert.match(preRegister, /WholesalerBranchSearch/);
+  assert.match(preRegister, /Add another wholesaler/);
   assert.match(onboarding, /WholesalerBranchSearch/);
+  assert.match(onboarding, /Add another wholesaler/);
+  assert.match(searchUi, /bestPrefixCompletion/);
+  assert.match(searchUi, /Exact branch/);
+  assert.match(searchUi, /caseOnly/);
+  assert.match(autocomplete, /bestPrefixCompletion/);
+  assert.match(autocomplete, /directory capitalisation/);
+  assert.match(autocomplete, /townCandidatesFromDirectory/);
+  assert.match(read('src/pages/PreRegister.jsx'), /InlinePredictInput/);
+  assert.match(read('src/pages/PreRegister.jsx'), /townCandidates/);
+  assert.match(searchFn, /autocomplete/);
   assert.match(searchFn, /Parr Electrical/);
   assert.match(searchFn, /Huddersfield/);
+});
+
+test('wholesaler prefix completion uses directory capitalisation', async () => {
+  // Inline the pure helper so the test does not need the Vite @ alias.
+  const source = read('src/lib/wholesalerAutocomplete.js');
+  const start = source.indexOf('export function bestPrefixCompletion');
+  const end = source.indexOf('export function branchCandidatesForCompany');
+  assert.ok(start >= 0 && end > start);
+  // eslint-disable-next-line no-new-func
+  const bestPrefixCompletion = new Function(`${source.slice(start, end).replace('export function', 'function')}; return bestPrefixCompletion;`)();
+  assert.equal(bestPrefixCompletion('w', ['Wolverhampton']), 'Wolverhampton');
+  assert.equal(bestPrefixCompletion('wolverhampton', ['Wolverhampton']), 'Wolverhampton');
+  assert.equal(bestPrefixCompletion('ce', ['CEF']), 'CEF');
+  assert.equal(bestPrefixCompletion('birmi', ['Birmingham']), 'Birmingham');
+  assert.equal(bestPrefixCompletion('Wolverhampton', ['Wolverhampton']), null);
+
+  const townStart = source.indexOf('export function townCandidatesFromDirectory');
+  assert.ok(townStart >= 0);
+  // eslint-disable-next-line no-new-func
+  const townCandidatesFromDirectory = new Function(
+    `${source.slice(source.indexOf('function uniqueSorted'), source.indexOf('function fromFallback'))}
+     const LOOKS_LIKE_COMPANY = /\\b(electrical|ltd|limited|supplies|wholesale|wholesaler)\\b/i;
+     ${source.slice(townStart).replace('export function', 'function')};
+     return townCandidatesFromDirectory;`,
+  )();
+  const towns = townCandidatesFromDirectory({
+    branches: [
+      { town: 'Shrewsbury', branch: 'Shrewsbury' },
+      { town: '', branch: 'Parr Electrical' },
+      { town: 'Birmingham', branch: 'Birmingham' },
+    ],
+  });
+  assert.deepEqual(towns, ['Birmingham', 'Shrewsbury']);
+  assert.equal(bestPrefixCompletion('shrews', towns), 'Shrewsbury');
 });
 
 test('two-installer pilot is the go-live path; Links stays gated', () => {

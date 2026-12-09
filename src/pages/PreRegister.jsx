@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, CheckCircle2, Loader2, Lock, Mail, UserPlus,
+  ArrowLeft, CheckCircle2, Loader2, Lock, Mail, Plus, Trash2, UserPlus,
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import AuthLayout from '@/components/AuthLayout';
+import InlinePredictInput from '@/components/InlinePredictInput';
 import WholesalerBranchSearch from '@/components/WholesalerBranchSearch';
 import PhoneNumberField, { isValidUkMobile, normaliseUkMobile } from '@/components/PhoneNumberField';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { toast } from '@/components/ui/use-toast';
+import {
+  loadWholesalerAutocompleteDirectory,
+  townCandidatesFromDirectory,
+} from '@/lib/wholesalerAutocomplete';
+
+const blankWholesaler = () => ({ wholesaler: '', branch: '' });
 
 const blank = {
   first_name: '',
@@ -24,10 +31,7 @@ const blank = {
   town_city: '',
   postcode: '',
   coverage_area: '',
-  wholesaler: '',
-  branch: '',
-  manualWholesaler: '',
-  manualBranch: '',
+  wholesalers: [blankWholesaler()],
   notify: true,
   privacy_accepted: false,
 };
@@ -42,6 +46,17 @@ export default function PreRegister() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [confirmation, setConfirmation] = useState(null);
+  const [townCandidates, setTownCandidates] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadWholesalerAutocompleteDirectory().then((directory) => {
+      if (!cancelled) setTownCandidates(townCandidatesFromDirectory(directory));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const update = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -50,10 +65,16 @@ export default function PreRegister() {
 
   const passwordOk = form.password.length >= 8;
   const passwordsMatch = form.password && form.password === form.confirm_password;
-  const wholesalerOk = Boolean(
-    (form.wholesaler && form.branch)
-    || (form.manualWholesaler.trim() && form.manualBranch.trim()),
+  const validWholesalers = useMemo(
+    () => (form.wholesalers || [])
+      .map((item) => ({
+        wholesaler: String(item.wholesaler || '').trim(),
+        branch: String(item.branch || '').trim(),
+      }))
+      .filter((item) => item.wholesaler && item.branch),
+    [form.wholesalers],
   );
+  const wholesalerOk = validWholesalers.length > 0;
 
   const detailsValid = useMemo(() => (
     form.first_name.trim()
@@ -69,6 +90,30 @@ export default function PreRegister() {
     && wholesalerOk
     && form.privacy_accepted
   ), [form, passwordOk, passwordsMatch, wholesalerOk]);
+
+  const updateWholesalerRow = (index, next) => {
+    setForm((current) => ({
+      ...current,
+      wholesalers: current.wholesalers.map((row, rowIndex) => (
+        rowIndex === index ? { wholesaler: next.wholesaler || '', branch: next.branch || '' } : row
+      )),
+    }));
+    setError('');
+  };
+
+  const addWholesaler = () => {
+    setForm((current) => ({
+      ...current,
+      wholesalers: [...current.wholesalers, blankWholesaler()],
+    }));
+  };
+
+  const removeWholesaler = (index) => {
+    setForm((current) => ({
+      ...current,
+      wholesalers: current.wholesalers.filter((_, rowIndex) => rowIndex !== index),
+    }));
+  };
 
   const startAccount = async (event) => {
     event.preventDefault();
@@ -110,10 +155,11 @@ export default function PreRegister() {
         town_city: form.town_city.trim(),
         postcode: form.postcode.trim(),
         coverage_area: form.coverage_area.trim(),
-        nominated_wholesaler: form.wholesaler || form.manualWholesaler.trim(),
-        nominated_branch: form.branch || form.manualBranch.trim(),
-        preferred_wholesaler_manual: form.wholesaler ? '' : form.manualWholesaler.trim(),
-        preferred_branch_manual: form.branch ? '' : form.manualBranch.trim(),
+        wholesalers: validWholesalers,
+        nominated_wholesaler: validWholesalers.map((item) => item.wholesaler).join('; '),
+        nominated_branch: validWholesalers
+          .map((item) => `${item.wholesaler}: ${item.branch}`)
+          .join('; '),
         notify_programme_availability: form.notify,
         privacy_accepted: true,
         attributed_programme_code: invite,
@@ -254,7 +300,15 @@ export default function PreRegister() {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="town_city">Town or city</Label>
-            <Input id="town_city" className="h-12" value={form.town_city} onChange={(e) => update('town_city', e.target.value)} required />
+            <InlinePredictInput
+              id="town_city"
+              className="h-12"
+              value={form.town_city}
+              candidates={townCandidates}
+              onChange={(value) => update('town_city', value)}
+              placeholder="e.g. Shrewsbury"
+              required
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="postcode">Postcode</Label>
@@ -273,26 +327,45 @@ export default function PreRegister() {
           />
         </div>
 
-        <WholesalerBranchSearch
-          wholesaler={form.wholesaler}
-          branch={form.branch}
-          manualWholesaler={form.manualWholesaler}
-          manualBranch={form.manualBranch}
-          onSelect={({ wholesaler, branch }) => setForm((current) => ({
-            ...current,
-            wholesaler,
-            branch,
-            manualWholesaler: '',
-            manualBranch: '',
-          }))}
-          onManualChange={({ manualWholesaler, manualBranch }) => setForm((current) => ({
-            ...current,
-            wholesaler: '',
-            branch: '',
-            manualWholesaler,
-            manualBranch,
-          }))}
-        />
+        <div className="space-y-3 rounded-2xl border border-border/60 bg-background/20 p-4">
+          <div>
+            <Label>Your wholesalers *</Label>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Type a company or branch/town for predictions. Add every wholesaler you normally use.
+            </p>
+          </div>
+          {form.wholesalers.map((item, index) => (
+            <div key={`pre-wholesaler-${index}`} className="rounded-xl border border-border/70 bg-[#071d31]/40 p-3">
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <div className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  Wholesaler {index + 1}
+                </div>
+                {form.wholesalers.length > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => removeWholesaler(index)}
+                    className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    aria-label={`Remove wholesaler ${index + 1}`}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                ) : null}
+              </div>
+              <WholesalerBranchSearch
+                idPrefix={`pre-register-wholesaler-${index}`}
+                label="Company and branch"
+                required={index === 0}
+                wholesaler={item.wholesaler}
+                branch={item.branch}
+                onChange={(next) => updateWholesalerRow(index, next)}
+              />
+            </div>
+          ))}
+          <Button type="button" variant="outline" onClick={addWholesaler} className="h-11 w-full border-dashed">
+            <Plus className="mr-2 h-4 w-4" />
+            Add another wholesaler
+          </Button>
+        </div>
 
         <label className="flex items-start gap-3 text-sm">
           <input

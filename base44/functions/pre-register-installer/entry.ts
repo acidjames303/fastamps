@@ -45,8 +45,20 @@ Deno.serve(async (req) => {
     const townCity = String(body.town_city || "").trim();
     const postcode = normalizePostcode(body.postcode);
     const coverageArea = String(body.coverage_area || "").trim();
-    const wholesaler = String(body.nominated_wholesaler || body.preferred_wholesaler || "").trim();
-    const branch = String(body.nominated_branch || body.preferred_branch || "").trim();
+    const wholesalerRows = Array.isArray(body.wholesalers)
+      ? body.wholesalers
+        .map((row: Record<string, unknown>) => ({
+          wholesaler: String(row?.wholesaler || "").trim(),
+          branch: String(row?.branch || "").trim(),
+        }))
+        .filter((row) => row.wholesaler && row.branch)
+      : [];
+    const wholesaler = wholesalerRows.length
+      ? wholesalerRows.map((row) => row.wholesaler).join("; ")
+      : String(body.nominated_wholesaler || body.preferred_wholesaler || "").trim();
+    const branch = wholesalerRows.length
+      ? wholesalerRows.map((row) => `${row.wholesaler}: ${row.branch}`).join("; ")
+      : String(body.nominated_branch || body.preferred_branch || "").trim();
     const manualWholesaler = String(body.preferred_wholesaler_manual || "").trim();
     const manualBranch = String(body.preferred_branch_manual || "").trim();
     const notify = body.notify_programme_availability !== false;

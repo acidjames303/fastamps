@@ -103,6 +103,36 @@
   html:has(body[data-scroll-locked]) {
     overscroll-behavior: none;
   }
+
+  /* Auth pages (pre-register etc.): document is the only scrollport. */
+  html.fa-auth-active {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+  }
+
+  html.fa-auth-active,
+  html.fa-auth-active body.fa-auth-active {
+    /* Defeat leftover Radix/Vaul locks that freeze tall auth forms. */
+    overflow: auto !important;
+    padding-right: 0 !important;
+  }
+
+  body.fa-auth-active {
+    height: auto;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+    touch-action: pan-y;
+  }
+
+  body.fa-auth-active[data-scroll-locked] {
+    overflow: auto !important;
+    padding-right: 0 !important;
+  }
 }
 
 @layer utilities {

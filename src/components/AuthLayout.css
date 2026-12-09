@@ -18,12 +18,12 @@
   --ring: 212 100% 54%;
   color: #f7faff;
   background: #061b2e;
+  /* Grow with the form; document (html/body) is the scrollport — nested
+     overflow:auto on 100dvh traps gestures on iOS / some desktop browsers. */
   min-height: 100vh;
   min-height: 100dvh;
   position: relative;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior-y: none;
+  overflow: visible;
   font-family: var(--font-body, ui-sans-serif, system-ui, sans-serif);
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -39,16 +39,17 @@
 }
 .fa-auth-shell {
   width: min(1160px, 100%);
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100%;
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
-  align-items: center;
+  /* Top-align so tall registration cards are not clipped above the fold. */
+  align-items: start;
   position: relative;
   z-index: 1;
   padding: 48px clamp(28px, 5vw, 64px);
   gap: clamp(28px, 6vw, 96px);
+  box-sizing: border-box;
 }
 .fa-auth-brand {
   min-height: min(680px, 82vh);
@@ -56,7 +57,10 @@
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  position: relative;
+  /* Stick brand while the document scrolls the tall form. */
+  position: sticky;
+  top: 48px;
+  align-self: start;
 }
 .fa-auth-brand-inner { max-width: 430px; }
 .fa-auth-logo {
@@ -211,10 +215,10 @@
 @media (max-width: 780px) {
   .fa-auth-shell {
     display: block;
-    min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    min-height: 100%;
     padding: 28px 20px calc(38px + env(safe-area-inset-bottom, 0px));
   }
-  .fa-auth-brand { display: none; }
+  .fa-auth-brand { display: none; position: static; }
   .fa-auth-main { max-width: 470px; margin: 0 auto; }
   .fa-auth-mobile-heading { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; margin: 10px 0 30px; }
   .fa-auth-mobile-heading .fa-auth-logo { width: min(240px, 70vw); }
