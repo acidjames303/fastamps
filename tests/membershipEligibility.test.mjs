@@ -77,10 +77,14 @@ test('both registration paths use directory-backed wholesaler search', () => {
   assert.match(searchUi, /Exact branch/);
   assert.match(searchUi, /caseOnly/);
   assert.match(autocomplete, /bestPrefixCompletion/);
-  assert.match(autocomplete, /directory capitalisation/);
+  assert.match(autocomplete, /properly capitalised/);
   assert.match(autocomplete, /townCandidatesFromDirectory/);
   assert.match(read('src/pages/PreRegister.jsx'), /InlinePredictInput/);
-  assert.match(read('src/pages/PreRegister.jsx'), /townCandidates/);
+  assert.match(read('src/pages/PreRegister.jsx'), /loadTownCityCandidates/);
+  assert.match(read('src/lib/ukPlaces.js'), /ukPlaces\.json/);
+  assert.match(read('src/components/AuthTagline.jsx'), /fa-auth-tagline-indicator/);
+  assert.match(read('src/pages/PreRegister.jsx'), /minChars=\{3\}/);
+  assert.ok(JSON.parse(read('src/data/ukPlaces.json')).some((row) => row[0] === 'Bedford'));
   assert.match(searchFn, /autocomplete/);
   assert.match(searchFn, /Parr Electrical/);
   assert.match(searchFn, /Huddersfield/);
@@ -89,16 +93,25 @@ test('both registration paths use directory-backed wholesaler search', () => {
 test('wholesaler prefix completion uses directory capitalisation', async () => {
   // Inline the pure helper so the test does not need the Vite @ alias.
   const source = read('src/lib/wholesalerAutocomplete.js');
+  const helperStart = source.indexOf('function normaliseCompletionCandidates');
   const start = source.indexOf('export function bestPrefixCompletion');
   const end = source.indexOf('export function branchCandidatesForCompany');
-  assert.ok(start >= 0 && end > start);
+  assert.ok(helperStart >= 0 && start > helperStart && end > start);
   // eslint-disable-next-line no-new-func
-  const bestPrefixCompletion = new Function(`${source.slice(start, end).replace('export function', 'function')}; return bestPrefixCompletion;`)();
+  const bestPrefixCompletion = new Function(
+    `${source.slice(helperStart, end).replace('export function', 'function')}; return bestPrefixCompletion;`,
+  )();
   assert.equal(bestPrefixCompletion('w', ['Wolverhampton']), 'Wolverhampton');
   assert.equal(bestPrefixCompletion('wolverhampton', ['Wolverhampton']), 'Wolverhampton');
   assert.equal(bestPrefixCompletion('ce', ['CEF']), 'CEF');
   assert.equal(bestPrefixCompletion('birmi', ['Birmingham']), 'Birmingham');
   assert.equal(bestPrefixCompletion('Wolverhampton', ['Wolverhampton']), null);
+  // Finished place name must not extend into a longer sibling (Bedford → Bedford Park).
+  assert.equal(bestPrefixCompletion('Bedford', [['Bedford', 2], ['Bedford Park', 4]]), null);
+  assert.equal(bestPrefixCompletion('bedford', [['Bedford', 2], ['Bedford Park', 4]]), 'Bedford');
+  assert.equal(bestPrefixCompletion('Bedfor', [['Bedford', 2], ['Bedford Park', 4]], { minChars: 3 }), 'Bedford');
+  assert.equal(bestPrefixCompletion('be', [['Bedford', 2], ['Beck', 3]], { minChars: 3 }), null);
+  assert.equal(bestPrefixCompletion('bed', [['Beck', 3], ['Bedford', 2]], { minChars: 3 }), 'Bedford');
 
   const townStart = source.indexOf('export function townCandidatesFromDirectory');
   assert.ok(townStart >= 0);

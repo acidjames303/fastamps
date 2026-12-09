@@ -5,11 +5,13 @@ import { bestPrefixCompletion } from '@/lib/wholesalerAutocomplete';
 /**
  * Single-field inline prediction: type a prefix, get directory casing + remainder selected.
  * Free-text always allowed (Backspace/Delete skips the next completion).
+ * When the typed value already equals a finished place name, prediction stops — no clunky re-append.
  */
 export default function InlinePredictInput({
   value = '',
   onChange,
   candidates = [],
+  minChars = 1,
   id,
   className,
   placeholder,
@@ -35,13 +37,16 @@ export default function InlinePredictInput({
   }, [current]);
 
   const handleChange = (event) => {
-    const typed = event.target.value;
-    if (skipComplete.current) {
+    const node = event.target;
+    const typed = node.value;
+    // Only predict when the caret is at the end (not mid-edit).
+    const caretAtEnd = node.selectionStart === typed.length && node.selectionEnd === typed.length;
+    if (skipComplete.current || !caretAtEnd) {
       skipComplete.current = false;
       onChange?.(typed);
       return;
     }
-    const completed = bestPrefixCompletion(typed, candidates);
+    const completed = bestPrefixCompletion(typed, candidates, { minChars });
     if (!completed || completed === typed) {
       onChange?.(typed);
       return;
@@ -55,8 +60,22 @@ export default function InlinePredictInput({
   };
 
   const onKeyDown = (event) => {
-    if (event.key === 'Backspace' || event.key === 'Delete') {
+    if (event.key === 'Backspace' || event.key === 'Delete' || event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       skipComplete.current = true;
+    }
+    // Accept the current suggestion as-is (clear selection) without extending further.
+    if (event.key === 'Escape' || event.key === 'Enter' || event.key === 'Tab') {
+      const node = inputRef.current;
+      if (node && node.selectionStart !== node.selectionEnd) {
+        const end = node.selectionEnd;
+        requestAnimationFrame(() => {
+          try {
+            node.setSelectionRange(end, end);
+          } catch {
+            // ignore
+          }
+        });
+      }
     }
   };
 

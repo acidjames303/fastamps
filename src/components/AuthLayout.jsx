@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
+import AuthTagline from "@/components/AuthTagline";
 import "./AuthLayout.css";
 
 const FASTAMPS_LOGO = "https://media.base44.com/images/public/6adf6de7ebdb4cb382e8779f/a739e9792_DARK_MODE_FASTAMPS_LOGO.png";
@@ -50,8 +51,7 @@ export default function AuthLayout({ title, subtitle, footer, children }) {
             <Logo className="fa-auth-desktop-logo" />
             <div className="fa-auth-product-name">FASTAMPS <span>CONNECT</span></div>
             <h2>THE NETWORK<br />THAT PAYS</h2>
-            <p className="fa-auth-tagline">Install <span aria-hidden="true">·</span> Register <span aria-hidden="true">·</span> Get rewarded</p>
-            <div className="fa-auth-brand-rule" />
+            <AuthTagline />
             <p className="fa-auth-brand-description">Register installations, track your progress and earn eligible rewards.</p>
             <div className="fa-auth-brand-address">fastamps.com</div>
           </div>
