@@ -139,29 +139,46 @@ Deno.serve(async (req) => {
       // No programme terms acceptance and no redeemable welcome bonus until activation.
     });
 
-    // Confirmation email uses Base44 Core email when available. Failures are logged, not fatal.
+    // Confirmation via branded Base44 template. Custom domain
+    // no-reply@connect.fastamps.com is used automatically when active.
+    const greetingName = firstName || fullName.split(" ")[0] || "there";
     try {
       await base44.asServiceRole.integrations.Core.SendEmail({
         to: user.email,
         from_name: "FastAmps Connect",
         subject: "You're on the FastAmps Connect list!",
-        body: [
-          `Hi ${firstName || fullName.split(" ")[0] || "there"},`,
-          "",
-          "Thank you for registering your interest in FastAmps Connect.",
-          "",
-          "We're gradually introducing our installer rewards programme across the UK. We'll notify you when the programme becomes available through your preferred wholesaler or in your area.",
-          "",
-          `Preferred wholesaler: ${resolvedWholesaler} – ${resolvedBranch}`,
-          "",
-          "You're on the list — no further action is needed right now.",
-          "",
-          "FastAmps Connect",
-          "https://connect.fastamps.com",
-        ].join("\n"),
+        template_name: "PreRegistrationConfirmation",
+        variables: {
+          first_name: greetingName,
+          preferred_wholesaler: resolvedWholesaler,
+          preferred_branch: resolvedBranch,
+        },
       });
     } catch (emailError) {
-      console.error("pre-register confirmation email failed", emailError);
+      console.error("pre-register confirmation template email failed", emailError);
+      try {
+        await base44.asServiceRole.integrations.Core.SendEmail({
+          to: user.email,
+          from_name: "FastAmps Connect",
+          subject: "You're on the FastAmps Connect list!",
+          text: [
+            `Hi ${greetingName},`,
+            "",
+            "Thank you for registering your interest in FastAmps Connect.",
+            "",
+            "We're gradually introducing our installer rewards programme across the UK. We'll notify you when the programme becomes available through your preferred wholesaler or in your area.",
+            "",
+            `Preferred wholesaler: ${resolvedWholesaler} – ${resolvedBranch}`,
+            "",
+            "You're on the list — no further action is needed right now.",
+            "",
+            "FastAmps Connect",
+            "https://connect.fastamps.com",
+          ].join("\n"),
+        });
+      } catch (fallbackError) {
+        console.error("pre-register confirmation fallback email failed", fallbackError);
+      }
     }
 
     return Response.json({
