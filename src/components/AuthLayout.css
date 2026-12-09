@@ -18,16 +18,12 @@
   --ring: 212 100% 54%;
   color: #f7faff;
   background: #061b2e;
-  /* Fixed viewport scrollport so long forms (pre-register) never get stuck. */
-  height: 100vh;
-  height: 100dvh;
-  max-height: 100vh;
-  max-height: 100dvh;
+  /* Grow with the form; document (html/body) is the scrollport — nested
+     overflow:auto on 100dvh traps gestures on iOS / some desktop browsers. */
+  min-height: 100vh;
+  min-height: 100dvh;
   position: relative;
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
+  overflow: visible;
   font-family: var(--font-body, ui-sans-serif, system-ui, sans-serif);
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -61,7 +57,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  /* Keep brand column visible while the tall form scrolls. */
+  /* Stick brand while the document scrolls the tall form. */
   position: sticky;
   top: 48px;
   align-self: start;
