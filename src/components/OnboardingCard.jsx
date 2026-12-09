@@ -91,10 +91,10 @@ export default function OnboardingCard({ user }) {
   );
   const validWholesalers = form.wholesalers
     .map((item) => ({
-      wholesaler: (item.wholesaler || item.manualWholesaler || '').trim(),
-      branch: (item.branch || item.manualBranch || '').trim(),
+      wholesaler: String(item.wholesaler || '').trim(),
+      branch: String(item.branch || '').trim(),
     }))
-    .filter((item) => item.wholesaler);
+    .filter((item) => item.wholesaler && item.branch);
   const stepTwoValid = form.region.trim().length > 0 && validWholesalers.length > 0 && form.terms_accepted === true;
 
   const update = (field, value) => {
@@ -232,35 +232,16 @@ export default function OnboardingCard({ user }) {
                     </div>
                     <WholesalerBranchSearch
                       idPrefix={`installer-wholesaler-${index}`}
-                      label="Search wholesaler directory"
-                      hint="Type a company or branch name from the directory, then choose a result to fill wholesaler and branch."
+                      label="Company and branch"
+                      required={index === 0}
+                      hint="Type a company or branch/town — pick a prediction to autofill both fields."
                       wholesaler={item.wholesaler}
                       branch={item.branch}
-                      manualWholesaler={item.manualWholesaler || ''}
-                      manualBranch={item.manualBranch || ''}
-                      onSelect={({ wholesaler, branch }) => {
+                      onChange={({ wholesaler, branch }) => {
                         setForm((current) => ({
                           ...current,
                           wholesalers: current.wholesalers.map((row, rowIndex) => (
-                            rowIndex === index
-                              ? { wholesaler, branch, manualWholesaler: '', manualBranch: '' }
-                              : row
-                          )),
-                        }));
-                        setError('');
-                      }}
-                      onManualChange={({ manualWholesaler, manualBranch }) => {
-                        setForm((current) => ({
-                          ...current,
-                          wholesalers: current.wholesalers.map((row, rowIndex) => (
-                            rowIndex === index
-                              ? {
-                                  wholesaler: '',
-                                  branch: '',
-                                  manualWholesaler,
-                                  manualBranch,
-                                }
-                              : row
+                            rowIndex === index ? { wholesaler, branch } : row
                           )),
                         }));
                         setError('');
