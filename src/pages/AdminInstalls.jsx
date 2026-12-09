@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Clock3, ExternalLink, Gift, Loader2, MapPin, RotateCcw, Search, ShieldCheck, TriangleAlert, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock3, Gift, Loader2, MapPin, RotateCcw, Search, ShieldCheck, TriangleAlert, XCircle } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useInstaller } from '@/hooks/useInstaller';
+import { InAppMediaThumb } from '@/components/InAppFileViewer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import SheetSelect from '@/components/ui/sheet-select';
@@ -268,10 +269,7 @@ export default function AdminInstalls() {
                     <div key={label}>
                       <div className="mb-1 text-xs font-semibold text-muted-foreground">{label}</div>
                       {src ? (
-                        <a href={src} target="_blank" rel="noreferrer" className="group relative block">
-                          <img src={src} alt={label} loading="lazy" decoding="async" width="720" height="520" className="w-full h-40 rounded-2xl object-contain border border-border bg-muted" />
-                          <span className="absolute right-2 bottom-2 rounded-full bg-black/70 p-2 text-white"><ExternalLink className="w-4 h-4" /></span>
-                        </a>
+                        <InAppMediaThumb src={src} alt={label} />
                       ) : (
                         <div className="flex min-h-24 items-center rounded-2xl border border-dashed border-amber-500/40 bg-amber-400/10 p-3 text-xs text-amber-800 dark:text-amber-200">
                           Evidence not uploaded. Request further information before approval.

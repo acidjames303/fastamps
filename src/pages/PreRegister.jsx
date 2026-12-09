@@ -386,7 +386,7 @@ export default function PreRegister() {
           />
           <span>
             I accept the{' '}
-            <Link to="/privacy" className="text-primary hover:underline" target="_blank" rel="noreferrer">privacy notice</Link>
+            <Link to="/privacy" className="text-primary hover:underline">privacy notice</Link>
             {' '}and understand I am registering interest only — not joining an active rewards programme yet.
           </span>
         </label>
