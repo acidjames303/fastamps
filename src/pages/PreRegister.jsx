@@ -302,6 +302,7 @@ export default function PreRegister() {
               className="h-12"
               value={form.town_city}
               candidates={townCandidates}
+              minChars={3}
               onChange={(value) => update('town_city', value)}
               placeholder="e.g. Shrewsbury"
               required

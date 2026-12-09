@@ -11,6 +11,7 @@ export default function InlinePredictInput({
   value = '',
   onChange,
   candidates = [],
+  minChars = 1,
   id,
   className,
   placeholder,
@@ -45,7 +46,7 @@ export default function InlinePredictInput({
       onChange?.(typed);
       return;
     }
-    const completed = bestPrefixCompletion(typed, candidates);
+    const completed = bestPrefixCompletion(typed, candidates, { minChars });
     if (!completed || completed === typed) {
       onChange?.(typed);
       return;

@@ -83,7 +83,8 @@ test('both registration paths use directory-backed wholesaler search', () => {
   assert.match(read('src/pages/PreRegister.jsx'), /loadTownCityCandidates/);
   assert.match(read('src/lib/ukPlaces.js'), /ukPlaces\.json/);
   assert.match(read('src/components/AuthTagline.jsx'), /fa-auth-tagline-indicator/);
-  assert.ok(JSON.parse(read('src/data/ukPlaces.json')).includes('Bedford'));
+  assert.match(read('src/pages/PreRegister.jsx'), /minChars=\{3\}/);
+  assert.ok(JSON.parse(read('src/data/ukPlaces.json')).some((row) => row[0] === 'Bedford'));
   assert.match(searchFn, /autocomplete/);
   assert.match(searchFn, /Parr Electrical/);
   assert.match(searchFn, /Huddersfield/);
@@ -103,9 +104,11 @@ test('wholesaler prefix completion uses directory capitalisation', async () => {
   assert.equal(bestPrefixCompletion('birmi', ['Birmingham']), 'Birmingham');
   assert.equal(bestPrefixCompletion('Wolverhampton', ['Wolverhampton']), null);
   // Finished place name must not extend into a longer sibling (Bedford → Bedford Park).
-  assert.equal(bestPrefixCompletion('Bedford', ['Bedford', 'Bedford Park']), null);
-  assert.equal(bestPrefixCompletion('bedford', ['Bedford', 'Bedford Park']), 'Bedford');
-  assert.equal(bestPrefixCompletion('Bedfor', ['Bedford', 'Bedford Park']), 'Bedford');
+  assert.equal(bestPrefixCompletion('Bedford', [['Bedford', 2], ['Bedford Park', 4]]), null);
+  assert.equal(bestPrefixCompletion('bedford', [['Bedford', 2], ['Bedford Park', 4]]), 'Bedford');
+  assert.equal(bestPrefixCompletion('Bedfor', [['Bedford', 2], ['Bedford Park', 4]], { minChars: 3 }), 'Bedford');
+  assert.equal(bestPrefixCompletion('be', [['Bedford', 2], ['Beck', 3]], { minChars: 3 }), null);
+  assert.equal(bestPrefixCompletion('bed', [['Beck', 3], ['Bedford', 2]], { minChars: 3 }), 'Bedford');
 
   const townStart = source.indexOf('export function townCandidatesFromDirectory');
   assert.ok(townStart >= 0);
