@@ -131,7 +131,7 @@ export default function WholesalerBranchSearch({
       ) : null}
 
       {!loading && searched && results.length > 0 ? (
-        <ul className="max-h-56 overflow-auto rounded-xl border border-border divide-y divide-border">
+        <ul className="max-h-56 overflow-y-auto overscroll-contain rounded-xl border border-border divide-y divide-border">
           {results.map((item) => (
             <li key={item.id || item.label}>
               <button
