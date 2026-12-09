@@ -82,3 +82,19 @@ export function branchCandidatesForCompany(directory, company) {
   ]);
   return names;
 }
+
+const LOOKS_LIKE_COMPANY = /\b(electrical|ltd|limited|supplies|wholesale|wholesaler)\b/i;
+
+/**
+ * Town/city suggestions from the wholesaler directory (town + place-like branch names).
+ */
+export function townCandidatesFromDirectory(directory) {
+  const rows = directory?.branches || [];
+  return uniqueSorted([
+    ...rows.map((row) => row.town),
+    ...rows.map((row) => row.branch),
+  ].filter((name) => {
+    const value = String(name || '').trim();
+    return value.length >= 2 && !LOOKS_LIKE_COMPANY.test(value);
+  }));
+}

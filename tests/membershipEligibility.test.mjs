@@ -78,6 +78,9 @@ test('both registration paths use directory-backed wholesaler search', () => {
   assert.match(searchUi, /caseOnly/);
   assert.match(autocomplete, /bestPrefixCompletion/);
   assert.match(autocomplete, /directory capitalisation/);
+  assert.match(autocomplete, /townCandidatesFromDirectory/);
+  assert.match(read('src/pages/PreRegister.jsx'), /InlinePredictInput/);
+  assert.match(read('src/pages/PreRegister.jsx'), /townCandidates/);
   assert.match(searchFn, /autocomplete/);
   assert.match(searchFn, /Parr Electrical/);
   assert.match(searchFn, /Huddersfield/);
@@ -96,6 +99,25 @@ test('wholesaler prefix completion uses directory capitalisation', async () => {
   assert.equal(bestPrefixCompletion('ce', ['CEF']), 'CEF');
   assert.equal(bestPrefixCompletion('birmi', ['Birmingham']), 'Birmingham');
   assert.equal(bestPrefixCompletion('Wolverhampton', ['Wolverhampton']), null);
+
+  const townStart = source.indexOf('export function townCandidatesFromDirectory');
+  assert.ok(townStart >= 0);
+  // eslint-disable-next-line no-new-func
+  const townCandidatesFromDirectory = new Function(
+    `${source.slice(source.indexOf('function uniqueSorted'), source.indexOf('function fromFallback'))}
+     const LOOKS_LIKE_COMPANY = /\\b(electrical|ltd|limited|supplies|wholesale|wholesaler)\\b/i;
+     ${source.slice(townStart).replace('export function', 'function')};
+     return townCandidatesFromDirectory;`,
+  )();
+  const towns = townCandidatesFromDirectory({
+    branches: [
+      { town: 'Shrewsbury', branch: 'Shrewsbury' },
+      { town: '', branch: 'Parr Electrical' },
+      { town: 'Birmingham', branch: 'Birmingham' },
+    ],
+  });
+  assert.deepEqual(towns, ['Birmingham', 'Shrewsbury']);
+  assert.equal(bestPrefixCompletion('shrews', towns), 'Shrewsbury');
 });
 
 test('two-installer pilot is the go-live path; Links stays gated', () => {

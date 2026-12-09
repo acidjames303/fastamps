@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, CheckCircle2, Loader2, Lock, Mail, Plus, Trash2, UserPlus,
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import AuthLayout from '@/components/AuthLayout';
+import InlinePredictInput from '@/components/InlinePredictInput';
 import WholesalerBranchSearch from '@/components/WholesalerBranchSearch';
 import PhoneNumberField, { isValidUkMobile, normaliseUkMobile } from '@/components/PhoneNumberField';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { toast } from '@/components/ui/use-toast';
+import {
+  loadWholesalerAutocompleteDirectory,
+  townCandidatesFromDirectory,
+} from '@/lib/wholesalerAutocomplete';
 
 const blankWholesaler = () => ({ wholesaler: '', branch: '' });
 
@@ -41,6 +46,17 @@ export default function PreRegister() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [confirmation, setConfirmation] = useState(null);
+  const [townCandidates, setTownCandidates] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadWholesalerAutocompleteDirectory().then((directory) => {
+      if (!cancelled) setTownCandidates(townCandidatesFromDirectory(directory));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const update = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -284,7 +300,15 @@ export default function PreRegister() {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="town_city">Town or city</Label>
-            <Input id="town_city" className="h-12" value={form.town_city} onChange={(e) => update('town_city', e.target.value)} required />
+            <InlinePredictInput
+              id="town_city"
+              className="h-12"
+              value={form.town_city}
+              candidates={townCandidates}
+              onChange={(value) => update('town_city', value)}
+              placeholder="e.g. Shrewsbury"
+              required
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="postcode">Postcode</Label>
