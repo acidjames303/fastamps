@@ -77,7 +77,7 @@ test('both registration paths use directory-backed wholesaler search', () => {
   assert.match(searchUi, /Exact branch/);
   assert.match(searchUi, /caseOnly/);
   assert.match(autocomplete, /bestPrefixCompletion/);
-  assert.match(autocomplete, /directory capitalisation/);
+  assert.match(autocomplete, /properly capitalised/);
   assert.match(autocomplete, /townCandidatesFromDirectory/);
   assert.match(read('src/pages/PreRegister.jsx'), /InlinePredictInput/);
   assert.match(read('src/pages/PreRegister.jsx'), /loadTownCityCandidates/);
@@ -93,11 +93,14 @@ test('both registration paths use directory-backed wholesaler search', () => {
 test('wholesaler prefix completion uses directory capitalisation', async () => {
   // Inline the pure helper so the test does not need the Vite @ alias.
   const source = read('src/lib/wholesalerAutocomplete.js');
+  const helperStart = source.indexOf('function normaliseCompletionCandidates');
   const start = source.indexOf('export function bestPrefixCompletion');
   const end = source.indexOf('export function branchCandidatesForCompany');
-  assert.ok(start >= 0 && end > start);
+  assert.ok(helperStart >= 0 && start > helperStart && end > start);
   // eslint-disable-next-line no-new-func
-  const bestPrefixCompletion = new Function(`${source.slice(start, end).replace('export function', 'function')}; return bestPrefixCompletion;`)();
+  const bestPrefixCompletion = new Function(
+    `${source.slice(helperStart, end).replace('export function', 'function')}; return bestPrefixCompletion;`,
+  )();
   assert.equal(bestPrefixCompletion('w', ['Wolverhampton']), 'Wolverhampton');
   assert.equal(bestPrefixCompletion('wolverhampton', ['Wolverhampton']), 'Wolverhampton');
   assert.equal(bestPrefixCompletion('ce', ['CEF']), 'CEF');
