@@ -86,7 +86,8 @@ export default function WholesalerBranchSearch({
 
   const onCompanyChange = (event) => {
     const typed = event.target.value;
-    if (skipCompanyComplete.current) {
+    const caretAtEnd = event.target.selectionStart === typed.length && event.target.selectionEnd === typed.length;
+    if (skipCompanyComplete.current || !caretAtEnd) {
       skipCompanyComplete.current = false;
       emit(typed, branchValue);
       return;
@@ -97,7 +98,8 @@ export default function WholesalerBranchSearch({
 
   const onBranchChange = (event) => {
     const typed = event.target.value;
-    if (skipBranchComplete.current) {
+    const caretAtEnd = event.target.selectionStart === typed.length && event.target.selectionEnd === typed.length;
+    if (skipBranchComplete.current || !caretAtEnd) {
       skipBranchComplete.current = false;
       emit(companyValue, typed);
       return;
@@ -107,7 +109,7 @@ export default function WholesalerBranchSearch({
   };
 
   const markSkipOnDelete = (field) => (event) => {
-    if (event.key === 'Backspace' || event.key === 'Delete') {
+    if (event.key === 'Backspace' || event.key === 'Delete' || event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       if (field === 'company') skipCompanyComplete.current = true;
       else skipBranchComplete.current = true;
     }

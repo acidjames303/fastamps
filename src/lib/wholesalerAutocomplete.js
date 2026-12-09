@@ -51,21 +51,32 @@ export function loadWholesalerAutocompleteDirectory() {
  * Find the best prefix completion for typed text.
  * Returns the directory's properly capitalised form (e.g. w → Wolverhampton,
  * cef → CEF), or null when nothing clear matches / already correct.
+ *
+ * Seamless rules:
+ * - If the typed value already equals a candidate (any case), only correct casing.
+ *   Never extend "Bedford" into "Bedford Park".
+ * - Otherwise suggest the shortest longer prefix match.
  */
 export function bestPrefixCompletion(typed, candidates) {
   const needle = String(typed || '');
   if (!needle.trim() || needle.length < 1) return null;
   const lower = needle.toLocaleLowerCase('en-GB');
-  const matches = (candidates || [])
-    .map((candidate) => String(candidate || ''))
-    .filter((candidate) => candidate.toLocaleLowerCase('en-GB').startsWith(lower));
+  const list = (candidates || []).map((candidate) => String(candidate || '')).filter(Boolean);
+  if (!list.length) return null;
+
+  const exact = list.find((candidate) => candidate.toLocaleLowerCase('en-GB') === lower);
+  if (exact) {
+    // Finished the word: fix casing only; do not append a longer sibling.
+    return exact === needle ? null : exact;
+  }
+
+  const matches = list.filter((candidate) => candidate.toLocaleLowerCase('en-GB').startsWith(lower));
   if (!matches.length) return null;
   // Prefer shortest clear match, then locale sort for stability.
   matches.sort((a, b) => a.length - b.length || a.localeCompare(b, 'en-GB'));
   const best = matches[0];
-  // Already matches directory casing (and length) — nothing to suggest.
   if (best === needle) return null;
-  // Use directory capitalisation for both predictive fill and lowercase correction.
+  // Use directory capitalisation for predictive fill.
   return best;
 }
 

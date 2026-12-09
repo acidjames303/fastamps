@@ -13,10 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { toast } from '@/components/ui/use-toast';
-import {
-  loadWholesalerAutocompleteDirectory,
-  townCandidatesFromDirectory,
-} from '@/lib/wholesalerAutocomplete';
+import { loadTownCityCandidates } from '@/lib/ukPlaces';
 
 const blankWholesaler = () => ({ wholesaler: '', branch: '' });
 
@@ -50,8 +47,8 @@ export default function PreRegister() {
 
   useEffect(() => {
     let cancelled = false;
-    loadWholesalerAutocompleteDirectory().then((directory) => {
-      if (!cancelled) setTownCandidates(townCandidatesFromDirectory(directory));
+    loadTownCityCandidates().then((places) => {
+      if (!cancelled) setTownCandidates(places);
     });
     return () => {
       cancelled = true;
