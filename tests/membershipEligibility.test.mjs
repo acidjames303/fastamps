@@ -63,6 +63,16 @@ test('wholesaler fallback directory includes Links Shrewsbury and nationwide exa
   assert.match(fallback, /Huddersfield/);
 });
 
+test('both registration paths use directory-backed wholesaler search', () => {
+  const preRegister = read('src/pages/PreRegister.jsx');
+  const onboarding = read('src/components/OnboardingCard.jsx');
+  const searchFn = read('base44/functions/search-wholesaler-branches/entry.ts');
+  assert.match(preRegister, /WholesalerBranchSearch/);
+  assert.match(onboarding, /WholesalerBranchSearch/);
+  assert.match(searchFn, /Parr Electrical/);
+  assert.match(searchFn, /Huddersfield/);
+});
+
 test('two-installer pilot is the go-live path; Links stays gated', () => {
   const manage = read('base44/functions/manage-incentive-programme/entry.ts');
   const register = read('src/pages/Register.jsx');

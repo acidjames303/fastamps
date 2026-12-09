@@ -2,6 +2,30 @@ import { createClientFromRequest } from "npm:@base44/sdk";
 
 const PAGE = 200;
 
+/** Pilot / curated branches that must surface even if missing from the imported directory. */
+const CURATED_BRANCHES = [
+  {
+    id: "curated-parr-electrical",
+    wholesaler_name: "Parr Electrical",
+    branch_name: "Parr Electrical",
+    town: "",
+    postcode: "",
+    county: "",
+    programme_availability: "active",
+    approved_aliases: ["Parr", "Parr Electrical"],
+  },
+  {
+    id: "curated-edmundson-huddersfield",
+    wholesaler_name: "Edmundson Electrical",
+    branch_name: "Huddersfield",
+    town: "Huddersfield",
+    postcode: "HD1",
+    county: "West Yorkshire",
+    programme_availability: "active",
+    approved_aliases: ["Edmundson Huddersfield", "Edmundson Electrical Huddersfield"],
+  },
+];
+
 function haystack(branch: Record<string, unknown>) {
   return [
     branch.wholesaler_name,
@@ -13,6 +37,18 @@ function haystack(branch: Record<string, unknown>) {
   ]
     .map((value) => String(value || "").toLowerCase())
     .join(" ");
+}
+
+function dedupeBranches(rows: Record<string, unknown>[]) {
+  const seen = new Set<string>();
+  const out: Record<string, unknown>[] = [];
+  for (const row of rows) {
+    const key = `${String(row.wholesaler_name || "").toLowerCase()}|${String(row.branch_name || "").toLowerCase()}`;
+    if (!row.wholesaler_name || !row.branch_name || seen.has(key)) continue;
+    seen.add(key);
+    out.push(row);
+  }
+  return out;
 }
 
 Deno.serve(async (req) => {
@@ -27,7 +63,7 @@ Deno.serve(async (req) => {
     const query = String(body.query || "").trim().toLowerCase();
     const limit = Math.min(Math.max(Number(body.limit) || 12, 1), 40);
 
-    const branches: Record<string, unknown>[] = [];
+    const branches: Record<string, unknown>[] = [...CURATED_BRANCHES];
     for (let skip = 0; skip < 5000; skip += PAGE) {
       const page = await base44.asServiceRole.entities.WholesalerBranch.list("-created_date", PAGE, skip);
       if (!Array.isArray(page) || !page.length) break;
@@ -36,14 +72,25 @@ Deno.serve(async (req) => {
     }
 
     const tokens = query.split(/\s+/).filter(Boolean);
-    const filtered = (!query
+    const matched = (!query
       ? branches
       : branches.filter((branch) => {
         const text = haystack(branch);
         // Match when every search token appears somewhere in the branch record.
         return tokens.every((token) => text.includes(token));
       })
-    )
+    );
+
+    const filtered = dedupeBranches(matched)
+      .sort((a, b) => {
+        const rank = (row: Record<string, unknown>) => {
+          const availability = String(row.programme_availability || "not_available");
+          if (availability === "active") return 0;
+          if (availability === "planned") return 1;
+          return 2;
+        };
+        return rank(a) - rank(b);
+      })
       .slice(0, limit)
       .map((branch) => ({
         id: branch.id,
@@ -56,7 +103,7 @@ Deno.serve(async (req) => {
         label: `${branch.wholesaler_name} – ${branch.branch_name}`,
       }));
 
-    return Response.json({ results: filtered, total_directory: branches.length });
+    return Response.json({ results: filtered, total_directory: dedupeBranches(branches).length });
   } catch (error) {
     console.error("search-wholesaler-branches failed", error);
     return Response.json({ error: error?.message || "Wholesaler search failed." }, { status: 500 });
