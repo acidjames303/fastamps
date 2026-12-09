@@ -120,6 +120,18 @@ test('wholesaler prefix completion uses directory capitalisation', async () => {
   assert.equal(bestPrefixCompletion('shrews', towns), 'Shrewsbury');
 });
 
+test('installer documents and claim photos open in-app, not Base44 tabs', () => {
+  const docs = read('src/components/InstallerDocumentsList.jsx');
+  const viewer = read('src/components/InAppFileViewer.jsx');
+  const installs = read('src/pages/AdminInstalls.jsx');
+  assert.match(docs, /InAppFileViewerDialog/);
+  assert.doesNotMatch(docs, /window\.open/);
+  assert.doesNotMatch(docs, /ExternalLink/);
+  assert.match(viewer, /createObjectURL/);
+  assert.match(installs, /InAppMediaThumb/);
+  assert.doesNotMatch(installs, /ExternalLink/);
+});
+
 test('two-installer pilot is the go-live path; Links stays gated', () => {
   const manage = read('base44/functions/manage-incentive-programme/entry.ts');
   const register = read('src/pages/Register.jsx');

@@ -241,7 +241,7 @@ export default function Profile() {
             <p className="text-sm text-foreground/80">Accept the updated programme terms to share your referral code and redeem rewards.</p>
             <label className="flex items-start gap-2 text-xs text-muted-foreground">
               <input type="checkbox" className="mt-0.5" checked={acceptExistingTerms} onChange={(event) => setAcceptExistingTerms(event.target.checked)} />
-              <span>I agree to the <Link to="/programme-terms" target="_blank" rel="noopener noreferrer" className="text-accent underline">FastAmps installer and referral terms</Link> (version {PROGRAMME_TERMS_VERSION}).</span>
+              <span>I agree to the <Link to="/programme-terms" className="text-accent underline">FastAmps installer and referral terms</Link> (version {PROGRAMME_TERMS_VERSION}).</span>
             </label>
             <Button type="button" size="sm" disabled={!acceptExistingTerms || termsSaving} onClick={async () => {
               setTermsSaving(true);

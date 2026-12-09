@@ -6,7 +6,6 @@ import {
   Check,
   CheckCircle2,
   Clipboard,
-  ExternalLink,
   KeyRound,
   Loader2,
   QrCode,
@@ -297,7 +296,9 @@ Test real installer registration and warranty evidence using a deliberately mark
                     <Button variant="outline" onClick={() => downloadQr(route.qr, route.filename)} disabled={!route.qr} className="border-border bg-background">Download</Button>
                     <Button variant="outline" onClick={() => copy(route.url, 'Link')} disabled={!route.url} className="border-border bg-background"><Clipboard className="mr-2 h-4 w-4" />Copy</Button>
                     {route.url ? (
-                      <Button asChild className="bg-primary text-white"><a href={route.url} target="_blank" rel="noreferrer"><ExternalLink className="mr-2 h-4 w-4" />Open</a></Button>
+                      <Button asChild className="bg-primary text-white">
+                        <a href={route.url}>Open in Connect</a>
+                      </Button>
                     ) : (
                       <Button disabled variant="outline" className="border-border bg-background">Not set up</Button>
                     )}
