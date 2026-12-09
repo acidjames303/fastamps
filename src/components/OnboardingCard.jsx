@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import PhoneNumberField, { isValidUkMobile, normaliseUkMobile } from '@/components/PhoneNumberField';
 import InstallerDocumentsUpload from '@/components/InstallerDocumentsUpload';
+import WholesalerBranchSearch from '@/components/WholesalerBranchSearch';
 
 const blankForm = {
   mobile: '',
@@ -88,19 +89,16 @@ export default function OnboardingCard({ user }) {
     () => form.full_name.trim().length >= 2 && isValidUkMobile(form.mobile),
     [form.full_name, form.mobile]
   );
-  const validWholesalers = form.wholesalers.filter((item) => item.wholesaler.trim());
+  const validWholesalers = form.wholesalers
+    .map((item) => ({
+      wholesaler: (item.wholesaler || item.manualWholesaler || '').trim(),
+      branch: (item.branch || item.manualBranch || '').trim(),
+    }))
+    .filter((item) => item.wholesaler);
   const stepTwoValid = form.region.trim().length > 0 && validWholesalers.length > 0 && form.terms_accepted === true;
 
   const update = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }));
-    setError('');
-  };
-
-  const updateWholesaler = (index, field, value) => {
-    setForm((current) => ({
-      ...current,
-      wholesalers: current.wholesalers.map((item, itemIndex) => itemIndex === index ? { ...item, [field]: value } : item),
-    }));
     setError('');
   };
 
@@ -221,19 +219,10 @@ export default function OnboardingCard({ user }) {
                 </div>
               </div>
 
-              <datalist id="fastamps-wholesaler-options">
-                <option value="Parr Electrical" />
-                <option value="CEF" />
-                <option value="Edmundson Electrical" />
-                <option value="Yesss Electrical" />
-                <option value="Links Electrical" />
-                <option value="Rexel" />
-              </datalist>
-
               <div className="space-y-3">
                 {form.wholesalers.map((item, index) => (
                   <div key={index} className="rounded-xl border border-border bg-muted/40 p-3">
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center justify-between gap-3 mb-2">
                       <div className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Wholesaler {index + 1}</div>
                       {form.wholesalers.length > 1 && (
                         <button type="button" onClick={() => removeWholesaler(index)} className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive" aria-label={`Remove wholesaler ${index + 1}`}>
@@ -241,16 +230,42 @@ export default function OnboardingCard({ user }) {
                         </button>
                       )}
                     </div>
-                    <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                      <div className="space-y-1.5">
-                        <Label htmlFor={`installer-wholesaler-${index}`} className="text-xs">Wholesaler name *</Label>
-                        <Input id={`installer-wholesaler-${index}`} list="fastamps-wholesaler-options" required={index === 0} value={item.wholesaler} onChange={(e) => updateWholesaler(index, 'wholesaler', e.target.value)} placeholder="Select or type a name" className="h-11 bg-background border-border" />
-                      </div>
-                      <div className="space-y-1.5">
-                        <Label htmlFor={`installer-branch-${index}`} className="text-xs">Branch or town <span className="font-normal text-muted-foreground">(optional)</span></Label>
-                        <Input id={`installer-branch-${index}`} value={item.branch} onChange={(e) => updateWholesaler(index, 'branch', e.target.value)} placeholder="For example, Shrewsbury" className="h-11 bg-background border-border" />
-                      </div>
-                    </div>
+                    <WholesalerBranchSearch
+                      idPrefix={`installer-wholesaler-${index}`}
+                      label="Search wholesaler directory"
+                      hint="Type a company or branch name from the directory, then choose a result to fill wholesaler and branch."
+                      wholesaler={item.wholesaler}
+                      branch={item.branch}
+                      manualWholesaler={item.manualWholesaler || ''}
+                      manualBranch={item.manualBranch || ''}
+                      onSelect={({ wholesaler, branch }) => {
+                        setForm((current) => ({
+                          ...current,
+                          wholesalers: current.wholesalers.map((row, rowIndex) => (
+                            rowIndex === index
+                              ? { wholesaler, branch, manualWholesaler: '', manualBranch: '' }
+                              : row
+                          )),
+                        }));
+                        setError('');
+                      }}
+                      onManualChange={({ manualWholesaler, manualBranch }) => {
+                        setForm((current) => ({
+                          ...current,
+                          wholesalers: current.wholesalers.map((row, rowIndex) => (
+                            rowIndex === index
+                              ? {
+                                  wholesaler: '',
+                                  branch: '',
+                                  manualWholesaler,
+                                  manualBranch,
+                                }
+                              : row
+                          )),
+                        }));
+                        setError('');
+                      }}
+                    />
                   </div>
                 ))}
               </div>

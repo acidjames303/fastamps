@@ -6,6 +6,26 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { searchWholesalerFallback } from '@/lib/wholesalerDirectoryFallback';
 
+function mergeDirectoryResults(live, fallback, limit = 12) {
+  const seen = new Set();
+  const merged = [];
+  for (const row of [...(fallback || []), ...(live || [])]) {
+    const key = `${String(row.wholesaler_name || '').toLowerCase()}|${String(row.branch_name || '').toLowerCase()}`;
+    if (!row.wholesaler_name || !row.branch_name || seen.has(key)) continue;
+    seen.add(key);
+    merged.push({
+      ...row,
+      label: row.label || `${row.wholesaler_name} – ${row.branch_name}`,
+    });
+  }
+  // Prefer pilot/active branches first so typing "Parr" / "Huddersfield" surfaces them.
+  merged.sort((a, b) => {
+    const rank = (row) => (row.programme_availability === 'active' ? 0 : row.programme_availability === 'planned' ? 1 : 2);
+    return rank(a) - rank(b);
+  });
+  return merged.slice(0, limit);
+}
+
 /**
  * Searchable wholesaler + exact branch picker.
  * Preserves manual fallback fields when the directory has no match.
@@ -17,12 +37,18 @@ export default function WholesalerBranchSearch({
   manualBranch,
   onSelect,
   onManualChange,
+  idPrefix = 'wholesaler',
+  label = 'Preferred wholesaler and exact branch',
+  hint = 'Search the wholesaler directory by company, branch, town or postcode — then tap a result to fill the fields.',
 }) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [showManual, setShowManual] = useState(Boolean(manualWholesaler || manualBranch));
+  const searchId = `${idPrefix}-search`;
+  const manualWholesalerId = `${idPrefix}-manual-wholesaler`;
+  const manualBranchId = `${idPrefix}-manual-branch`;
 
   useEffect(() => {
     const needle = query.trim();
@@ -41,7 +67,7 @@ export default function WholesalerBranchSearch({
         });
         const live = response?.data?.results || response?.results || [];
         if (!cancelled) {
-          setResults(live.length ? live : searchWholesalerFallback(needle, 12));
+          setResults(mergeDirectoryResults(live, searchWholesalerFallback(needle, 12), 12));
           setSearched(true);
         }
       } catch {
@@ -67,21 +93,19 @@ export default function WholesalerBranchSearch({
   return (
     <div className="space-y-3">
       <div className="space-y-2">
-        <Label htmlFor="wholesaler-search">Preferred wholesaler and exact branch</Label>
+        <Label htmlFor={searchId}>{label}</Label>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
           <Input
-            id="wholesaler-search"
+            id={searchId}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by wholesaler, branch, town or postcode"
+            placeholder="Type a wholesaler or branch name"
             className="h-12 pl-10"
             autoComplete="off"
           />
         </div>
-        <p className="text-xs text-muted-foreground">
-          Example: Links Electrical – Shrewsbury, CEF – Shrewsbury, Edmundson Electrical – Telford.
-        </p>
+        <p className="text-xs text-muted-foreground">{hint}</p>
       </div>
 
       {selectedLabel ? (
@@ -151,9 +175,9 @@ export default function WholesalerBranchSearch({
       {(showManual || (!wholesaler && !branch)) && (
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="manual-wholesaler">Wholesaler company</Label>
+            <Label htmlFor={manualWholesalerId}>Wholesaler company</Label>
             <Input
-              id="manual-wholesaler"
+              id={manualWholesalerId}
               className="h-12"
               value={manualWholesaler || wholesaler || ''}
               onChange={(event) => onManualChange({
@@ -164,9 +188,9 @@ export default function WholesalerBranchSearch({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="manual-branch">Exact branch</Label>
+            <Label htmlFor={manualBranchId}>Exact branch</Label>
             <Input
-              id="manual-branch"
+              id={manualBranchId}
               className="h-12"
               value={manualBranch || branch || ''}
               onChange={(event) => onManualChange({
