@@ -49,7 +49,8 @@ export function loadWholesalerAutocompleteDirectory() {
 
 /**
  * Find the best prefix completion for typed text.
- * Returns the full completed string, or null when nothing clear matches.
+ * Returns the directory's properly capitalised form (e.g. w → Wolverhampton,
+ * cef → CEF), or null when nothing clear matches / already correct.
  */
 export function bestPrefixCompletion(typed, candidates) {
   const needle = String(typed || '');
@@ -59,12 +60,13 @@ export function bestPrefixCompletion(typed, candidates) {
     .map((candidate) => String(candidate || ''))
     .filter((candidate) => candidate.toLocaleLowerCase('en-GB').startsWith(lower));
   if (!matches.length) return null;
-  // Prefer exact casing of shortest clear match, then active-looking short names.
+  // Prefer shortest clear match, then locale sort for stability.
   matches.sort((a, b) => a.length - b.length || a.localeCompare(b, 'en-GB'));
   const best = matches[0];
-  if (best.toLocaleLowerCase('en-GB') === lower) return null;
-  // Preserve what the user already typed; only append the remainder.
-  return `${needle}${best.slice(needle.length)}`;
+  // Already matches directory casing (and length) — nothing to suggest.
+  if (best === needle) return null;
+  // Use directory capitalisation for both predictive fill and lowercase correction.
+  return best;
 }
 
 export function branchCandidatesForCompany(directory, company) {

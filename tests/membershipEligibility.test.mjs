@@ -75,10 +75,27 @@ test('both registration paths use directory-backed wholesaler search', () => {
   assert.match(onboarding, /Add another wholesaler/);
   assert.match(searchUi, /bestPrefixCompletion/);
   assert.match(searchUi, /Exact branch/);
+  assert.match(searchUi, /caseOnly/);
   assert.match(autocomplete, /bestPrefixCompletion/);
+  assert.match(autocomplete, /directory capitalisation/);
   assert.match(searchFn, /autocomplete/);
   assert.match(searchFn, /Parr Electrical/);
   assert.match(searchFn, /Huddersfield/);
+});
+
+test('wholesaler prefix completion uses directory capitalisation', async () => {
+  // Inline the pure helper so the test does not need the Vite @ alias.
+  const source = read('src/lib/wholesalerAutocomplete.js');
+  const start = source.indexOf('export function bestPrefixCompletion');
+  const end = source.indexOf('export function branchCandidatesForCompany');
+  assert.ok(start >= 0 && end > start);
+  // eslint-disable-next-line no-new-func
+  const bestPrefixCompletion = new Function(`${source.slice(start, end).replace('export function', 'function')}; return bestPrefixCompletion;`)();
+  assert.equal(bestPrefixCompletion('w', ['Wolverhampton']), 'Wolverhampton');
+  assert.equal(bestPrefixCompletion('wolverhampton', ['Wolverhampton']), 'Wolverhampton');
+  assert.equal(bestPrefixCompletion('ce', ['CEF']), 'CEF');
+  assert.equal(bestPrefixCompletion('birmi', ['Birmingham']), 'Birmingham');
+  assert.equal(bestPrefixCompletion('Wolverhampton', ['Wolverhampton']), null);
 });
 
 test('two-installer pilot is the go-live path; Links stays gated', () => {

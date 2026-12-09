@@ -71,6 +71,19 @@ export default function WholesalerBranchSearch({
     });
   };
 
+  const applyCompletion = (field, typed, candidates) => {
+    const completed = bestPrefixCompletion(typed, candidates);
+    if (!completed || completed === typed) return null;
+    const caseOnly = completed.toLocaleLowerCase('en-GB') === typed.toLocaleLowerCase('en-GB');
+    // Predictive remainder stays selected; case-only corrections leave the caret at the end.
+    pendingSelect.current = {
+      field,
+      start: caseOnly ? completed.length : typed.length,
+      end: completed.length,
+    };
+    return completed;
+  };
+
   const onCompanyChange = (event) => {
     const typed = event.target.value;
     if (skipCompanyComplete.current) {
@@ -78,13 +91,8 @@ export default function WholesalerBranchSearch({
       emit(typed, branchValue);
       return;
     }
-    const completed = bestPrefixCompletion(typed, directory.companies || []);
-    if (completed && completed.length > typed.length) {
-      pendingSelect.current = { field: 'company', start: typed.length, end: completed.length };
-      emit(completed, branchValue);
-      return;
-    }
-    emit(typed, branchValue);
+    const completed = applyCompletion('company', typed, directory.companies || []);
+    emit(completed || typed, branchValue);
   };
 
   const onBranchChange = (event) => {
@@ -94,13 +102,8 @@ export default function WholesalerBranchSearch({
       emit(companyValue, typed);
       return;
     }
-    const completed = bestPrefixCompletion(typed, branchOptions);
-    if (completed && completed.length > typed.length) {
-      pendingSelect.current = { field: 'branch', start: typed.length, end: completed.length };
-      emit(companyValue, completed);
-      return;
-    }
-    emit(companyValue, typed);
+    const completed = applyCompletion('branch', typed, branchOptions);
+    emit(companyValue, completed || typed);
   };
 
   const markSkipOnDelete = (field) => (event) => {
