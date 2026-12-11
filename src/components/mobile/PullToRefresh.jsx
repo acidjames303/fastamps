@@ -110,7 +110,7 @@ export default function PullToRefresh({
         style={{ height: refreshing ? 56 : offset }}
         aria-hidden={!refreshing && offset === 0}
       >
-        <div className="flex items-center gap-2 pt-3 text-xs font-medium text-muted-foreground">
+        <div className="flex items-center gap-2 pt-3 text-sm font-medium text-muted-foreground">
           {refreshing ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin text-primary" />
@@ -129,7 +129,7 @@ export default function PullToRefresh({
       </div>
       {error ? (
         <div
-          className="mb-3 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          className="mb-3 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
           role="alert"
         >
           {error}

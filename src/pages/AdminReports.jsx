@@ -154,7 +154,7 @@ export default function AdminReports() {
     <div className="space-y-8">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps team</div>
+          <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps team</div>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Programme reporting</h1>
           <p className="mt-2 max-w-2xl text-muted-foreground">
             Measure installer activation, repeat use, approved installations, wholesaler activity and pilot cost.
@@ -202,7 +202,7 @@ export default function AdminReports() {
                     <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
                   </div>
                   <div className="mt-3 text-2xl font-semibold">{value}</div>
-                  <div className="mt-1 text-[10px] uppercase tracking-[0.13em] text-muted-foreground/70">{label}</div>
+                  <div className="mt-1 text-sm uppercase tracking-[0.12em] text-muted-foreground/70">{label}</div>
                   <p className="mt-2 text-[11px] leading-4 text-muted-foreground">{helper}</p>
                 </>
               );
@@ -291,7 +291,7 @@ export default function AdminReports() {
               </p>
               <div className="mt-5 overflow-x-auto">
                 <table className="w-full min-w-[620px] text-left text-sm">
-                  <thead className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground/70">
+                  <thead className="text-sm uppercase tracking-[0.12em] text-muted-foreground/70">
                     <tr>
                       <th className="pb-3 font-medium">Wholesaler</th>
                       <th className="pb-3 font-medium">Branch</th>
@@ -375,7 +375,7 @@ export default function AdminReports() {
                     ].map(([label, value]) => (
                       <div key={label} className="rounded-xl border border-border bg-muted/60 p-3">
                         <div className="text-xl font-semibold">{value}</div>
-                        <div className="mt-1 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{label}</div>
+                        <div className="mt-1 text-sm uppercase tracking-[0.12em] text-muted-foreground">{label}</div>
                       </div>
                     ))}
                   </div>

@@ -18,7 +18,7 @@ function Stat({ label, value, tone = 'default' }) {
   return (
     <div className="rounded-xl border border-border bg-background px-2 py-2">
       <div className={`text-base font-semibold ${toneClass}`}>{value}</div>
-      <div className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground/70">{label}</div>
+      <div className="text-sm uppercase tracking-[0.12em] text-muted-foreground/70">{label}</div>
     </div>
   );
 }

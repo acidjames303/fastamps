@@ -337,7 +337,7 @@ export default function SubmitInstall() {
     return (
       <div className="max-w-xl space-y-6">
         <div>
-          <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps Connect</div>
+          <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps Connect</div>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Register an install</h1>
           <p className="mt-2 text-muted-foreground">
             Scan the charger QR code, or enter both its serial number and six-digit PIN. Then take two quick photos to register your installation.
@@ -411,7 +411,7 @@ export default function SubmitInstall() {
   return (
     <div className="max-w-3xl space-y-7">
       <div>
-        <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps Connect</div>
+        <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps Connect</div>
         <h1 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">Photograph the installed charger</h1>
         <p className="mt-2 text-muted-foreground">
           Charger {charger.serial_number} is verified. Take two photos to confirm the physical unit and its finished installation.

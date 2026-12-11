@@ -8,7 +8,7 @@ export default function DemoSignupComplete({ onScan, onManual }) {
   return (
     <div className="space-y-5">
       <div>
-        <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps Connect</div>
+        <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps Connect</div>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">You're signed up</h1>
         <p className="mt-2 text-muted-foreground">
           Your installer account is ready and your £10 welcome bonus is active in your wallet.

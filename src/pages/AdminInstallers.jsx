@@ -296,7 +296,7 @@ export default function AdminInstallers() {
     <div className="space-y-7">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps team</div>
+          <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps team</div>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Installers</h1>
           <p className="mt-2 text-muted-foreground">Track participation and programme progress. This is private operational oversight, not a public ranking.</p>
         </div>

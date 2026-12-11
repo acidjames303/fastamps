@@ -85,7 +85,7 @@ export default function InstallerDocumentsUpload({ documents = [], onChange, dis
                 onClick={() => removeDocument(index)}
                 disabled={disabled || uploading}
                 aria-label={`Remove ${doc.name}`}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-40"
+                className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-40"
               >
                 <Trash2 className="h-4 w-4" />
               </button>

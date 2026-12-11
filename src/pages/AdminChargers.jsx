@@ -638,7 +638,7 @@ export default function AdminChargers() {
   return (
     <div className="space-y-8">
       <div>
-        <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps team</div>
+        <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps team</div>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Charger PINs and QR codes</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">Import charger serial numbers and PINs, with optional supply destinations. Save records immediately and choose whether to activate printable QR labels now or later. Earlier batches are preserved.</p>
       </div>

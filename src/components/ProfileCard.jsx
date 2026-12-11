@@ -9,21 +9,21 @@ export default function ProfileCard({ name = 'Installer', score = null, status =
           {avatarUrl ? (
             <>
               <Image src={avatarUrl} alt={`${name} profile`} fittingType="fill" className="w-full h-full object-cover" />
-              <span className={`absolute inset-0 flex items-center justify-center bg-black/60 px-3 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-white transition-opacity duration-200 ${uploadingPhoto ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'}`}>
+              <span className={`absolute inset-0 flex items-center justify-center bg-black/60 px-3 text-center text-sm font-semibold uppercase tracking-[0.12em] text-white transition-opacity duration-200 ${uploadingPhoto ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'}`}>
                 {uploadingPhoto ? 'Uploading…' : 'Change image'}
               </span>
             </>
           ) : (
             <span className="flex flex-col items-center gap-2 px-3 text-center text-primary">
               <Camera className="w-8 h-8" />
-              <span className="text-[10px] font-semibold uppercase tracking-[0.12em]">{uploadingPhoto ? 'Uploading…' : 'Upload photo'}</span>
+              <span className="text-sm font-semibold uppercase tracking-[0.12em]">{uploadingPhoto ? 'Uploading…' : 'Upload photo'}</span>
             </span>
           )}
           <input type="file" accept="image/*" className="sr-only" onChange={onPhotoSelect} disabled={uploadingPhoto} />
         </label>
         <div className="flex-1 text-center sm:text-left">
           <h1 className="text-2xl font-semibold tracking-tight">{name}</h1>
-          <div className="mt-1 text-[11px] uppercase tracking-[0.2em] text-accent">{statusLabel}</div>
+          <div className="mt-1 text-sm uppercase tracking-[0.16em] text-accent">{statusLabel}</div>
           {region && <div className="text-sm text-muted-foreground mt-1">{region}</div>}
           <div className="mt-3 flex items-center justify-center gap-2 sm:justify-start">
             <Award className="h-5 w-5 text-accent" />
@@ -47,7 +47,7 @@ export default function ProfileCard({ name = 'Installer', score = null, status =
           {stats.map(([label, value]) => (
             <div key={label}>
               <div className="text-2xl font-semibold">{value}</div>
-              <div className="text-[11px] uppercase tracking-[0.15em] text-muted-foreground/80 mt-1">{label}</div>
+              <div className="text-sm uppercase tracking-[0.12em] text-muted-foreground/80 mt-1">{label}</div>
             </div>
           ))}
         </div>

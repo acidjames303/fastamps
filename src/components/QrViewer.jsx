@@ -86,7 +86,7 @@ export default function QrViewer({
       <div className="border-b border-border bg-muted/40 p-4 md:p-5">
         <div className="grid gap-3 xl:grid-cols-[minmax(220px,1.3fr)_minmax(190px,1fr)_160px_auto] xl:items-end">
           <div>
-            <label htmlFor="saved-batch-selector" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Batch</label>
+            <label htmlFor="saved-batch-selector" className="text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">Batch</label>
             <div className="mt-1.5 flex gap-1.5">
               <SheetSelect
                 id="saved-batch-selector"
@@ -114,7 +114,7 @@ export default function QrViewer({
           </div>
 
           <div>
-            <label htmlFor="qr-search" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Search serial or PIN</label>
+            <label htmlFor="qr-search" className="text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">Search serial or PIN</label>
             <div className="relative mt-1.5">
               <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input id="qr-search" value={searchQuery} onChange={(event) => onSearchChange(event.target.value)} placeholder="Find a charger" className="h-11 bg-background pl-9" />

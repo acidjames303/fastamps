@@ -34,7 +34,7 @@ export default function SheetSelect({
   return (
     <div className={cn("w-full", className)}>
       {label ? (
-        <label htmlFor={id} className="mb-1 block text-xs font-semibold text-muted-foreground">
+        <label htmlFor={id} className="mb-1 block text-sm font-semibold text-muted-foreground">
           {label}
         </label>
       ) : null}

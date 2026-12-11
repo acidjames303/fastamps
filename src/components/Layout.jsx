@@ -11,7 +11,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import BrandLogo from '@/components/BrandLogo';
 import MoreDrawer from '@/components/mobile/MoreDrawer';
 import SubpageBackBar from '@/components/mobile/SubpageBackBar';
-import { AdminMobilePanes, InstallerMobilePanes } from '@/components/mobile/MobileTabPanes';
+import { AdminMobilePanes, InstallerMobilePanes, SubpageRefresh } from '@/components/mobile/MobileTabPanes';
 import {
   isPrimaryTabPath,
   saveTabScroll,
@@ -122,7 +122,7 @@ export default function Layout() {
             <BrandLogo className="h-12 w-24 min-[390px]:w-36 sm:h-20 sm:w-56 shrink-0" />
             <div className="block min-w-0 border-l border-border pl-2 sm:pl-2.5 sm:pl-3 leading-none self-center">
               <div className="font-semibold tracking-tight text-sm sm:text-lg text-foreground">Connect</div>
-              <div className="text-[7px] min-[390px]:text-[8px] sm:text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.22em] mt-1 font-semibold text-accent">The network that pays</div>
+              <div className="text-sm uppercase tracking-[0.14em] sm:tracking-[0.18em] mt-1 font-semibold text-accent leading-tight">The network that pays</div>
             </div>
           </Link>
 
@@ -174,7 +174,7 @@ export default function Layout() {
 
           <div className="flex md:hidden shrink-0 items-center gap-1">
             <ThemeToggle />
-            <button type="button" onClick={() => base44.auth.logout(window.location.origin + '/login')} className="h-10 w-10 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Sign out" aria-label="Sign out">
+            <button type="button" onClick={() => base44.auth.logout(window.location.origin + '/login')} className="h-12 w-12 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Sign out" aria-label="Sign out">
               <LogOut className="w-5 h-5" />
             </button>
           </div>
@@ -200,7 +200,9 @@ export default function Layout() {
                 title={SUBPAGE_TITLES[location.pathname] || 'Back'}
                 fallbackTo="/"
               />
-              <Outlet />
+              <SubpageRefresh path={location.pathname} isAdmin={isAdmin}>
+                <Outlet />
+              </SubpageRefresh>
             </div>
           ) : null}
         </div>
@@ -219,7 +221,7 @@ export default function Layout() {
                 key={to}
                 type="button"
                 onClick={() => goTab(to)}
-                className={`py-2.5 flex flex-col items-center gap-1 text-[10px] transition-colors ${active ? 'text-primary' : 'text-muted-foreground'}`}
+                className={`min-h-12 py-2 flex flex-col items-center justify-center gap-0.5 text-sm transition-colors ${active ? 'text-primary' : 'text-muted-foreground'}`}
                 aria-current={active ? 'page' : undefined}
               >
                 <Icon className="w-5 h-5" />
@@ -234,7 +236,7 @@ export default function Layout() {
               if (currentKey) saveTabScroll(currentKey);
               setMoreOpen(true);
             }}
-            className={`py-2.5 flex flex-col items-center gap-1 text-[10px] transition-colors ${moreActive || moreOpen ? 'text-primary' : 'text-muted-foreground'}`}
+            className={`min-h-12 py-2 flex flex-col items-center justify-center gap-0.5 text-sm transition-colors ${moreActive || moreOpen ? 'text-primary' : 'text-muted-foreground'}`}
             aria-haspopup="dialog"
             aria-expanded={moreOpen}
           >
@@ -251,7 +253,7 @@ export default function Layout() {
         title={isAdmin ? 'Admin more' : 'More'}
       />
 
-      <footer className="hidden md:block max-w-6xl mx-auto px-5 py-4 text-center text-[11px] text-muted-foreground/60">
+      <footer className="hidden md:block max-w-6xl mx-auto px-5 py-4 text-center text-sm text-muted-foreground/60">
         <nav className="mb-2 flex flex-wrap items-center justify-center gap-3" aria-label="Legal">
           <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link to="/terms" className="hover:text-foreground">Terms</Link>

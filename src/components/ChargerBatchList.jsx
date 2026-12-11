@@ -61,7 +61,7 @@ export default function ChargerBatchList({ chargers, onSelect, onToggleSelect, o
                   onClick={() => onToggleBatchSelect?.(batch.items.map((c) => c.id))}
                   aria-pressed={allSel}
                   aria-label={allSel ? `Remove all ${batch.name} codes from selection` : `Select all ${batch.name} codes`}
-                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition focus:outline-none focus:ring-2 focus:ring-accent ${allSel ? 'border-accent bg-accent text-white' : 'border-border bg-background text-muted-foreground hover:border-accent/50 hover:text-accent'}`}
+                  className={`inline-flex h-12 w-12 items-center justify-center rounded-lg border transition focus:outline-none focus:ring-2 focus:ring-accent ${allSel ? 'border-accent bg-accent text-white' : 'border-border bg-background text-muted-foreground hover:border-accent/50 hover:text-accent'}`}
                 >
                   {allSel ? <CheckSquare2 className="h-4 w-4" /> : <Square className="h-4 w-4" />}
                 </button>

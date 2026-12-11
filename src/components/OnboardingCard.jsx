@@ -159,7 +159,7 @@ export default function OnboardingCard({ user }) {
     <div className="mx-auto max-w-xl rounded-3xl border border-border bg-muted/60 p-6 sm:p-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Step {step} of 2</div>
+          <div className="text-sm font-semibold uppercase tracking-[0.16em] text-accent">Step {step} of 2</div>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">{step === 1 ? 'Tell us about you' : 'Your work and wholesalers'}</h1>
         </div>
         <div className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-xs font-medium text-accent">{step === 1 ? 'Your details' : 'Work details'}</div>

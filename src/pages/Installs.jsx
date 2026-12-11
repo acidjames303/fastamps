@@ -39,7 +39,7 @@ export default function Installs() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <div className="text-[11px] uppercase tracking-[0.22em] text-accent">Proof. Warranty. Reward.</div>
+          <div className="text-sm uppercase tracking-[0.18em] text-accent">Proof. Warranty. Reward.</div>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">My installs</h1>
           <p className="mt-2 text-muted-foreground">Track every FastAmps charger you have registered.</p>
         </div>
@@ -56,7 +56,7 @@ export default function Installs() {
         ].map(([label, value]) => (
           <div key={label} className="rounded-2xl border border-border bg-muted/60 p-4 md:p-5">
             <div className="text-xl md:text-3xl font-semibold">{value}</div>
-            <div className="mt-1 text-[10px] md:text-xs uppercase tracking-[0.12em] text-muted-foreground/70">{label}</div>
+            <div className="mt-1 text-sm uppercase tracking-[0.12em] text-muted-foreground/70">{label}</div>
           </div>
         ))}
       </section>
@@ -89,7 +89,7 @@ export default function Installs() {
                       </div>
                     </div>
                   </div>
-                  <div className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] ${meta.className}`}>
+                  <div className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm uppercase tracking-[0.12em] ${meta.className}`}>
                     <meta.Icon className="w-3.5 h-3.5" />{meta.label}
                   </div>
                 </div>

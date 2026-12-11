@@ -87,7 +87,7 @@ export default function AdminOverview() {
   return (
     <div className="space-y-8">
       <section className="overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/20 via-muted/60 to-transparent p-7 md:p-10">
-        <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps team</div>
+        <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps team</div>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight">Installer programme overview</h1>
         <p className="mt-4 max-w-2xl text-foreground/70">
           Manage installers, review warranty and reward claims, add charger PINs, generate QR codes and monitor programme performance.
@@ -113,7 +113,7 @@ export default function AdminOverview() {
               <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1" />
             </div>
             <div className="mt-3 text-2xl font-semibold">{value}</div>
-            <div className="mt-1 text-[10px] uppercase tracking-[0.13em] text-muted-foreground/70">{label}</div>
+            <div className="mt-1 text-sm uppercase tracking-[0.12em] text-muted-foreground/70">{label}</div>
           </Link>
         ))}
       </section>
@@ -136,7 +136,7 @@ export default function AdminOverview() {
       <section>
         <div className="mb-4 flex items-end justify-between gap-4">
           <div>
-            <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Installer records</div>
+            <div className="text-sm uppercase tracking-[0.16em] text-muted-foreground">Installer records</div>
             <h2 className="mt-1 text-xl font-semibold">Latest registrations</h2>
           </div>
           <Button asChild variant="outline" className="border-border bg-background">

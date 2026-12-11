@@ -144,7 +144,7 @@ export default function AdminInstalls() {
   return (
     <div className="space-y-8">
       <div>
-        <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps team</div>
+        <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps team</div>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">{pageTitle}</h1>
         <p className="mt-2 text-muted-foreground">{selectedClaim ? `${selectedClaim.installer_name} · ${selectedClaim.site_postcode}` : `${pending.length} claim${pending.length === 1 ? '' : 's'} waiting for a decision.`}</p>
         {!selectedClaim && selectedRange !== 'all' && (

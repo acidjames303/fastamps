@@ -170,7 +170,7 @@ export default function AdminBetaTest() {
   return (
     <div className="space-y-8">
       <div>
-        <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps team</div>
+        <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps team</div>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Home beta test</h1>
         <p className="mt-2 max-w-3xl text-muted-foreground">
 Test real installer registration and warranty evidence using a deliberately marked demo charger. Demo claims are excluded from payable rewards. Record outcomes in the separate QA checklist.
@@ -221,7 +221,7 @@ Test real installer registration and warranty evidence using a deliberately mark
         <>
           <section className="grid gap-5 lg:grid-cols-[0.7fr_1.3fr]">
             <article className="rounded-3xl border border-border bg-muted/60 p-6">
-              <div className="text-[11px] uppercase tracking-[0.18em] text-accent">Current test charger</div>
+              <div className="text-sm uppercase tracking-[0.16em] text-accent">Current test charger</div>
               <div className="mt-4 text-2xl font-semibold">{charger.serial_number}</div>
               <div className="mt-2 flex items-center gap-2 text-foreground/80"><KeyRound className="h-4 w-4 text-accent" />PIN {charger.pin_code}</div>
               <div className="mt-5 rounded-xl bg-black/[0.04] dark:bg-black/15 p-4 text-sm">
@@ -266,7 +266,7 @@ Test real installer registration and warranty evidence using a deliberately mark
 
           <section>
             <div className="mb-4">
-              <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">2. Test the installer entry route</div>
+              <div className="text-sm uppercase tracking-[0.16em] text-muted-foreground">2. Test the installer entry route</div>
               <h2 className="mt-1 text-xl font-semibold">Charger claim QR vs static website QR</h2>
               <p className="mt-2 text-sm text-muted-foreground">
                 The charger-specific QR must identify this unique unit. The trade-show / marketing QR is a static website link only and must never create a claim.
@@ -308,7 +308,7 @@ Test real installer registration and warranty evidence using a deliberately mark
           </section>
 
           <section className="rounded-3xl border border-border bg-muted/60 p-6 md:p-8">
-            <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">3. Review as FastAmps</div>
+            <div className="text-sm uppercase tracking-[0.16em] text-muted-foreground">3. Review as FastAmps</div>
             {loadingChargers || loadingClaim ? (
               <div className="mt-5 text-sm text-muted-foreground">Checking for the installer claim...</div>
             ) : !claim ? (
