@@ -337,7 +337,7 @@ export default function SubmitInstall() {
     return (
       <div className="max-w-xl space-y-6">
         <div>
-          <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps Connect</div>
+          <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps Connect</div>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Register an install</h1>
           <p className="mt-2 text-muted-foreground">
             Scan the charger QR code, or enter both its serial number and six-digit PIN. Then take two quick photos to register your installation.
@@ -411,7 +411,7 @@ export default function SubmitInstall() {
   return (
     <div className="max-w-3xl space-y-7">
       <div>
-        <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps Connect</div>
+        <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps Connect</div>
         <h1 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">Photograph the installed charger</h1>
         <p className="mt-2 text-muted-foreground">
           Charger {charger.serial_number} is verified. Take two photos to confirm the physical unit and its finished installation.
@@ -547,7 +547,7 @@ export default function SubmitInstall() {
         <label className="flex items-start gap-3 rounded-xl border border-border bg-black/[0.03] dark:bg-black/10 p-4 text-sm text-foreground/80">
           <input type="checkbox" required checked={form.consent_confirmed}
             onChange={(event) => setForm({ ...form, consent_confirmed: event.target.checked })}
-            className="mt-0.5 h-4 w-4 accent-blue-500" />
+            className="mt-0.5 h-6 w-6 shrink-0 accent-blue-500" />
           <span>I confirm this is a genuine FastAmps installation and the information supplied is accurate.</span>
         </label>
 

@@ -45,14 +45,14 @@ export default function ChargerRecordRow({ charger, selected, onToggleSelect, on
   if (!deletable) {
     return (
       <div className="flex items-center gap-3 px-5 py-4">
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 text-[10px] uppercase tracking-[0.14em] text-muted-foreground/50" aria-hidden="true">
+        <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 text-sm uppercase tracking-[0.12em] text-muted-foreground/50" aria-hidden="true">
           <Square className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-medium truncate">{charger.serial_number}</div>
           <div className="mt-1 text-xs text-muted-foreground/70 truncate">{charger.product_model} · {charger.batch_reference || 'No batch reference'} · Downloaded {downloadCount} time{downloadCount === 1 ? '' : 's'}</div>
         </div>
-        <div className="text-[10px] uppercase tracking-[0.14em] text-accent shrink-0">{charger.claim_status || 'available'}</div>
+        <div className="text-sm uppercase tracking-[0.12em] text-accent shrink-0">{charger.claim_status || 'available'}</div>
       </div>
     );
   }
@@ -105,7 +105,7 @@ export default function ChargerRecordRow({ charger, selected, onToggleSelect, on
             aria-label={selected
               ? `Remove charger ${charger.serial_number} from selection`
               : `Select charger ${charger.serial_number}`}
-            className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition focus:outline-none focus:ring-2 focus:ring-accent ${selected ? 'border-accent bg-accent text-white' : 'border-border bg-background text-muted-foreground hover:border-accent/50 hover:text-accent'}`}
+            className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border transition focus:outline-none focus:ring-2 focus:ring-accent ${selected ? 'border-accent bg-accent text-white' : 'border-border bg-background text-muted-foreground hover:border-accent/50 hover:text-accent'}`}
           >
             {selected ? <CheckSquare2 className="h-4 w-4" /> : <Square className="h-4 w-4" />}
           </button>
@@ -113,7 +113,7 @@ export default function ChargerRecordRow({ charger, selected, onToggleSelect, on
             <div className="text-sm font-medium truncate">{charger.serial_number}</div>
             <div className="mt-1 text-xs text-muted-foreground/70 truncate">{charger.product_model} · Downloaded {downloadCount} time{downloadCount === 1 ? '' : 's'}</div>
           </div>
-          <div className="shrink-0 text-[10px] uppercase tracking-[0.14em] text-accent">available</div>
+          <div className="shrink-0 text-sm uppercase tracking-[0.12em] text-accent">available</div>
         </motion.div>
       </div>
 

@@ -16,12 +16,12 @@ export default function OpportunityCard({ opportunity, onAccept, busy, mine }) {
   return (
     <div className="rounded-2xl border border-border bg-muted/60 p-5 flex flex-col hover:border-primary/50 transition-colors">
       <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+        <div className="flex items-center gap-2 text-sm uppercase tracking-[0.16em] text-muted-foreground">
           <Icon className="w-4 h-4 text-accent" /> {label}
         </div>
         <div className="text-right">
           <div className="text-2xl font-semibold text-accent leading-none">£{opportunity.reward}</div>
-          <div className="text-[10px] text-muted-foreground/80 mt-1">reward</div>
+          <div className="text-sm text-muted-foreground/80 mt-1">reward</div>
         </div>
       </div>
 

@@ -34,7 +34,7 @@ export default function SheetSelect({
   return (
     <div className={cn("w-full", className)}>
       {label ? (
-        <label htmlFor={id} className="mb-1 block text-xs font-semibold text-muted-foreground">
+        <label htmlFor={id} className="mb-1 block text-sm font-semibold text-muted-foreground">
           {label}
         </label>
       ) : null}
@@ -47,7 +47,7 @@ export default function SheetSelect({
         aria-expanded={open}
         onClick={() => !disabled && setOpen(true)}
         className={cn(
-          "flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 text-left text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50",
+          "flex h-12 w-full items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 text-left text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50",
           triggerClassName,
         )}
       >

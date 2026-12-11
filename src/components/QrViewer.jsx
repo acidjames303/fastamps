@@ -86,7 +86,7 @@ export default function QrViewer({
       <div className="border-b border-border bg-muted/40 p-4 md:p-5">
         <div className="grid gap-3 xl:grid-cols-[minmax(220px,1.3fr)_minmax(190px,1fr)_160px_auto] xl:items-end">
           <div>
-            <label htmlFor="saved-batch-selector" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Batch</label>
+            <label htmlFor="saved-batch-selector" className="text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">Batch</label>
             <div className="mt-1.5 flex gap-1.5">
               <SheetSelect
                 id="saved-batch-selector"
@@ -114,7 +114,7 @@ export default function QrViewer({
           </div>
 
           <div>
-            <label htmlFor="qr-search" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Search serial or PIN</label>
+            <label htmlFor="qr-search" className="text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">Search serial or PIN</label>
             <div className="relative mt-1.5">
               <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input id="qr-search" value={searchQuery} onChange={(event) => onSearchChange(event.target.value)} placeholder="Find a charger" className="h-11 bg-background pl-9" />
@@ -177,7 +177,7 @@ export default function QrViewer({
         <>
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[820px] border-collapse">
-              <thead className="bg-muted/35 text-left text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+              <thead className="bg-muted/35 text-left text-sm uppercase tracking-[0.12em] text-muted-foreground">
                 <tr>
                   <th className="w-16 px-4 py-3">Select</th>
                   <th className="px-4 py-3">Serial number</th>
@@ -197,7 +197,7 @@ export default function QrViewer({
                   return (
                     <tr key={charger.id} className="transition hover:bg-muted/30">
                       <td className="px-4 py-3">
-                        <button type="button" disabled={!available} onClick={() => onToggleSelect(charger.id)} aria-label={selected ? `Deselect ${charger.serial_number}` : `Select ${charger.serial_number}`} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${selected ? 'border-accent bg-accent text-white' : 'border-border bg-background text-muted-foreground'} ${!available ? 'cursor-not-allowed opacity-35' : 'hover:border-accent hover:text-accent'}`}>
+                        <button type="button" disabled={!available} onClick={() => onToggleSelect(charger.id)} aria-label={selected ? `Deselect ${charger.serial_number}` : `Select ${charger.serial_number}`} className={`inline-flex h-12 w-12 items-center justify-center rounded-lg border transition ${selected ? 'border-accent bg-accent text-white' : 'border-border bg-background text-muted-foreground'} ${!available ? 'cursor-not-allowed opacity-35' : 'hover:border-accent hover:text-accent'}`}>
                           {selected ? <CheckSquare2 className="h-4 w-4" /> : <Square className="h-4 w-4" />}
                         </button>
                       </td>
@@ -225,7 +225,7 @@ export default function QrViewer({
               return (
                 <article key={charger.id} className="p-4">
                   <div className="flex items-start gap-3">
-                    <button type="button" disabled={!available} onClick={() => onToggleSelect(charger.id)} aria-label={selected ? `Deselect ${charger.serial_number}` : `Select ${charger.serial_number}`} className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${selected ? 'border-accent bg-accent text-white' : 'border-border text-muted-foreground'} ${!available ? 'opacity-35' : ''}`}>
+                    <button type="button" disabled={!available} onClick={() => onToggleSelect(charger.id)} aria-label={selected ? `Deselect ${charger.serial_number}` : `Select ${charger.serial_number}`} className={`mt-0.5 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border ${selected ? 'border-accent bg-accent text-white' : 'border-border text-muted-foreground'} ${!available ? 'opacity-35' : ''}`}>
                       {selected ? <CheckSquare2 className="h-4 w-4" /> : <Square className="h-4 w-4" />}
                     </button>
                     <div className="min-w-0 flex-1">

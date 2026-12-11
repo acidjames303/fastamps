@@ -154,7 +154,7 @@ export default function AdminReports() {
     <div className="space-y-8">
       <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps team</div>
+          <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps team</div>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Programme reporting</h1>
           <p className="mt-2 max-w-2xl text-muted-foreground">
             Measure installer activation, repeat use, approved installations, wholesaler activity and pilot cost.
@@ -202,8 +202,8 @@ export default function AdminReports() {
                     <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
                   </div>
                   <div className="mt-3 text-2xl font-semibold">{value}</div>
-                  <div className="mt-1 text-[10px] uppercase tracking-[0.13em] text-muted-foreground/70">{label}</div>
-                  <p className="mt-2 text-[11px] leading-4 text-muted-foreground">{helper}</p>
+                  <div className="mt-1 text-sm uppercase tracking-[0.12em] text-muted-foreground/70">{label}</div>
+                  <p className="mt-2 text-sm leading-5 text-muted-foreground">{helper}</p>
                 </>
               );
               const className = 'group min-h-40 rounded-2xl border border-border bg-muted/60 p-4 text-left transition-colors hover:border-accent/50 hover:bg-accent/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
@@ -291,7 +291,7 @@ export default function AdminReports() {
               </p>
               <div className="mt-5 overflow-x-auto">
                 <table className="w-full min-w-[620px] text-left text-sm">
-                  <thead className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground/70">
+                  <thead className="text-sm uppercase tracking-[0.12em] text-muted-foreground/70">
                     <tr>
                       <th className="pb-3 font-medium">Wholesaler</th>
                       <th className="pb-3 font-medium">Branch</th>
@@ -337,7 +337,7 @@ export default function AdminReports() {
               <p className="mt-1 text-sm text-muted-foreground">Estimated programme-attributed charger value compared with the direct pilot costs.</p>
 
               <div className="mt-5 rounded-2xl border border-accent/20 bg-background/50 p-4">
-                <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Reference sales value generated</div>
+                <div className="text-sm uppercase tracking-[0.12em] text-muted-foreground">Reference sales value generated</div>
                 <div className="mt-1 text-3xl font-semibold">{money(summary.reference_order_value)}</div>
                 <p className="mt-1 text-xs text-muted-foreground">{summary.approved || 0} approved chargers × {money(report?.assumptions?.reference_charger_value || 220)} reference value</p>
               </div>
@@ -375,7 +375,7 @@ export default function AdminReports() {
                     ].map(([label, value]) => (
                       <div key={label} className="rounded-xl border border-border bg-muted/60 p-3">
                         <div className="text-xl font-semibold">{value}</div>
-                        <div className="mt-1 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">{label}</div>
+                        <div className="mt-1 text-sm uppercase tracking-[0.12em] text-muted-foreground">{label}</div>
                       </div>
                     ))}
                   </div>
@@ -405,11 +405,11 @@ export default function AdminReports() {
                               <div className="mt-1 text-xs text-muted-foreground">Charger {claim.serial_number} · {String(claim.status || '').replaceAll('_', ' ')}</div>
                             </div>
                             {claim.bought_elsewhere ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-amber-700 dark:text-amber-200"><AlertTriangle className="h-3 w-3" />Bought elsewhere</span>
+                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-sm font-semibold uppercase tracking-[0.1em] text-amber-700 dark:text-amber-200"><AlertTriangle className="h-3 w-3" />Bought elsewhere</span>
                             ) : !claim.purchase_recorded ? (
-                              <span className="rounded-full bg-muted px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Purchase not recorded</span>
+                              <span className="rounded-full bg-muted px-2.5 py-1 text-sm font-semibold uppercase tracking-[0.1em] text-muted-foreground">Purchase not recorded</span>
                             ) : (
-                              <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-emerald-700 dark:text-emerald-200">Matches nomination</span>
+                              <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-sm font-semibold uppercase tracking-[0.1em] text-emerald-700 dark:text-emerald-200">Matches nomination</span>
                             )}
                           </div>
                           <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
@@ -439,7 +439,7 @@ export default function AdminReports() {
               <article className="flex flex-col rounded-3xl border border-border bg-muted/60 p-6">
                 <div className="flex items-start justify-between gap-3">
                   <BarChart3 className="h-5 w-5 text-accent" />
-                  <span className="rounded-full bg-accent/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">One row per installer</span>
+                  <span className="rounded-full bg-accent/10 px-3 py-1 text-sm font-semibold uppercase tracking-[0.12em] text-accent">One row per installer</span>
                 </div>
                 <h3 className="mt-4 text-lg font-semibold">Installer directory and activity</h3>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">Use this to manage installer relationships. It includes installers who registered or submitted a claim during the selected period.</p>
@@ -461,7 +461,7 @@ export default function AdminReports() {
               <article className="flex flex-col rounded-3xl border border-border bg-muted/60 p-6">
                 <div className="flex items-start justify-between gap-3">
                   <ShieldCheck className="h-5 w-5 text-accent" />
-                  <span className="rounded-full bg-accent/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent">One row per claim</span>
+                  <span className="rounded-full bg-accent/10 px-3 py-1 text-sm font-semibold uppercase tracking-[0.12em] text-accent">One row per claim</span>
                 </div>
                 <h3 className="mt-4 text-lg font-semibold">Installation, warranty and rewards</h3>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">Use this for operational checks and audit history. Each row represents one charger installation claim.</p>

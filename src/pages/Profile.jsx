@@ -240,7 +240,7 @@ export default function Profile() {
           <div className="mt-4 space-y-3 rounded-xl border border-amber-500/25 bg-amber-500/5 p-4">
             <p className="text-sm text-foreground/80">Accept the updated programme terms to share your referral code and redeem rewards.</p>
             <label className="flex items-start gap-2 text-xs text-muted-foreground">
-              <input type="checkbox" className="mt-0.5" checked={acceptExistingTerms} onChange={(event) => setAcceptExistingTerms(event.target.checked)} />
+              <input type="checkbox" className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600" checked={acceptExistingTerms} onChange={(event) => setAcceptExistingTerms(event.target.checked)} />
               <span>I agree to the <Link to="/programme-terms" target="_blank" rel="noopener noreferrer" className="text-accent underline">FastAmps installer and referral terms</Link> (version {PROGRAMME_TERMS_VERSION}).</span>
             </label>
             <Button type="button" size="sm" disabled={!acceptExistingTerms || termsSaving} onClick={async () => {
@@ -284,9 +284,9 @@ export default function Profile() {
           <p className="mt-3 text-xs text-muted-foreground">The code must be entered during registration. Each installation requires FastAmps approval, and only one reward is issued for each referred installer who reaches five approved installs.</p>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl border border-border bg-background p-3"><div className="font-semibold">{installer.referrals || 0}</div><div className="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground">Referred</div></div>
-          <div className="rounded-xl border border-border bg-background p-3"><div className="font-semibold">{installer.qualified_referrals || 0}</div><div className="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground">Qualified</div></div>
-          <div className="rounded-xl border border-border bg-background p-3"><div className="font-semibold">£{Number(installer.referral_discounts_available || 0) * 20}</div><div className="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground">Referral credit</div></div>
+          <div className="rounded-xl border border-border bg-background p-3"><div className="font-semibold">{installer.referrals || 0}</div><div className="mt-1 text-sm uppercase tracking-wide text-muted-foreground">Referred</div></div>
+          <div className="rounded-xl border border-border bg-background p-3"><div className="font-semibold">{installer.qualified_referrals || 0}</div><div className="mt-1 text-sm uppercase tracking-wide text-muted-foreground">Qualified</div></div>
+          <div className="rounded-xl border border-border bg-background p-3"><div className="font-semibold">£{Number(installer.referral_discounts_available || 0) * 20}</div><div className="mt-1 text-sm uppercase tracking-wide text-muted-foreground">Referral credit</div></div>
         </div>
         <ReferralProgress userEmail={data?.user?.email} />
       </section>

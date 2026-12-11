@@ -159,7 +159,7 @@ export default function OnboardingCard({ user }) {
     <div className="mx-auto max-w-xl rounded-3xl border border-border bg-muted/60 p-6 sm:p-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">Step {step} of 2</div>
+          <div className="text-sm font-semibold uppercase tracking-[0.16em] text-accent">Step {step} of 2</div>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">{step === 1 ? 'Tell us about you' : 'Your work and wholesalers'}</h1>
         </div>
         <div className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-xs font-medium text-accent">{step === 1 ? 'Your details' : 'Work details'}</div>
@@ -268,7 +268,7 @@ export default function OnboardingCard({ user }) {
               <p className="text-xs text-muted-foreground">Ask the installer who invited you for their FastAmps referral code. We will verify it when you create your profile.</p>
             </div>
             <label className="flex items-start gap-3 rounded-xl border border-accent/25 bg-accent/5 p-4 text-sm">
-              <input type="checkbox" className="mt-1 h-4 w-4 accent-blue-600" checked={Boolean(form.terms_accepted)} onChange={(event) => update('terms_accepted', event.target.checked)} required />
+              <input type="checkbox" className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600" checked={Boolean(form.terms_accepted)} onChange={(event) => update('terms_accepted', event.target.checked)} required />
               <span>I have read and agree to the <button type="button" onClick={() => setTermsOpen(true)} className="font-semibold text-accent underline underline-offset-2">installer and referral programme terms</button>. I confirm that my reward and referral submissions will reflect genuine work and comply with applicable employer or client rules.</span>
             </label>
             <div className="flex flex-col-reverse gap-3 sm:flex-row">

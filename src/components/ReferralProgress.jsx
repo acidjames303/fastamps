@@ -71,7 +71,7 @@ export default function ReferralProgress({ userEmail }) {
             ].map(([label, value]) => (
               <div key={label} className="rounded-xl border border-border bg-muted/35 p-3">
                 <div className="text-xl font-semibold">{value}</div>
-                <div className="mt-1 text-[10px] leading-4 uppercase tracking-wide text-muted-foreground">{label}</div>
+                <div className="mt-1 text-sm leading-5 uppercase tracking-wide text-muted-foreground">{label}</div>
               </div>
             ))}
           </div>

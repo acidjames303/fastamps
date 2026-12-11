@@ -73,7 +73,15 @@ export function InstallerMobilePanes({ active }) {
         </Refreshable>
       </Pane>
       <Pane id="wallet" active={key === "/earnings"}>
-        <Earnings />
+        <Refreshable
+          queryKeys={[
+            ["install-claims", email],
+            ["installer"],
+            ["installer-voucher-requests", email],
+          ]}
+        >
+          <Earnings />
+        </Refreshable>
       </Pane>
     </>
   );
@@ -116,8 +124,47 @@ export function AdminMobilePanes({ active }) {
         </Refreshable>
       </Pane>
       <Pane id="admin-vouchers" active={key === "/admin/vouchers"}>
-        <AdminVouchers />
+        <Refreshable
+          queryKeys={[["admin-voucher-requests"], ["admin-install-claims"]]}
+        >
+          <AdminVouchers />
+        </Refreshable>
       </Pane>
     </>
   );
+}
+
+/** Pull-to-refresh for More-drawer destinations (Profile, reports, etc.). */
+export function SubpageRefresh({ path, isAdmin, children }) {
+  const queryKeys = (() => {
+    if (path === "/profile" || path.startsWith("/profile/")) {
+      return [["installer"], ["install-claims"]];
+    }
+    if (path.startsWith("/admin/reports")) {
+      return [["programme-report"]];
+    }
+    if (path.startsWith("/admin/chargers")) {
+      return [["admin-chargers"], ["wholesaler-branch-directory"]];
+    }
+    if (path.startsWith("/admin/fraud-review")) {
+      return [
+        ["fraud-installers"],
+        ["fraud-claims"],
+        ["fraud-vouchers"],
+        ["fraud-review-audit"],
+      ];
+    }
+    if (path.startsWith("/admin/beta-test")) {
+      return [["home-beta-chargers"], ["home-beta-claim"]];
+    }
+    if (path.startsWith("/admin/qa")) {
+      return [["fastamps-v1-qa-results"]];
+    }
+    if (isAdmin) {
+      return [["admin-installers-overview"], ["admin-claims-overview"]];
+    }
+    return [["installer"], ["install-claims"]];
+  })();
+
+  return <Refreshable queryKeys={queryKeys}>{children}</Refreshable>;
 }

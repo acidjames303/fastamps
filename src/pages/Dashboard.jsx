@@ -45,7 +45,7 @@ export default function Dashboard() {
     <div className="space-y-8">
       <section className="overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/20 via-muted/60 to-transparent">
         <div className="p-7 md:p-10">
-          <div className="text-[11px] uppercase tracking-[0.22em] text-accent">Simple. Robust. Reliable.</div>
+          <div className="text-sm uppercase tracking-[0.18em] text-accent">Simple. Robust. Reliable.</div>
           <h1 className="mt-3 max-w-2xl text-4xl md:text-5xl font-semibold tracking-tight">{firstName}, every FastAmps install should pay.</h1>
           <p className="mt-4 max-w-xl text-foreground/70">Enter the unique charger PIN or scan its QR code, photograph the fitted charger, then submit the warranty and reward in one go.</p>
           <Button asChild className="mt-7 h-12 bg-primary text-white hover:bg-primary/85 font-semibold px-6">
@@ -60,14 +60,14 @@ export default function Dashboard() {
           ].map(([label, value]) => (
             <div key={label} className="px-4 py-4 md:px-8 md:py-5 border-r last:border-r-0 border-border">
               <div className="text-xl md:text-2xl font-semibold">{value}</div>
-              <div className="mt-1 text-[9px] md:text-[11px] uppercase tracking-[0.15em] text-muted-foreground/70">{label}</div>
+              <div className="mt-1 text-sm uppercase tracking-[0.12em] text-muted-foreground/70">{label}</div>
             </div>
           ))}
         </div>
       </section>
 
       <section className="rounded-3xl border border-accent/25 bg-accent/[0.07] p-6 md:p-7">
-        <div className="flex items-center gap-2 text-accent"><ShieldCheck className="w-5 h-5" /><span className="text-[11px] uppercase tracking-[0.18em]">Current offer</span></div>
+        <div className="flex items-center gap-2 text-accent"><ShieldCheck className="w-5 h-5" /><span className="text-sm uppercase tracking-[0.16em]">Current offer</span></div>
         <div className="mt-3 text-3xl font-semibold">£10 + £10</div>
         <div className="mt-1 text-sm text-foreground/70">A £10 welcome bonus, then £10 for every approved FastAmps installation.</div>
         <div className="mt-4 text-xs text-muted-foreground/80">
@@ -81,7 +81,7 @@ export default function Dashboard() {
       <section>
         <div className="mb-4 flex items-end justify-between">
           <div>
-            <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Latest activity</div>
+            <div className="text-sm uppercase tracking-[0.16em] text-muted-foreground">Latest activity</div>
             <h2 className="mt-1 text-xl font-semibold">Your installation claims</h2>
           </div>
           <Link to="/installs" className="text-sm text-accent flex items-center gap-1">View all <ArrowRight className="w-4 h-4" /></Link>

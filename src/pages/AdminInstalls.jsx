@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Clock3, ExternalLink, Gift, Loader2, MapPin, RotateCcw, ShieldCheck, TriangleAlert, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, Clock3, ExternalLink, Gift, Loader2, MapPin, RotateCcw, ShieldCheck, TriangleAlert, XCircle } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useInstaller } from '@/hooks/useInstaller';
 import { Button } from '@/components/ui/button';
@@ -141,10 +141,29 @@ export default function AdminInstalls() {
         ? 'Approved installations'
         : 'Installation review';
 
+  const clearClaimFocus = () => {
+    const nextParams = {};
+    if (selectedStatus !== 'all') nextParams.status = selectedStatus;
+    if (selectedRange !== 'all') nextParams.range = selectedRange;
+    setSearchParams(nextParams);
+  };
+
   return (
     <div className="space-y-8">
       <div>
-        <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps team</div>
+        {selectedClaimId ? (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={clearClaimFocus}
+            className="mb-3 -ml-2 h-12 min-w-12 gap-1 px-2 text-sm font-semibold text-foreground hover:bg-muted/70"
+            aria-label="Back to installation reviews"
+          >
+            <ChevronLeft className="h-5 w-5" />
+            Back to reviews
+          </Button>
+        ) : null}
+        <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps team</div>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">{pageTitle}</h1>
         <p className="mt-2 text-muted-foreground">{selectedClaim ? `${selectedClaim.installer_name} · ${selectedClaim.site_postcode}` : `${pending.length} claim${pending.length === 1 ? '' : 's'} waiting for a decision.`}</p>
         {!selectedClaim && selectedRange !== 'all' && (
@@ -198,7 +217,7 @@ export default function AdminInstalls() {
                         </div>
                       )}
                       {typeof latitude === 'number' && typeof longitude === 'number' && (
-                        <a href={`https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-[11px] text-accent hover:underline">
+                        <a href={`https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm text-accent hover:underline">
                           <MapPin className="w-3.5 h-3.5" />
                           {latitude.toFixed(5)}, {longitude.toFixed(5)}{source === 'device' ? ' · device GPS' : ' · from photo'}
                         </a>
@@ -211,11 +230,11 @@ export default function AdminInstalls() {
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-lg font-semibold">{claim.product_model} · {claim.serial_number}</h2>
-                        {claim.is_demo && <span className="rounded-full bg-sky-500/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-700 dark:text-sky-200">{claim.demo_label || 'BETA-DEMO'}</span>}
+                        {claim.is_demo && <span className="rounded-full bg-sky-500/15 px-2.5 py-1 text-sm font-semibold uppercase tracking-[0.12em] text-sky-700 dark:text-sky-200">{claim.demo_label || 'BETA-DEMO'}</span>}
                       </div>
                       <p className="mt-1 text-sm text-muted-foreground">{claim.installer_name} · {claim.installer_mobile} · {claim.installer_email}</p>
                     </div>
-                    <div className="rounded-full bg-muted px-3 py-1 text-[10px] uppercase tracking-[0.14em] text-accent">{claim.status.replace('_', ' ')}</div>
+                    <div className="rounded-full bg-muted px-3 py-1 text-sm uppercase tracking-[0.12em] text-accent">{claim.status.replace('_', ' ')}</div>
                   </div>
                   <div className="mt-4 grid sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-foreground/80">
                     <span>PIN: {claim.pin_code}</span>
@@ -232,7 +251,7 @@ export default function AdminInstalls() {
                         <div className="mt-1 text-xs text-muted-foreground">Supplied to: {source?.supplied_to_name_raw ? [source.supplied_to_name_raw, source.supplied_to_branch_raw].filter(Boolean).join(' · ') : 'Not recorded'}</div>
                         {source?.distribution_branch_id && <div className="mt-1 text-xs text-muted-foreground">Verified branch: {[source.distribution_wholesaler_name, source.distribution_branch_name].filter(Boolean).join(' · ')}</div>}
                         <div className={`mt-2 text-xs ${comparison.status === 'review' ? 'text-amber-700 dark:text-amber-300' : comparison.status === 'matched' ? 'text-emerald-700 dark:text-emerald-300' : 'text-muted-foreground'}`}>{comparison.label}</div>
-                        <div className="mt-1 text-[11px] text-muted-foreground">Different destinations can reflect stock transfers or naming differences. This comparison never automatically rejects a claim.</div>
+                        <div className="mt-1 text-sm text-muted-foreground">Different destinations can reflect stock transfers or naming differences. This comparison never automatically rejects a claim.</div>
                       </div>
                     );
                   })()}

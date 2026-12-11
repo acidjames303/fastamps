@@ -296,7 +296,7 @@ export default function AdminInstallers() {
     <div className="space-y-7">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps team</div>
+          <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps team</div>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Installers</h1>
           <p className="mt-2 text-muted-foreground">Track participation and programme progress. This is private operational oversight, not a public ranking.</p>
         </div>
@@ -369,7 +369,7 @@ export default function AdminInstallers() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold">{installer.full_name || installer.user_email}</span>
-                    {installer.is_demo && <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-200">{installer.demo_label || 'BETA-DEMO'}</span>}
+                    {installer.is_demo && <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-sm font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-200">{installer.demo_label || 'BETA-DEMO'}</span>}
                   </div>
                   <div className="mt-1 truncate text-xs text-muted-foreground">{installer.business_name || 'Independent installer'} · {installer.region || 'Region not supplied'}</div>
                 </div>
@@ -377,7 +377,7 @@ export default function AdminInstallers() {
                   <div className="text-sm font-semibold">{displayedApproved} approved{rangeFilter === 'all' ? '' : ' in period'}</div>
                   <div className="mt-1 text-xs text-muted-foreground">{approvalRate == null ? 'No reviewed claims' : `${approvalRate}% approval`} · {date(lastActivity)}</div>
                 </div>
-                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold ${tierTone[programme.status]}`}>{programme.status}</span>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-sm font-semibold ${tierTone[programme.status]}`}>{programme.status}</span>
               </button>
             );
           })}
@@ -398,7 +398,7 @@ export default function AdminInstallers() {
                   <div>
                     <DialogTitle className="flex flex-wrap items-center gap-2 text-2xl">
                       {selected.installer.full_name || selected.installer.user_email}
-                      {selected.installer.is_demo && <span className="rounded-full bg-sky-500/15 px-2 py-1 text-[9px] uppercase tracking-wider text-sky-700 dark:text-sky-200">BETA-DEMO</span>}
+                      {selected.installer.is_demo && <span className="rounded-full bg-sky-500/15 px-2 py-1 text-sm uppercase tracking-wider text-sky-700 dark:text-sky-200">BETA-DEMO</span>}
                     </DialogTitle>
                     <DialogDescription className="mt-1">{selected.installer.business_name || 'Independent installer'} · Joined {date(selected.installer.created_date)}</DialogDescription>
                   </div>
@@ -420,12 +420,12 @@ export default function AdminInstallers() {
                           <TooltipTrigger asChild>
                             <button type="button" className="w-full cursor-help text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-md" aria-label="Show FastAmps Quality Score breakdown">
                               <div className="flex items-center gap-1.5 text-xl font-semibold">{value}<Info className="h-3.5 w-3.5 text-accent" /></div>
-                              <div className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">FastAmps Quality Score</div>
+                              <div className="mt-1 text-sm uppercase tracking-wider text-muted-foreground">FastAmps Quality Score</div>
                             </button>
                           </TooltipTrigger>
                           <TooltipContent side="bottom" align="start" className="w-72 border border-border bg-popover p-4 text-popover-foreground shadow-xl">
                             <div className="font-semibold">How the score is calculated</div>
-                            <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Internal quality indicator. It is not a public ranking.</p>
+                            <p className="mt-1 text-sm leading-5 text-muted-foreground">Internal quality indicator. It is not a public ranking.</p>
                             {selected.programme.scoreBreakdown ? (
                               <div className="mt-3 space-y-2.5">
                                 {[
@@ -435,11 +435,11 @@ export default function AdminInstallers() {
                                   ['Training', selected.programme.scoreBreakdown.training, '10%'],
                                 ].map(([part, partValue, weight]) => (
                                   <div key={part}>
-                                    <div className="flex justify-between gap-3 text-[11px]"><span>{part} · {weight}</span><strong>{partValue}/100</strong></div>
+                                    <div className="flex justify-between gap-3 text-sm"><span>{part} · {weight}</span><strong>{partValue}/100</strong></div>
                                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-accent" style={{ width: `${partValue}%` }} /></div>
                                   </div>
                                 ))}
-                                <p className="border-t border-border pt-2 text-[10px] leading-4 text-muted-foreground">Claim quality rewards first-time approvals. Integrity is reduced by rejections. Experience grows across the first 15 approved installs. Training is verified through HQ training or received certificates.</p>
+                                <p className="border-t border-border pt-2 text-sm leading-5 text-muted-foreground">Claim quality rewards first-time approvals. Integrity is reduced by rejections. Experience grows across the first 15 approved installs. Training is verified through HQ training or received certificates.</p>
                               </div>
                             ) : (
                               <p className="mt-3 text-xs text-muted-foreground">A score appears after the first claim has been reviewed.</p>
@@ -450,7 +450,7 @@ export default function AdminInstallers() {
                     ) : (
                       <>
                         <div className="text-xl font-semibold">{value}</div>
-                        <div className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
+                        <div className="mt-1 text-sm uppercase tracking-wider text-muted-foreground">{label}</div>
                       </>
                     )}
                   </div>
@@ -516,17 +516,17 @@ export default function AdminInstallers() {
                       <div key={name} className={`rounded-xl border p-3 ${selected.programme.status === name ? 'border-accent bg-accent/[0.07]' : 'border-border bg-muted/30'}`}>
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-sm font-semibold">{name}</span>
-                          <span className={`text-[10px] font-semibold uppercase tracking-wide ${reached ? 'text-emerald-700 dark:text-emerald-300' : 'text-muted-foreground'}`}>{reached ? 'Criteria met' : 'Not yet'}</span>
+                          <span className={`text-sm font-semibold uppercase tracking-wide ${reached ? 'text-emerald-700 dark:text-emerald-300' : 'text-muted-foreground'}`}>{reached ? 'Criteria met' : 'Not yet'}</span>
                         </div>
-                        <p className="mt-1 text-[11px] leading-4 text-muted-foreground">{requirement}</p>
+                        <p className="mt-1 text-sm leading-5 text-muted-foreground">{requirement}</p>
                       </div>
                     ))}
                   </div>
 
                   <div className="mt-4 rounded-xl border border-border bg-muted/50 p-3">
                     <div className="flex items-center justify-between gap-2">
-                      <label htmlFor="installer-status-override" className="text-xs font-semibold">Manual admin override</label>
-                      <span className="text-[10px] text-muted-foreground">Automatic: {selected.programme.automaticStatus}</span>
+                      <label htmlFor="installer-status-override" className="text-sm font-semibold">Manual admin override</label>
+                      <span className="text-sm text-muted-foreground">Automatic: {selected.programme.automaticStatus}</span>
                     </div>
                     <SheetSelect
                       id="installer-status-override"
@@ -539,7 +539,7 @@ export default function AdminInstallers() {
                       disabled={overrideTier.isPending}
                       options={TIERS.map((name) => ({ value: name, label: name }))}
                     />
-                    <label htmlFor="installer-status-reason" className="mt-3 block text-xs font-medium">Internal reason for override</label>
+                    <label htmlFor="installer-status-reason" className="mt-3 block text-sm font-medium">Internal reason for override</label>
                     <Input
                       id="installer-status-reason"
                       value={statusReason}
@@ -550,7 +550,7 @@ export default function AdminInstallers() {
                       placeholder="For example: approved by FastAmps after manual review"
                       className="mt-2 h-10 bg-background"
                     />
-                    <p className="mt-2 text-[11px] leading-4 text-muted-foreground">This reason is stored in the FastAmps audit record. It is not sent to or shown to the installer.</p>
+                    <p className="mt-2 text-sm leading-5 text-muted-foreground">This reason is stored in the FastAmps audit record. It is not sent to or shown to the installer.</p>
                     <div className="mt-3 flex flex-wrap gap-2">
                       <Button
                         type="button"
@@ -565,8 +565,8 @@ export default function AdminInstallers() {
                         <Button type="button" size="sm" variant="outline" onClick={useAutomaticStatus} disabled={overrideTier.isPending}>Use automatic status</Button>
                       )}
                     </div>
-                    {statusOverrideChanged && <p className="mt-2 text-[11px] font-medium text-amber-700 dark:text-amber-300">Unsaved status changes</p>}
-                    {overrideTier.isError && <p className="mt-2 text-[11px] font-medium text-red-500">The status override could not be saved.</p>}
+                    {statusOverrideChanged && <p className="mt-2 text-sm font-medium text-amber-700 dark:text-amber-300">Unsaved status changes</p>}
+                    {overrideTier.isError && <p className="mt-2 text-sm font-medium text-red-500">The status override could not be saved.</p>}
                   </div>
                 </section>
               </div>
@@ -586,7 +586,7 @@ export default function AdminInstallers() {
                 </div>
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-muted/40 p-4">
+                  <label className="flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border border-border bg-muted/40 p-4">
                     <input
                       type="checkbox"
                       checked={trainingDraft.hqCompleted}
@@ -595,7 +595,7 @@ export default function AdminInstallers() {
                         updateTrainingVerification.reset();
                         setTrainingDraft((current) => ({ ...current, hqCompleted: event.target.checked }));
                       }}
-                      className="mt-1 h-4 w-4 accent-blue-600"
+                      className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600"
                     />
                     <span>
                       <span className="block text-sm font-semibold">Full training completed at HQ</span>
@@ -605,7 +605,7 @@ export default function AdminInstallers() {
                     </span>
                   </label>
 
-                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-muted/40 p-4">
+                  <label className="flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border border-border bg-muted/40 p-4">
                     <input
                       type="checkbox"
                       checked={trainingDraft.certificatesReceived}
@@ -614,7 +614,7 @@ export default function AdminInstallers() {
                         updateTrainingVerification.reset();
                         setTrainingDraft((current) => ({ ...current, certificatesReceived: event.target.checked }));
                       }}
-                      className="mt-1 h-4 w-4 accent-blue-600"
+                      className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600"
                     />
                     <span>
                       <span className="block text-sm font-semibold">Certificates received</span>
@@ -669,7 +669,7 @@ export default function AdminInstallers() {
                   ].map(([label, value]) => (
                     <div key={label} className="rounded-xl border border-border bg-muted/50 p-3">
                       <div className="text-xl font-semibold">{value}</div>
-                      <div className="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground">{label}</div>
+                      <div className="mt-1 text-sm uppercase tracking-wide text-muted-foreground">{label}</div>
                     </div>
                   ))}
                 </div>
@@ -688,7 +688,7 @@ export default function AdminInstallers() {
                         <div className="text-sm font-semibold">{referral.installer.full_name || referral.installer.user_email}</div>
                         <div className="mt-1 text-xs text-muted-foreground">Joined {date(referral.installer.created_date)} · {referral.approved.length} of 5 approved installs</div>
                       </div>
-                      <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${referral.installer.referral_qualified ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}`}>
+                      <span className={`rounded-full px-2.5 py-1 text-sm font-semibold ${referral.installer.referral_qualified ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}`}>
                         {referral.installer.referral_qualified ? 'Qualified' : `${Math.max(5 - referral.approved.length, 0)} remaining`}
                       </span>
                     </div>

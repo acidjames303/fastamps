@@ -12,7 +12,7 @@ export default function Privacy() {
           <span>Back to FastAmps Connect</span>
         </Link>
         <header className="space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">FastAmps Connect</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent">FastAmps Connect</p>
           <h1 className="text-3xl font-semibold tracking-tight">Privacy</h1>
           <p className="text-sm text-muted-foreground">
             FastAmps Connect is operated by FastAmps. Personal data handling follows the official FastAmps privacy notice.

@@ -24,7 +24,8 @@ const buttonVariants = cva(
         default: "h-9 px-4 py-2",
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-10 rounded-md px-8",
-        icon: "h-9 w-9",
+        // 48×48 CSS px — Play Store / Material touch target floor
+        icon: "h-12 w-12",
       },
     },
     defaultVariants: {

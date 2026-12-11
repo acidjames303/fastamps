@@ -82,7 +82,7 @@ export default function AdminFraudReview() {
   return (
     <main className="space-y-6">
       <div>
-        <div className="text-[11px] font-semibold uppercase tracking-[.18em] text-accent">FastAmps team</div>
+        <div className="text-sm font-semibold uppercase tracking-[0.16em] text-accent">FastAmps team</div>
         <h1 className="mt-2 flex items-center gap-2 text-3xl font-semibold"><ShieldAlert className="h-7 w-7 text-accent" />Fraud and reward review</h1>
         <p className="mt-2 max-w-3xl text-sm text-muted-foreground">Hold or reject questionable incentives separately from warranty decisions. Every action requires a reason and creates an admin audit record. Previously sent vouchers cannot be recalled.</p>
       </div>

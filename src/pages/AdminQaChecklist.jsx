@@ -69,7 +69,7 @@ function TestRow({ scenario, saved, userEmail, onSaved }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs text-muted-foreground">{scenario.id}</span>
-            {scenario.priority === 'critical' && <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">Critical</span>}
+            {scenario.priority === 'critical' && <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-sm font-semibold text-amber-700 dark:text-amber-300">Critical</span>}
           </div>
           <div className="mt-1 text-sm font-semibold">{scenario.title}</div>
           <div className={`mt-1 text-xs ${current.css}`}>{current.label}{saved?.last_tested_at ? ` · updated ${new Date(saved.last_tested_at).toLocaleDateString('en-GB')}` : ''}</div>
@@ -140,7 +140,7 @@ export default function AdminQaChecklist() {
   return (
     <main className="space-y-6">
       <header>
-        <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">FastAmps Connect · V1 quality assurance</div>
+        <div className="text-sm font-semibold uppercase tracking-[0.16em] text-accent">FastAmps Connect · V1 quality assurance</div>
         <h1 className="mt-2 flex items-center gap-2 text-3xl font-semibold"><ClipboardCheck className="h-7 w-7 text-accent"/>Feature testing checklist</h1>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
           Persistent testing register created {QA_CREATED}. Test results, evidence and blockers are saved for the FastAmps admin team. All newly added tests begin as Not tested; a successful build alone is not proof they passed.

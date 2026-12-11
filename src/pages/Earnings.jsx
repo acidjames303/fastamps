@@ -153,7 +153,7 @@ export default function Earnings() {
   return (
     <div className="space-y-8 max-w-4xl">
       <div>
-        <div className="text-[11px] uppercase tracking-[0.22em] text-accent">Your rewards</div>
+        <div className="text-sm uppercase tracking-[0.18em] text-accent">Your rewards</div>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Reward wallet</h1>
         <p className="mt-2 text-muted-foreground">A clear view of rewards waiting for review, approved and issued.</p>
       </div>
@@ -177,7 +177,7 @@ export default function Earnings() {
           <div key={label} className="rounded-2xl border border-border bg-muted/60 p-4 md:p-6">
             <Icon className={`w-5 h-5 ${colour}`} />
             <div className="mt-4 text-2xl md:text-3xl font-semibold">£{amount.toLocaleString()}</div>
-            <div className="mt-1 text-[10px] md:text-xs uppercase tracking-[0.14em] text-muted-foreground/70">{label}</div>
+            <div className="mt-1 text-sm uppercase tracking-[0.12em] text-muted-foreground/70">{label}</div>
           </div>
         ))}
       </section>
@@ -259,7 +259,7 @@ export default function Earnings() {
                 </div>
                 <div className="text-right shrink-0">
                   <div className="font-semibold">£{welcomeAmount}</div>
-                  <div className="mt-0.5 text-[10px] uppercase tracking-[0.13em] text-accent">
+                  <div className="mt-0.5 text-sm uppercase tracking-[0.12em] text-accent">
                     {activeVoucherRequest?.includes_welcome_reward
                       ? `Included in £${activeVoucherAmount.toLocaleString()} reward request`
                       : rewardStatusLabel(installer.welcome_reward_status)}
@@ -275,7 +275,7 @@ export default function Earnings() {
                 </div>
                 <div className="text-right shrink-0">
                   <div className="font-semibold">£{referralCreditAvailable + referralCreditRequested + referralCreditIssued}</div>
-                  <div className="mt-0.5 text-[10px] uppercase tracking-[0.13em] text-accent">
+                  <div className="mt-0.5 text-sm uppercase tracking-[0.12em] text-accent">
                     {[
                       referralCreditAvailable > 0 ? `£${referralCreditAvailable} available` : '',
                       referralCreditRequested > 0 ? `£${referralCreditRequested} requested` : '',
@@ -293,7 +293,7 @@ export default function Earnings() {
                 </div>
                 <div className="text-right shrink-0">
                   <div className="font-semibold">£{claim.reward_amount || 10}</div>
-                  <div className="mt-0.5 text-[10px] uppercase tracking-[0.13em] text-accent">
+                  <div className="mt-0.5 text-sm uppercase tracking-[0.12em] text-accent">
                     {activeRequestClaimIds.has(claim.id)
                       ? `Included in £${activeVoucherAmount.toLocaleString()} reward request`
                       : rewardStatusLabel(claim.reward_status)}

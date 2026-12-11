@@ -37,7 +37,7 @@ export default function InstallerDocumentsList({ documents, names, title = 'Proo
                 type="button"
                 onClick={() => openDocument(uri, index)}
                 disabled={opening === index}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-semibold text-muted-foreground hover:border-accent hover:text-accent disabled:opacity-50"
+                className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-semibold text-muted-foreground hover:border-accent hover:text-accent disabled:opacity-50"
               >
                 {opening === index ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ExternalLink className="h-3.5 w-3.5" />}
                 View
