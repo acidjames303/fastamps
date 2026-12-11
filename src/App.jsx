@@ -61,7 +61,7 @@ const AuthenticatedApp = () => {
           alt="FastAmps — Simply Reliable"
           className="w-48 max-w-full h-auto object-contain"
         />
-        <p className="mt-5 text-[11px] font-bold tracking-[0.23em] text-[#1680ff]">FASTAMPS CONNECT</p>
+        <p className="mt-5 text-sm font-bold tracking-[0.2em] text-[#1680ff]">FASTAMPS CONNECT</p>
         <div className="mt-7 h-7 w-7 rounded-full border-2 border-[#294760] border-t-[#086bff] animate-spin" aria-hidden="true" />
         <span className="sr-only">Loading…</span>
       </div>

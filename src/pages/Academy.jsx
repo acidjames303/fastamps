@@ -82,7 +82,7 @@ export default function Academy() {
             <div key={c.id} className="rounded-2xl border border-border bg-muted/60 p-5">
               <div className="flex items-start justify-between gap-4">
                 <h3 className="font-semibold tracking-tight">{c.title}</h3>
-                <span className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground/80 shrink-0">{c.level}</span>
+                <span className="text-sm uppercase tracking-[0.12em] text-muted-foreground/80 shrink-0">{c.level}</span>
               </div>
               <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{c.summary}</p>
               <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground/80">

@@ -27,7 +27,7 @@ export default function BetaMeetingGuide() {
       <div className="flex items-start gap-3">
         <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-sky-600 dark:text-sky-300" />
         <div>
-          <div className="text-[11px] uppercase tracking-[0.18em] text-sky-700 dark:text-sky-200">Meeting run-through</div>
+          <div className="text-sm uppercase tracking-[0.16em] text-sky-700 dark:text-sky-200">Meeting run-through</div>
           <h2 className="mt-1 text-xl font-semibold">Alan and Kara admin onboarding</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">
             Give each person a separate named account, promote both accounts to admin, then sign out and back in before starting.

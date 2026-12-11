@@ -167,7 +167,7 @@ export default function Layout() {
             )}
 
             <ThemeToggle />
-            <button type="button" onClick={() => base44.auth.logout(window.location.origin + '/login')} className="ml-1 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Sign out">
+            <button type="button" onClick={() => base44.auth.logout(window.location.origin + '/login')} className="ml-1 inline-flex h-12 w-12 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors" title="Sign out" aria-label="Sign out">
               <LogOut className="w-4 h-4" />
             </button>
           </nav>

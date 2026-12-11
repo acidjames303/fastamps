@@ -72,7 +72,7 @@ export default function AdminVouchers() {
   return (
     <div className="space-y-8">
       <div>
-        <div className="text-[11px] uppercase tracking-[0.22em] text-accent">FastAmps team</div>
+        <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps team</div>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">Voucher requests</h1>
         <p className="mt-2 text-muted-foreground">{outstanding.length} reward request{outstanding.length === 1 ? '' : 's'} need attention. Giftbit campaigns can be checked and managed here without creating duplicates.</p>
       </div>
@@ -89,7 +89,7 @@ export default function AdminVouchers() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Gift className="h-5 w-5 text-accent" />
                       <h2 className="font-semibold">{request.installer_name || request.installer_email}</h2>
-                      {request.is_demo && <span className="rounded-full bg-sky-500/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-700 dark:text-sky-200">{request.demo_label || 'BETA-DEMO'}</span>}
+                      {request.is_demo && <span className="rounded-full bg-sky-500/15 px-2.5 py-1 text-sm font-semibold uppercase tracking-[0.12em] text-sky-700 dark:text-sky-200">{request.demo_label || 'BETA-DEMO'}</span>}
                     </div>
                     <p className="mt-2 text-sm text-muted-foreground">{request.installer_email} · {request.installer_mobile}</p>
                     <p className="mt-1 text-xs text-muted-foreground/80">
@@ -121,7 +121,7 @@ export default function AdminVouchers() {
                     </div>
                     {request.fraud_review_status === 'held' && <div className="mt-2 max-w-sm text-xs font-semibold text-amber-700 dark:text-amber-300">Held for fraud review. Do not send.</div>}
                     {request.provider_error && <div className="mt-2 max-w-sm text-xs text-destructive">{request.provider_error}</div>}
-                    {request.actioned_by_email && <div className="mt-2 text-[11px] text-muted-foreground/70">Last action: {request.actioned_by_name || request.actioned_by_email}</div>}
+                    {request.actioned_by_email && <div className="mt-2 text-sm text-muted-foreground/70">Last action: {request.actioned_by_name || request.actioned_by_email}</div>}
                   </div>
                 </div>
 

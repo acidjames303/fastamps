@@ -661,7 +661,7 @@ export default function AdminChargers() {
 
       {showCreateTools && <section className="grid gap-5 lg:grid-cols-[0.7fr_1.3fr]">
         <article className="rounded-3xl border border-accent/25 bg-accent/[0.06] p-5 text-center md:p-7">
-          <div className="text-[11px] uppercase tracking-[0.18em] text-accent">Generic registration QR</div>
+          <div className="text-sm uppercase tracking-[0.16em] text-accent">Generic registration QR</div>
           {genericQr ? (
             <img src={genericQr} alt="Generic FastAmps Connect registration QR code" className="mx-auto mt-4 w-full max-w-48 rounded-xl bg-white p-2" />
           ) : (
@@ -674,7 +674,7 @@ export default function AdminChargers() {
         </article>
 
         <article className="rounded-3xl border border-border bg-muted/60 p-5 md:p-7">
-          <div className="text-[11px] uppercase tracking-[0.18em] text-accent">Single charger</div>
+          <div className="text-sm uppercase tracking-[0.16em] text-accent">Single charger</div>
           <h2 className="mt-2 text-xl font-semibold">Create one PIN and QR code</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">Use this route when you do not have a CSV file or want to test one charger through the complete installer claim journey.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -700,7 +700,7 @@ export default function AdminChargers() {
 
           <div className="my-7 border-t border-border" />
 
-          <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Charger-specific QR batch</div>
+          <div className="text-sm uppercase tracking-[0.16em] text-muted-foreground">Charger-specific QR batch</div>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">Upload a manufacturing CSV. The original two columns still work; you can optionally include supplied-to wholesaler/customer, branch and manufacturing batch details.</p>
           <div className="mt-5 grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
             <div>

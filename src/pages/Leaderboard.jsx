@@ -26,7 +26,7 @@ export default function Leaderboard() {
           const top = [...installers].sort((a, x) => (x[b.key] || 0) - (a[b.key] || 0)).slice(0, 5);
           return (
             <div key={b.key} className="rounded-2xl border border-border bg-muted/60 p-5">
-              <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+              <div className="flex items-center gap-2 text-sm uppercase tracking-[0.16em] text-muted-foreground">
                 <Trophy className="w-4 h-4 text-accent" /> {b.title}
               </div>
               <div className="mt-4 space-y-3">

@@ -177,7 +177,7 @@ export default function QrViewer({
         <>
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[820px] border-collapse">
-              <thead className="bg-muted/35 text-left text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+              <thead className="bg-muted/35 text-left text-sm uppercase tracking-[0.12em] text-muted-foreground">
                 <tr>
                   <th className="w-16 px-4 py-3">Select</th>
                   <th className="px-4 py-3">Serial number</th>
@@ -197,7 +197,7 @@ export default function QrViewer({
                   return (
                     <tr key={charger.id} className="transition hover:bg-muted/30">
                       <td className="px-4 py-3">
-                        <button type="button" disabled={!available} onClick={() => onToggleSelect(charger.id)} aria-label={selected ? `Deselect ${charger.serial_number}` : `Select ${charger.serial_number}`} className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${selected ? 'border-accent bg-accent text-white' : 'border-border bg-background text-muted-foreground'} ${!available ? 'cursor-not-allowed opacity-35' : 'hover:border-accent hover:text-accent'}`}>
+                        <button type="button" disabled={!available} onClick={() => onToggleSelect(charger.id)} aria-label={selected ? `Deselect ${charger.serial_number}` : `Select ${charger.serial_number}`} className={`inline-flex h-12 w-12 items-center justify-center rounded-lg border transition ${selected ? 'border-accent bg-accent text-white' : 'border-border bg-background text-muted-foreground'} ${!available ? 'cursor-not-allowed opacity-35' : 'hover:border-accent hover:text-accent'}`}>
                           {selected ? <CheckSquare2 className="h-4 w-4" /> : <Square className="h-4 w-4" />}
                         </button>
                       </td>
@@ -225,7 +225,7 @@ export default function QrViewer({
               return (
                 <article key={charger.id} className="p-4">
                   <div className="flex items-start gap-3">
-                    <button type="button" disabled={!available} onClick={() => onToggleSelect(charger.id)} aria-label={selected ? `Deselect ${charger.serial_number}` : `Select ${charger.serial_number}`} className={`mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${selected ? 'border-accent bg-accent text-white' : 'border-border text-muted-foreground'} ${!available ? 'opacity-35' : ''}`}>
+                    <button type="button" disabled={!available} onClick={() => onToggleSelect(charger.id)} aria-label={selected ? `Deselect ${charger.serial_number}` : `Select ${charger.serial_number}`} className={`mt-0.5 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border ${selected ? 'border-accent bg-accent text-white' : 'border-border text-muted-foreground'} ${!available ? 'opacity-35' : ''}`}>
                       {selected ? <CheckSquare2 className="h-4 w-4" /> : <Square className="h-4 w-4" />}
                     </button>
                     <div className="min-w-0 flex-1">
