@@ -219,8 +219,8 @@ export default function DistributionManager({ chargers, onGenerated, onRecordCha
                       {busy === charger.id ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}Confirm
                     </Button>
                   </div>
-                  <label className="mt-2 flex items-start gap-2 text-xs text-muted-foreground">
-                    <input type="checkbox" checked={Boolean(rememberAliases[charger.id])} onChange={(event) => setRememberAliases((state) => ({ ...state, [charger.id]: event.target.checked }))} />
+                  <label className="mt-2 flex min-h-12 items-start gap-3 text-sm text-muted-foreground">
+                    <input type="checkbox" className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600" checked={Boolean(rememberAliases[charger.id])} onChange={(event) => setRememberAliases((state) => ({ ...state, [charger.id]: event.target.checked }))} />
                     Remember this exact imported spelling as an approved alias for future imports
                   </label>
                 </div>

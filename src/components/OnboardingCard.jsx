@@ -268,7 +268,7 @@ export default function OnboardingCard({ user }) {
               <p className="text-xs text-muted-foreground">Ask the installer who invited you for their FastAmps referral code. We will verify it when you create your profile.</p>
             </div>
             <label className="flex items-start gap-3 rounded-xl border border-accent/25 bg-accent/5 p-4 text-sm">
-              <input type="checkbox" className="mt-1 h-4 w-4 accent-blue-600" checked={Boolean(form.terms_accepted)} onChange={(event) => update('terms_accepted', event.target.checked)} required />
+              <input type="checkbox" className="mt-0.5 h-6 w-6 shrink-0 accent-blue-600" checked={Boolean(form.terms_accepted)} onChange={(event) => update('terms_accepted', event.target.checked)} required />
               <span>I have read and agree to the <button type="button" onClick={() => setTermsOpen(true)} className="font-semibold text-accent underline underline-offset-2">installer and referral programme terms</button>. I confirm that my reward and referral submissions will reflect genuine work and comply with applicable employer or client rules.</span>
             </label>
             <div className="flex flex-col-reverse gap-3 sm:flex-row">

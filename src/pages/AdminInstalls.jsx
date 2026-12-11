@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Clock3, ExternalLink, Gift, Loader2, MapPin, RotateCcw, ShieldCheck, TriangleAlert, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, Clock3, ExternalLink, Gift, Loader2, MapPin, RotateCcw, ShieldCheck, TriangleAlert, XCircle } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useInstaller } from '@/hooks/useInstaller';
 import { Button } from '@/components/ui/button';
@@ -141,9 +141,28 @@ export default function AdminInstalls() {
         ? 'Approved installations'
         : 'Installation review';
 
+  const clearClaimFocus = () => {
+    const nextParams = {};
+    if (selectedStatus !== 'all') nextParams.status = selectedStatus;
+    if (selectedRange !== 'all') nextParams.range = selectedRange;
+    setSearchParams(nextParams);
+  };
+
   return (
     <div className="space-y-8">
       <div>
+        {selectedClaimId ? (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={clearClaimFocus}
+            className="mb-3 -ml-2 h-12 min-w-12 gap-1 px-2 text-sm font-semibold text-foreground hover:bg-muted/70"
+            aria-label="Back to installation reviews"
+          >
+            <ChevronLeft className="h-5 w-5" />
+            Back to reviews
+          </Button>
+        ) : null}
         <div className="text-sm uppercase tracking-[0.18em] text-accent">FastAmps team</div>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">{pageTitle}</h1>
         <p className="mt-2 text-muted-foreground">{selectedClaim ? `${selectedClaim.installer_name} · ${selectedClaim.site_postcode}` : `${pending.length} claim${pending.length === 1 ? '' : 's'} waiting for a decision.`}</p>

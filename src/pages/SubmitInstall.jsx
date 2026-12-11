@@ -547,7 +547,7 @@ export default function SubmitInstall() {
         <label className="flex items-start gap-3 rounded-xl border border-border bg-black/[0.03] dark:bg-black/10 p-4 text-sm text-foreground/80">
           <input type="checkbox" required checked={form.consent_confirmed}
             onChange={(event) => setForm({ ...form, consent_confirmed: event.target.checked })}
-            className="mt-0.5 h-4 w-4 accent-blue-500" />
+            className="mt-0.5 h-6 w-6 shrink-0 accent-blue-500" />
           <span>I confirm this is a genuine FastAmps installation and the information supplied is accurate.</span>
         </label>
 

@@ -79,8 +79,8 @@ export default function UnclaimedChargerTracking({chargers=[],onChanged}) {
     <section className="space-y-4 rounded-3xl border border-border bg-muted/20 p-4 md:p-6">
       <header><h2 className="flex items-center gap-2 text-xl font-semibold"><Truck className="h-5 w-5 text-accent"/>Charger distribution and unclaimed register</h2>
         <p className="mt-1 text-sm text-muted-foreground">Track allocation, recorded dispatch and warranty claims separately. Wholesaler supply data is not proof of physical installation.</p></header>
-      <label className="flex items-center gap-2 text-xs text-muted-foreground">
-        <input type="checkbox" checked={showTests} onChange={e=>setShowTests(e.target.checked)}/>
+      <label className="flex min-h-12 items-center gap-3 text-sm text-muted-foreground">
+        <input type="checkbox" className="h-6 w-6 shrink-0 accent-blue-600" checked={showTests} onChange={e=>setShowTests(e.target.checked)}/>
         Include test and demo batches in this report
       </label>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
@@ -90,7 +90,7 @@ export default function UnclaimedChargerTracking({chargers=[],onChanged}) {
           ['Claim submitted',metrics.submitted],['Approved installs',metrics.approved],
         ].map(([name,value])=><div key={name} className="rounded-xl border border-border bg-background p-3">
           <div className="text-2xl font-bold tabular-nums">{value.toLocaleString()}</div>
-          <div className="mt-1 text-[11px] leading-4 text-muted-foreground">{name}</div>
+          <div className="mt-1 text-sm leading-5 text-muted-foreground">{name}</div>
         </div>)}
       </div>
       <p className="text-xs text-muted-foreground">Also awaiting claims: {metrics.allocatedUnclaimed.toLocaleString()} chargers with supplied-to information, whether dispatched or not. Test-labelled batches are {showTests?'included':'excluded'} by default. Only approved installations confirm a completed claim.</p>
