@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Download, FolderOpen, Layers } from 'lucide-react';
+import { Download, FolderOpen, Layers, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 function formatDate(value) {
@@ -23,7 +23,7 @@ function Stat({ label, value, tone = 'default' }) {
   );
 }
 
-function BatchCard({ label, count, available, claimed, downloaded, created, onOpen, onDownload, downloading, highlighted }) {
+function BatchCard({ label, count, available, claimed, downloaded, created, onOpen, onDownload, onRename, downloading, highlighted }) {
   return (
     <article className={`rounded-2xl border p-4 text-left ${highlighted ? 'border-accent/40 bg-accent/[0.06]' : 'border-border bg-muted/50'}`}>
       <div className="flex items-start justify-between gap-2">
@@ -39,18 +39,23 @@ function BatchCard({ label, count, available, claimed, downloaded, created, onOp
         <Stat label="Downloaded" value={downloaded} />
       </div>
       <div className="mt-3 flex gap-2">
-        <Button type="button" size="sm" variant="outline" onClick={onOpen} className="flex-1 border-accent/30 bg-background">
+        <Button type="button" size="sm" variant="outline" onClick={onOpen} className="min-h-11 flex-1 border-accent/30 bg-background">
           <FolderOpen className="mr-1.5 h-3.5 w-3.5" />Open
         </Button>
-        <Button type="button" size="sm" onClick={onDownload} disabled={downloading || !available} className="flex-1 bg-primary text-white">
+        <Button type="button" size="sm" onClick={onDownload} disabled={downloading || !available} className="min-h-11 flex-1 bg-primary text-white">
           <Download className="mr-1.5 h-3.5 w-3.5" />Download
         </Button>
+        {onRename ? (
+          <Button type="button" size="sm" variant="outline" onClick={onRename} className="min-h-11 min-w-11 border-border bg-background px-3" aria-label={`Rename ${label}`}>
+            <Pencil className="h-4 w-4" />
+          </Button>
+        ) : null}
       </div>
     </article>
   );
 }
 
-export default function SavedBatchesSection({ chargers, onOpen, onDownload, downloading }) {
+export default function SavedBatchesSection({ chargers, onOpen, onDownload, onRename, downloading }) {
   const batches = useMemo(() => {
     const groups = {};
     for (const charger of chargers) {
@@ -130,6 +135,7 @@ export default function SavedBatchesSection({ chargers, onOpen, onDownload, down
             created={batch.created}
             onOpen={() => onOpen(batch.name)}
             onDownload={() => onDownload(batch.name)}
+            onRename={onRename ? () => onRename(batch.name) : undefined}
             downloading={downloading}
           />
         ))}

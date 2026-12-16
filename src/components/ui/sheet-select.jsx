@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Pencil } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -24,6 +24,8 @@ export default function SheetSelect({
   className = "",
   triggerClassName = "",
   "aria-label": ariaLabel,
+  onOptionAction,
+  optionActionLabel = "Rename",
 }) {
   const [open, setOpen] = useState(false);
   const selected = useMemo(
@@ -70,7 +72,7 @@ export default function SheetSelect({
             {options.map((option) => {
               const active = String(option.value) === String(value);
               return (
-                <li key={String(option.value)}>
+                <li key={String(option.value)} className="flex items-stretch gap-1">
                   <button
                     type="button"
                     disabled={option.disabled}
@@ -79,7 +81,7 @@ export default function SheetSelect({
                       setOpen(false);
                     }}
                     className={cn(
-                      "flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors",
+                      "flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors",
                       active ? "bg-primary text-white" : "hover:bg-muted/70",
                       option.disabled && "opacity-50",
                     )}
@@ -87,6 +89,19 @@ export default function SheetSelect({
                     <span className="font-medium">{option.label}</span>
                     {active ? <Check className="h-4 w-4 shrink-0" /> : null}
                   </button>
+                  {onOptionAction && option.actionable !== false ? (
+                    <button
+                      type="button"
+                      className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground hover:border-accent hover:text-accent"
+                      aria-label={`${optionActionLabel} ${option.label}`}
+                      onClick={() => {
+                        setOpen(false);
+                        onOptionAction(option);
+                      }}
+                    >
+                      {optionActionLabel === "Rename" ? <Pencil className="h-4 w-4" /> : optionActionLabel}
+                    </button>
+                  ) : null}
                 </li>
               );
             })}

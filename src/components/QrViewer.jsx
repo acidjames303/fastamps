@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckSquare2, ChevronLeft, ChevronRight, Download, Eye, FileDown, Loader2, Pencil, Search, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -50,23 +50,35 @@ export default function QrViewer({
   onStatusChange,
   onRenameBatch,
   renamingBatch,
+  renameRequest,
+  onRenameRequestConsumed,
 }) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
   const [renameValue, setRenameValue] = useState('');
+  const [renameTarget, setRenameTarget] = useState('');
 
-  const canRename = onRenameBatch && selectedBatch && selectedBatch !== 'all' && selectedBatch !== 'No batch reference';
+  const canRenameBatch = (name) => Boolean(onRenameBatch && name && name !== 'all');
 
-  const openRename = () => {
-    if (!canRename) return;
-    setRenameValue(selectedBatch);
+  const openRename = (name = selectedBatch) => {
+    if (!canRenameBatch(name)) return;
+    setRenameTarget(name);
+    setRenameValue(name);
     setRenameOpen(true);
   };
 
+  useEffect(() => {
+    if (!renameRequest) return;
+    openRename(renameRequest);
+    onRenameRequestConsumed?.();
+    // Open once when a saved-batch card asks to rename.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [renameRequest]);
+
   const submitRename = () => {
     const trimmed = renameValue.trim();
-    if (!trimmed) return;
-    onRenameBatch(selectedBatch, trimmed);
+    if (!trimmed || !renameTarget) return;
+    onRenameBatch(renameTarget, trimmed);
     setRenameOpen(false);
   };
   const total = chargers.length;
@@ -93,20 +105,23 @@ export default function QrViewer({
                 value={selectedBatch}
                 onChange={onBatchChange}
                 triggerClassName="rounded-xl font-semibold"
+                optionActionLabel="Rename"
+                onOptionAction={(option) => openRename(option.value)}
                 options={[
                   ...batchOptions.map((batch) => ({
                     value: batch.name,
                     label: `${batch.name === 'Single charger test' ? 'Single chargers' : batch.name} (${batch.count})`,
+                    actionable: true,
                   })),
-                  { value: 'all', label: `All codes (${totalLibraryCount})` },
+                  { value: 'all', label: `All codes (${totalLibraryCount})`, actionable: false },
                 ]}
               />
               <button
                 type="button"
-                onClick={openRename}
-                disabled={!canRename || renamingBatch}
-                title={canRename ? 'Rename this batch' : 'This batch cannot be renamed'}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition hover:text-accent hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+                onClick={() => openRename(selectedBatch)}
+                disabled={!canRenameBatch(selectedBatch) || renamingBatch}
+                title={canRenameBatch(selectedBatch) ? 'Rename this batch' : 'Select a saved batch to rename'}
+                className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition hover:text-accent hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Pencil className="h-4 w-4" />
               </button>
@@ -278,23 +293,40 @@ export default function QrViewer({
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Rename batch</DialogTitle>
-            <DialogDescription>Give this batch a clearer reference name. Every QR code in the batch is updated at once.</DialogDescription>
+            <DialogDescription>
+              This only changes the batch title in Admin. Serial numbers, PINs, printed QR codes, and installer claim links stay exactly as they are.
+            </DialogDescription>
           </DialogHeader>
           <div className="mt-2">
-            <label htmlFor="batch-rename-input" className="text-xs font-medium text-muted-foreground">New batch name</label>
+            <label htmlFor="batch-rename-input" className="text-sm font-medium text-muted-foreground">New batch name</label>
             <Input
               id="batch-rename-input"
               value={renameValue}
               onChange={(event) => setRenameValue(event.target.value)}
               onKeyDown={(event) => { if (event.key === 'Enter') submitRename(); }}
-              placeholder="e.g. JANUARY-ROLLOUT-02"
-              className="mt-1.5 h-11"
+              placeholder="e.g. Parr Electrical 16 Dec 2026"
+              className="mt-1.5 h-12"
               autoFocus
             />
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-2 h-11"
+              onClick={() => {
+                const date = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                setRenameValue((current) => {
+                  const trimmed = String(current || '').trim();
+                  if (!trimmed) return date;
+                  return trimmed.includes(date) ? trimmed : `${trimmed} ${date}`;
+                });
+              }}
+            >
+              Add today’s date
+            </Button>
           </div>
           <div className="mt-5 flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setRenameOpen(false)} disabled={renamingBatch}>Cancel</Button>
-            <Button type="button" onClick={submitRename} disabled={renamingBatch || !renameValue.trim() || renameValue.trim() === selectedBatch} className="bg-primary text-white">
+            <Button type="button" onClick={submitRename} disabled={renamingBatch || !renameValue.trim() || renameValue.trim() === renameTarget} className="bg-primary text-white">
               {renamingBatch ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Renaming…</> : <><Pencil className="mr-2 h-4 w-4" />Save name</>}
             </Button>
           </div>
