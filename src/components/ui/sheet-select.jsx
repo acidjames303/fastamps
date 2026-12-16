@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Pencil } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -24,38 +24,50 @@ export default function SheetSelect({
   className = "",
   triggerClassName = "",
   "aria-label": ariaLabel,
+  onOptionAction,
+  optionActionLabel = "Rename",
+  open: openProp,
+  onOpenChange,
+  hideTrigger = false,
 }) {
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const open = openProp ?? uncontrolledOpen;
+  const setOpen = (next) => {
+    if (openProp === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
   const selected = useMemo(
     () => options.find((option) => String(option.value) === String(value)),
     [options, value],
   );
 
   return (
-    <div className={cn("w-full", className)}>
+    <div className={cn(hideTrigger ? "hidden" : "w-full", className)}>
       {label ? (
         <label htmlFor={id} className="mb-1 block text-sm font-semibold text-muted-foreground">
           {label}
         </label>
       ) : null}
-      <button
-        id={id}
-        type="button"
-        disabled={disabled}
-        aria-label={ariaLabel || label || placeholder}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        onClick={() => !disabled && setOpen(true)}
-        className={cn(
-          "flex h-12 w-full items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 text-left text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50",
-          triggerClassName,
-        )}
-      >
-        <span className={cn("truncate", !selected && "text-muted-foreground")}>
-          {selected?.label || placeholder}
-        </span>
-        <ChevronDown className="h-4 w-4 shrink-0 opacity-60" />
-      </button>
+      {hideTrigger ? null : (
+        <button
+          id={id}
+          type="button"
+          disabled={disabled}
+          aria-label={ariaLabel || label || placeholder}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={() => !disabled && setOpen(true)}
+          className={cn(
+            "flex h-12 w-full items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 text-left text-sm text-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50",
+            triggerClassName,
+          )}
+        >
+          <span className={cn("truncate", !selected && "text-muted-foreground")}>
+            {selected?.label || placeholder}
+          </span>
+          <ChevronDown className="h-4 w-4 shrink-0 opacity-60" />
+        </button>
+      )}
 
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
@@ -70,7 +82,7 @@ export default function SheetSelect({
             {options.map((option) => {
               const active = String(option.value) === String(value);
               return (
-                <li key={String(option.value)}>
+                <li key={String(option.value)} className="flex items-stretch gap-1">
                   <button
                     type="button"
                     disabled={option.disabled}
@@ -79,7 +91,7 @@ export default function SheetSelect({
                       setOpen(false);
                     }}
                     className={cn(
-                      "flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors",
+                      "flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors",
                       active ? "bg-primary text-white" : "hover:bg-muted/70",
                       option.disabled && "opacity-50",
                     )}
@@ -87,6 +99,19 @@ export default function SheetSelect({
                     <span className="font-medium">{option.label}</span>
                     {active ? <Check className="h-4 w-4 shrink-0" /> : null}
                   </button>
+                  {onOptionAction && option.actionable !== false ? (
+                    <button
+                      type="button"
+                      className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground hover:border-accent hover:text-accent"
+                      aria-label={`${optionActionLabel} ${option.label}`}
+                      onClick={() => {
+                        setOpen(false);
+                        onOptionAction(option);
+                      }}
+                    >
+                      {optionActionLabel === "Rename" ? <Pencil className="h-4 w-4" /> : optionActionLabel}
+                    </button>
+                  ) : null}
                 </li>
               );
             })}

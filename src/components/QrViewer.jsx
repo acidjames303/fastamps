@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { CheckSquare2, ChevronLeft, ChevronRight, Download, Eye, FileDown, Loader2, Pencil, Search, Square } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CheckSquare2, ChevronDown, ChevronLeft, ChevronRight, Download, Eye, FileDown, Loader2, Pencil, Search, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import SheetSelect from '@/components/ui/sheet-select';
@@ -50,24 +50,44 @@ export default function QrViewer({
   onStatusChange,
   onRenameBatch,
   renamingBatch,
+  renameRequest,
+  onRenameRequestConsumed,
 }) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
   const [renameValue, setRenameValue] = useState('');
+  const [renameTarget, setRenameTarget] = useState('');
+  const [batchPickerOpen, setBatchPickerOpen] = useState(false);
 
-  const canRename = onRenameBatch && selectedBatch && selectedBatch !== 'all' && selectedBatch !== 'No batch reference';
+  const selectedBatchOption = batchOptions.find((batch) => batch.name === selectedBatch);
+  const selectedBatchLabel = selectedBatch === 'all'
+    ? `All codes (${totalLibraryCount})`
+    : selectedBatchOption
+      ? `${selectedBatchOption.name === 'Single charger test' ? 'Single chargers' : selectedBatchOption.name} (${selectedBatchOption.count})`
+      : (selectedBatch || 'Choose a batch');
 
-  const openRename = () => {
-    if (!canRename) return;
-    setRenameValue(selectedBatch);
+  const canRenameBatch = (name) => Boolean(onRenameBatch && name && name !== 'all' && name !== 'No batch reference');
+
+  const openRename = (name = selectedBatch) => {
+    if (!canRenameBatch(name)) return;
+    setRenameTarget(name);
+    setRenameValue(name);
     setRenameOpen(true);
   };
 
-  const submitRename = () => {
+  useEffect(() => {
+    if (!renameRequest) return;
+    openRename(renameRequest);
+    onRenameRequestConsumed?.();
+    // Open once when a saved-batch card asks to rename.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [renameRequest]);
+
+  const submitRename = async () => {
     const trimmed = renameValue.trim();
-    if (!trimmed) return;
-    onRenameBatch(selectedBatch, trimmed);
-    setRenameOpen(false);
+    if (!trimmed || !renameTarget || trimmed === renameTarget) return;
+    const saved = await onRenameBatch(renameTarget, trimmed);
+    if (saved) setRenameOpen(false);
   };
   const total = chargers.length;
   const safePage = Math.min(page, Math.max(totalPages - 1, 0));
@@ -85,32 +105,55 @@ export default function QrViewer({
     <section id="qr-viewer" className="scroll-mt-24 overflow-hidden rounded-3xl border border-border bg-background">
       <div className="border-b border-border bg-muted/40 p-4 md:p-5">
         <div className="grid gap-3 xl:grid-cols-[minmax(220px,1.3fr)_minmax(190px,1fr)_160px_auto] xl:items-end">
-          <div>
+          <div className="min-w-0">
             <label htmlFor="saved-batch-selector" className="text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">Batch</label>
-            <div className="mt-1.5 flex gap-1.5">
-              <SheetSelect
+            <div className="mt-1.5 flex min-w-0 gap-1.5">
+              <button
                 id="saved-batch-selector"
+                type="button"
+                onClick={() => {
+                  if (canRenameBatch(selectedBatch)) openRename(selectedBatch);
+                  else setBatchPickerOpen(true);
+                }}
+                aria-label={canRenameBatch(selectedBatch) ? `Edit batch name ${selectedBatch}` : 'Choose a batch'}
+                className="flex h-12 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 text-left text-sm font-semibold text-foreground outline-none transition hover:border-accent focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <span className="truncate">{selectedBatchLabel}</span>
+                {canRenameBatch(selectedBatch) ? <Pencil className="h-4 w-4 shrink-0 text-muted-foreground" /> : null}
+              </button>
+              <button
+                type="button"
+                onClick={() => setBatchPickerOpen(true)}
+                aria-label="Choose a different batch"
+                className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-foreground transition hover:border-accent hover:text-accent"
+              >
+                <ChevronDown className="h-4 w-4" />
+              </button>
+              <SheetSelect
+                id="saved-batch-picker"
+                hideTrigger
+                open={batchPickerOpen}
+                onOpenChange={setBatchPickerOpen}
                 value={selectedBatch}
                 onChange={onBatchChange}
-                triggerClassName="rounded-xl font-semibold"
+                label="Choose a batch"
+                optionActionLabel="Rename"
+                onOptionAction={(option) => openRename(option.value)}
                 options={[
                   ...batchOptions.map((batch) => ({
                     value: batch.name,
                     label: `${batch.name === 'Single charger test' ? 'Single chargers' : batch.name} (${batch.count})`,
+                    actionable: true,
                   })),
-                  { value: 'all', label: `All codes (${totalLibraryCount})` },
+                  { value: 'all', label: `All codes (${totalLibraryCount})`, actionable: false },
                 ]}
               />
-              <button
-                type="button"
-                onClick={openRename}
-                disabled={!canRename || renamingBatch}
-                title={canRename ? 'Rename this batch' : 'This batch cannot be renamed'}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition hover:text-accent hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <Pencil className="h-4 w-4" />
-              </button>
             </div>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              {canRenameBatch(selectedBatch)
+                ? 'Click the batch box to edit the name. Serial numbers, PINs and QR codes stay the same.'
+                : 'Choose a saved batch to edit its name.'}
+            </p>
           </div>
 
           <div>
@@ -277,24 +320,42 @@ export default function QrViewer({
       <Dialog open={renameOpen} onOpenChange={(open) => { if (!renamingBatch) setRenameOpen(open); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Rename batch</DialogTitle>
-            <DialogDescription>Give this batch a clearer reference name. Every QR code in the batch is updated at once.</DialogDescription>
+            <DialogTitle>Edit batch name</DialogTitle>
+            <DialogDescription>
+              This only changes the batch title in Admin. Serial numbers, PINs, printed QR codes, and installer claim links stay exactly as they are.
+            </DialogDescription>
           </DialogHeader>
           <div className="mt-2">
-            <label htmlFor="batch-rename-input" className="text-xs font-medium text-muted-foreground">New batch name</label>
+            <label htmlFor="batch-rename-input" className="text-sm font-medium text-muted-foreground">New batch name</label>
             <Input
               id="batch-rename-input"
               value={renameValue}
               onChange={(event) => setRenameValue(event.target.value)}
               onKeyDown={(event) => { if (event.key === 'Enter') submitRename(); }}
-              placeholder="e.g. JANUARY-ROLLOUT-02"
-              className="mt-1.5 h-11"
+              onFocus={(event) => event.target.select()}
+              placeholder="e.g. Parr Electrical 16 Dec 2026"
+              className="mt-1.5 h-12"
               autoFocus
             />
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-2 h-11"
+              onClick={() => {
+                const date = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                setRenameValue((current) => {
+                  const trimmed = String(current || '').trim();
+                  if (!trimmed) return date;
+                  return trimmed.includes(date) ? trimmed : `${trimmed} ${date}`;
+                });
+              }}
+            >
+              Add today’s date
+            </Button>
           </div>
           <div className="mt-5 flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setRenameOpen(false)} disabled={renamingBatch}>Cancel</Button>
-            <Button type="button" onClick={submitRename} disabled={renamingBatch || !renameValue.trim() || renameValue.trim() === selectedBatch} className="bg-primary text-white">
+            <Button type="button" onClick={submitRename} disabled={renamingBatch || !renameValue.trim() || renameValue.trim() === renameTarget} className="bg-primary text-white">
               {renamingBatch ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Renaming…</> : <><Pencil className="mr-2 h-4 w-4" />Save name</>}
             </Button>
           </div>

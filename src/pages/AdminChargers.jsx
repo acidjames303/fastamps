@@ -16,6 +16,8 @@ import { savePdfDocument } from '@/lib/pdfDownload';
 import { createClaimUrl, GENERIC_REGISTRATION_URL } from '@/lib/appUrl';
 import QrSelectionBar from '@/components/QrSelectionBar';
 import QrViewer from '@/components/QrViewer';
+import SavedBatchesSection from '@/components/SavedBatchesSection';
+import { validateBatchRename } from '@/lib/batchRename';
 import DistributionManager from '@/components/DistributionManager';
 import FixedQrTemplateSettings from '@/components/FixedQrTemplateSettings';
 import UnclaimedChargerTracking from '@/components/UnclaimedChargerTracking';
@@ -73,6 +75,7 @@ export default function AdminChargers() {
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
   const [deletingSelected, setDeletingSelected] = useState(false);
   const [renamingBatch, setRenamingBatch] = useState(false);
+  const [renameRequest, setRenameRequest] = useState('');
 
   const { data: allChargers = [] } = useQuery({
     queryKey: ['admin-chargers'],
@@ -518,7 +521,7 @@ export default function AdminChargers() {
   const downloadBatchByName = (target) => {
     let list;
     if (target === 'all') list = availableChargers;
-    else list = availableChargers.filter((c) => (c.batch_reference || '') === target);
+    else list = availableChargers.filter((c) => (c.batch_reference || 'No batch reference') === target);
     if (!list.length) {
       toast.error('No available QR codes to download.');
       return;
@@ -572,40 +575,38 @@ export default function AdminChargers() {
   const clearSelection = () => setSelectedIds([]);
 
   const renameBatch = async (oldName, newName) => {
-    const trimmed = newName.trim();
-    if (!trimmed) {
-      toast.error('Enter a new batch name.');
-      return;
-    }
-    if (trimmed === oldName) return;
-    if (trimmed === 'all' || trimmed === 'No batch reference') {
-      toast.error('That name is reserved. Choose a different batch name.');
-      return;
-    }
-    if (chargers.some((c) => (c.batch_reference || '') === trimmed)) {
-      toast.error(`A batch named “${trimmed}” already exists. Choose a different name.`);
-      return;
-    }
-    const batchChargers = chargers.filter((c) => (c.batch_reference || 'No batch reference') === oldName);
-    if (!batchChargers.length) {
-      toast.error('That batch could not be found.');
-      return;
+    const existingNames = batchOptions.map((batch) => batch.name);
+    const check = validateBatchRename(oldName, newName, existingNames);
+    if (!check.ok) {
+      toast.error(check.error);
+      return false;
     }
     setRenamingBatch(true);
     try {
-      await base44.entities.Charger.updateMany(
-        { batch_reference: oldName },
-        { $set: { batch_reference: trimmed } },
-      );
-      setViewerChargers((current) => current.map((c) =>
-        (c.batch_reference || 'No batch reference') === oldName ? { ...c, batch_reference: trimmed } : c,
-      ));
-      setSelectedBatch(trimmed);
-      setViewerLabel(trimmed === 'Single charger test' ? 'Single chargers' : trimmed);
+      const response = await base44.functions.invoke('rename-charger-batch', {
+        old_name: check.from,
+        new_name: check.to,
+      });
+      const result = response?.data || response;
+      if (!result?.success) {
+        throw new Error(result?.error || 'The batch could not be renamed.');
+      }
+      if (!result.serials_unchanged || !result.pins_unchanged || !result.claim_tokens_unchanged) {
+        throw new Error('Rename stopped because a QR identity check did not pass.');
+      }
+      setViewerChargers((current) => current.map((c) => (
+        (c.batch_reference || 'No batch reference') === check.from ? { ...c, batch_reference: check.to } : c
+      )));
+      if (selectedBatch === check.from) {
+        setSelectedBatch(check.to);
+        setViewerLabel(check.to === 'Single charger test' ? 'Single chargers' : check.to);
+      }
       await queryClient.invalidateQueries({ queryKey: ['admin-chargers'] });
-      toast.success(`Batch renamed to “${trimmed}”.`);
+      toast.success(`Batch renamed to “${check.to}”. Serial numbers, PINs and QR codes were not changed.`);
+      return true;
     } catch (err) {
-      toast.error(err.message || 'The batch could not be renamed.');
+      toast.error(err?.response?.data?.error || err.message || 'The batch could not be renamed.');
+      return false;
     } finally {
       setRenamingBatch(false);
     }
@@ -770,6 +771,19 @@ export default function AdminChargers() {
         </article>
       </section>}
 
+      {labelledChargers.length > 0 && (
+        <SavedBatchesSection
+          chargers={labelledChargers}
+          onOpen={(name) => openBatch(name)}
+          onDownload={downloadBatchByName}
+          onRename={(name) => {
+            openBatch(name, false);
+            setRenameRequest(name);
+          }}
+          downloading={downloadingBatch}
+        />
+      )}
+
       <UnclaimedChargerTracking chargers={chargers}
         onChanged={() => queryClient.invalidateQueries({queryKey:['admin-chargers']})}/>
 
@@ -865,6 +879,8 @@ export default function AdminChargers() {
               onStatusChange={setStatusFilter}
               onRenameBatch={renameBatch}
               renamingBatch={renamingBatch}
+              renameRequest={renameRequest}
+              onRenameRequestConsumed={() => setRenameRequest('')}
             />
           )}
         </section>
