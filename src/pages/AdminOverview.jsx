@@ -4,6 +4,7 @@ import { BarChart3, ChevronRight, QrCode, ShieldCheck, Users, Wallet } from 'luc
 import { base44 } from '@/api/base44Client';
 import { useInstaller } from '@/hooks/useInstaller';
 import { Button } from '@/components/ui/button';
+import { outstandingVoucherRequests } from '@/lib/adminRewardQueue';
 
 export default function AdminOverview() {
   const { data: identity, isLoading: loadingIdentity } = useInstaller();
@@ -50,7 +51,7 @@ export default function AdminOverview() {
   const pending = activeClaims.filter((claim) => ['submitted', 'needs_information'].includes(claim.status));
   const needsInformation = activeClaims.filter((claim) => claim.status === 'needs_information');
   const approved = activeClaims.filter((claim) => claim.status === 'approved');
-  const rewardsAwaitingAction = activeClaims.filter((claim) => ['approved', 'redemption_requested'].includes(claim.reward_status));
+  const rewardsAwaitingAction = outstandingVoucherRequests(activeVouchers);
   const voucherRequests = activeVouchers.filter((request) => request.status === 'requested');
   const availableChargers = activeChargers.filter((charger) => charger.claim_status === 'available');
   const loading = loadingInstallers || loadingClaims || loadingChargers || loadingVouchers;
