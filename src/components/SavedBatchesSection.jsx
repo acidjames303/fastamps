@@ -46,8 +46,9 @@ function BatchCard({ label, count, available, claimed, downloaded, created, onOp
           <Download className="mr-1.5 h-3.5 w-3.5" />Download
         </Button>
         {onRename ? (
-          <Button type="button" size="sm" variant="outline" onClick={onRename} className="min-h-11 min-w-11 border-border bg-background px-3" aria-label={`Rename ${label}`}>
-            <Pencil className="h-4 w-4" />
+          <Button type="button" size="sm" variant="outline" onClick={onRename} className="min-h-11 shrink-0 border-border bg-background px-3" aria-label={`Rename ${label}`}>
+            <Pencil className="mr-1.5 h-4 w-4" />
+            Rename
           </Button>
         ) : null}
       </div>

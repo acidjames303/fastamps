@@ -579,7 +579,7 @@ export default function AdminChargers() {
     const check = validateBatchRename(oldName, newName, existingNames);
     if (!check.ok) {
       toast.error(check.error);
-      return;
+      return false;
     }
     setRenamingBatch(true);
     try {
@@ -591,17 +591,22 @@ export default function AdminChargers() {
       if (!result?.success) {
         throw new Error(result?.error || 'The batch could not be renamed.');
       }
+      if (!result.serials_unchanged || !result.pins_unchanged || !result.claim_tokens_unchanged) {
+        throw new Error('Rename stopped because a QR identity check did not pass.');
+      }
+      setViewerChargers((current) => current.map((c) => (
+        (c.batch_reference || 'No batch reference') === check.from ? { ...c, batch_reference: check.to } : c
+      )));
       if (selectedBatch === check.from) {
         setSelectedBatch(check.to);
         setViewerLabel(check.to === 'Single charger test' ? 'Single chargers' : check.to);
-        setViewerChargers((current) => current.map((c) => (
-          (c.batch_reference || 'No batch reference') === check.from ? { ...c, batch_reference: check.to } : c
-        )));
       }
       await queryClient.invalidateQueries({ queryKey: ['admin-chargers'] });
-      toast.success(`Batch renamed to “${check.to}”. QR codes, serials and PINs were not changed.`);
+      toast.success(`Batch renamed to “${check.to}”. Serial numbers, PINs and QR codes were not changed.`);
+      return true;
     } catch (err) {
       toast.error(err?.response?.data?.error || err.message || 'The batch could not be renamed.');
+      return false;
     } finally {
       setRenamingBatch(false);
     }

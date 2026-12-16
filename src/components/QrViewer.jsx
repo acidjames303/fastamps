@@ -58,7 +58,7 @@ export default function QrViewer({
   const [renameValue, setRenameValue] = useState('');
   const [renameTarget, setRenameTarget] = useState('');
 
-  const canRenameBatch = (name) => Boolean(onRenameBatch && name && name !== 'all');
+  const canRenameBatch = (name) => Boolean(onRenameBatch && name && name !== 'all' && name !== 'No batch reference');
 
   const openRename = (name = selectedBatch) => {
     if (!canRenameBatch(name)) return;
@@ -75,11 +75,11 @@ export default function QrViewer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [renameRequest]);
 
-  const submitRename = () => {
+  const submitRename = async () => {
     const trimmed = renameValue.trim();
-    if (!trimmed || !renameTarget) return;
-    onRenameBatch(renameTarget, trimmed);
-    setRenameOpen(false);
+    if (!trimmed || !renameTarget || trimmed === renameTarget) return;
+    const saved = await onRenameBatch(renameTarget, trimmed);
+    if (saved) setRenameOpen(false);
   };
   const total = chargers.length;
   const safePage = Math.min(page, Math.max(totalPages - 1, 0));
@@ -97,11 +97,12 @@ export default function QrViewer({
     <section id="qr-viewer" className="scroll-mt-24 overflow-hidden rounded-3xl border border-border bg-background">
       <div className="border-b border-border bg-muted/40 p-4 md:p-5">
         <div className="grid gap-3 xl:grid-cols-[minmax(220px,1.3fr)_minmax(190px,1fr)_160px_auto] xl:items-end">
-          <div>
+          <div className="min-w-0">
             <label htmlFor="saved-batch-selector" className="text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">Batch</label>
-            <div className="mt-1.5 flex gap-1.5">
+            <div className="mt-1.5 flex min-w-0 gap-1.5">
               <SheetSelect
                 id="saved-batch-selector"
+                className="min-w-0 flex-1"
                 value={selectedBatch}
                 onChange={onBatchChange}
                 triggerClassName="rounded-xl font-semibold"
@@ -121,11 +122,22 @@ export default function QrViewer({
                 onClick={() => openRename(selectedBatch)}
                 disabled={!canRenameBatch(selectedBatch) || renamingBatch}
                 title={canRenameBatch(selectedBatch) ? 'Rename this batch' : 'Select a saved batch to rename'}
-                className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground transition hover:text-accent hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Rename this batch"
+                className="inline-flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground transition hover:text-accent hover:border-accent disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Pencil className="h-4 w-4" />
+                Rename
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => openRename(selectedBatch)}
+              disabled={!canRenameBatch(selectedBatch) || renamingBatch}
+              className="mt-2 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background text-sm font-semibold text-foreground transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Pencil className="h-4 w-4" />
+              {canRenameBatch(selectedBatch) ? 'Rename batch' : 'Select a saved batch to rename'}
+            </button>
           </div>
 
           <div>
