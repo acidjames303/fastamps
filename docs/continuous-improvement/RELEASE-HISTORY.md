@@ -852,6 +852,23 @@ Rollback: remove `findReplacementContact` + OutcomePanel checkbox + Dialer hook.
 
 ---
 
+## CI-055 — 17 Dec 2026 ~15:40 (Europe/London)
+
+**Outreach Send terminal: personalised drafts → Gmail or a Mac folder command.**
+
+James friction: Outreach could draft, but the workflow died before send. Mailmeteor/GMass pattern is select people → preview each merge → send from Gmail.
+
+- New primary tab **Send**: preview selected drafts, send up to 25 from connected Gmail after explicit confirm (`send_gmail` + `confirm_send`)
+- **Download Mac folder**: zip of unsent `.eml` files + `open-in-mail.command`
+- Campaign studio step 5 opens Send
+- Dialer, Prospecting, Campaigns architecture unchanged
+
+Rollback: revert Send tab, `send_gmail`, Mac zip helpers. Build → `index-25T5wGzx.js`.
+
+**Next:** deploy + verify live.
+
+---
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 **No code change.** Scanned daily paths for duplicate primary CTAs / competing peer emerald buttons (post–CI-048 rule: prefer idle unless clear wrong-action risk).

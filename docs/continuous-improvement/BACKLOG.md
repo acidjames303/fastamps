@@ -1,6 +1,6 @@
 # Cadence continuous improvement backlog
 
-**Updated:** 3 Dec 2026 ~12:05 (Europe/London)  
+**Updated:** 17 Dec 2026 ~15:40 (Europe/London)  
 Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **P3** optional
 
 ## Active
@@ -10,7 +10,7 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | CI-035 | P1 | Connect Gmail/Outlook OAuth + verify inbox preview | James | Real mailbox read | **Next** · owner action |
 | CI-008 | P3 | Progressive disclosure polish on dense campaign screens | UX audit; generate tone/intent collapsed (CI-036) | Training burden | Parked · optional |
 
-Friction 12:10: **CI-054** live (`index-CO270gki.js`) — Identify new contact + Lusha replacement after left/wrong person.
+Friction 15:40: shipping **CI-055** — Outreach Send terminal (Gmail confirm-send + Mac folder command). Other Cadence sections unchanged.
 
 ## Done (this branch)
 
@@ -70,6 +70,7 @@ Friction 12:10: **CI-054** live (`index-CO270gki.js`) — Identify new contact +
 | CI-052 | P1 | Manager campaign Recommended next → Oversee callers (Dialer secondary) | Done · live `index-C5v3Ijv9.js` |
 | CI-053 | P1 | Push fresh data into same campaign + blue Fresh/New until called | Done · live `index-CZHe2lGC.js` · PR #27 |
 | CI-054 | P1 | Identify new contact — Lusha role replacement after left/wrong | Done · live `index-CO270gki.js` · PR #28 |
+| CI-055 | P1 | Outreach Send terminal: selected drafts → Gmail send or Mac folder command | Done · `index-25T5wGzx.js` |
 
 ## Parking lot
 

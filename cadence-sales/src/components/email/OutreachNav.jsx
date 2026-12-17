@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   BookOpen, CalendarClock, ChevronDown, Download, FilePenLine, Inbox, LayoutDashboard,
-  Layers3, Mailbox, MoreHorizontal, Signature, UsersRound,
+  Layers3, Mailbox, MoreHorizontal, Send, Signature, UsersRound,
 } from "lucide-react";
 import OutreachWorkspacePicker from "@/components/email/OutreachWorkspacePicker";
 
@@ -9,6 +9,7 @@ const PRIMARY_CONNECTED = [
   { key: "overview", label: "Overview", Icon: LayoutDashboard },
   { key: "inbox", label: "Inbox", Icon: Inbox },
   { key: "drafts", label: "Drafts", Icon: FilePenLine },
+  { key: "send", label: "Send", Icon: Send },
   { key: "campaign_studio", label: "Campaigns", Icon: UsersRound },
   { key: "templates", label: "Templates", Icon: BookOpen },
 ];
@@ -17,6 +18,7 @@ const PRIMARY_OFFLINE = [
   { key: "overview", label: "Overview", Icon: LayoutDashboard },
   { key: "campaign_studio", label: "Campaigns", Icon: UsersRound },
   { key: "drafts", label: "Drafts", Icon: FilePenLine },
+  { key: "send", label: "Send", Icon: Send },
   { key: "templates", label: "Templates", Icon: BookOpen },
 ];
 

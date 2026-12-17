@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, BookOpen, CalendarClock, CheckCircle2, Download, FilePenLine, Inbox, Mail, ShieldCheck, UsersRound } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Download, FilePenLine, Inbox, Mail, Send, ShieldCheck, UsersRound } from "lucide-react";
 
 const secondary = "inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500";
 const card = "rounded-2xl border border-slate-200 bg-white p-4 sm:p-5";
@@ -19,12 +19,12 @@ export default function OutreachOverview({ workspaceName, drafts, loading, mailb
       action: "Open drafts", destination: "drafts",
     },
     {
-      icon: Download, title: "Take drafts into Mac Mail", description: "Download CSV/MBOX archives or prepare a small pack of unsent Apple Mail drafts.",
-      action: "Open Mac Mail exports", destination: "exports",
+      icon: Send, title: "Send personalised emails", description: "Preview selected drafts, then send from Gmail or download a Mac folder and run one command.",
+      action: "Open Send", destination: "send",
     },
     {
-      icon: CalendarClock, title: "Plan your send dates", description: "Arrange a staggered campaign and keep every message safely held.",
-      action: "Schedule & hold", destination: "schedule",
+      icon: Download, title: "Take drafts into Mac Mail", description: "Download CSV/MBOX archives, or use Send for a folder plus one Terminal command.",
+      action: "Open Mac Mail exports", destination: "exports",
     },
   ];
 
@@ -40,9 +40,9 @@ export default function OutreachOverview({ workspaceName, drafts, loading, mailb
             </p>
           </div>
           <div className="flex flex-wrap gap-2 lg:max-w-[370px]">
-            <button type="button" onClick={() => onNavigate("campaign_studio")}
+            <button type="button" onClick={() => onNavigate(reviewed || pending ? "send" : "campaign_studio")}
               className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
-              <UsersRound className="h-4 w-4"/> Create a campaign <ArrowRight className="h-4 w-4"/>
+              {reviewed || pending ? <><Send className="h-4 w-4"/> Send emails <ArrowRight className="h-4 w-4"/></> : <><UsersRound className="h-4 w-4"/> Create a campaign <ArrowRight className="h-4 w-4"/></>}
             </button>
             <button type="button" onClick={onCompose} className={secondary}><Mail className="h-4 w-4"/> Write one email</button>
           </div>
@@ -109,7 +109,7 @@ export default function OutreachOverview({ workspaceName, drafts, loading, mailb
           <section className={card}>
             <div className="flex gap-2 items-center"><ShieldCheck className="h-5 w-5 text-slate-600"/><h3 className="text-sm font-semibold text-slate-900">Every email stays under your control</h3></div>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Draft review, approval and schedule planning are available. Automatic sending, live test batches and follow-ups are not enabled in this private preview.
+              You review each personalised email, then send from your Gmail. Automatic follow-ups stay off.
             </p>
           </section>
         </aside>

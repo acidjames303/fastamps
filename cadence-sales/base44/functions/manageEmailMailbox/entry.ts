@@ -4,6 +4,7 @@ import {
   buildAuthorizeUrl,
   createGmailDraft,
   createOutlookDraft,
+  sendGmailDraft,
   createPkceVerifier,
   decryptTokens,
   pkceChallenge,
@@ -291,6 +292,78 @@ export default async function (req) {
         mailbox: connection.email_address,
         draft,
         message: 'Draft saved in your mailbox — open Gmail/Outlook to review and send.',
+      });
+    }
+
+    if (action === 'send_gmail') {
+      if (body.confirm_send !== true) {
+        return Response.json({ error: 'Confirm send before any Gmail message is sent.' }, { status: 400 });
+      }
+      const role = profile.app_role;
+      let allowed = ['platform_owner', 'organisation_admin', 'sales_manager', 'internal_bd'].includes(role);
+      if (!allowed && role === 'bdm') {
+        const profiles = await base44.asServiceRole.entities.UserProfile.filter(
+          { organisation_id: org.id, user_id: user.id }, '-created_date', 1,
+        ).catch(() => []);
+        const managedBy = profiles?.[0]?.managed_by_user_id || '';
+        let campaignAllows = false;
+        if (body.campaign_id) {
+          const camp = await base44.asServiceRole.entities.Campaign.get(body.campaign_id).catch(() => null);
+          campaignAllows = !!(camp && camp.organisation_id === org.id && camp.callers_may_save_email_drafts);
+        }
+        allowed = !managedBy || campaignAllows;
+      }
+      if (!allowed) {
+        return Response.json({ error: 'Sending from Gmail is limited to Outreach users on this login.' }, { status: 403 });
+      }
+
+      const items = Array.isArray(body.items) ? body.items.slice(0, 25) : [];
+      if (!items.length) return Response.json({ error: 'Choose at least one email to send.' }, { status: 400 });
+
+      const rows = await base44.asServiceRole.entities.EmailMailboxConnection.filter(
+        { organisation_id: org.id, user_id: user.id, provider: 'gmail', status: 'active' },
+        '-connected_at',
+        1,
+      ).catch(() => []);
+      const connection = rows && rows[0];
+      if (!connection) {
+        return Response.json({ error: 'Connect your Gmail account first.', needs_connect: true }, { status: 400 });
+      }
+
+      const { accessToken } = await getFreshAccessToken(base44, org, connection);
+      const results = [];
+      for (const item of items) {
+        const to = String(item?.to || '').trim();
+        const subject = String(item?.subject || '').trim();
+        const draftBody = String(item?.body || '').trim();
+        if (!to || !subject || !draftBody) {
+          results.push({ id: item?.id || '', ok: false, error: 'To, subject and message are required.' });
+          continue;
+        }
+        try {
+          const draft = await createGmailDraft({
+            accessToken,
+            to,
+            cc: item.cc || '',
+            subject,
+            body: draftBody,
+          });
+          await sendGmailDraft({ accessToken, draftId: draft.id });
+          results.push({ id: item.id || '', ok: true, to, subject });
+        } catch (err) {
+          results.push({ id: item?.id || '', ok: false, to, subject, error: err.message || 'Send failed' });
+        }
+      }
+      const sent = results.filter((r) => r.ok).length;
+      return Response.json({
+        ok: sent > 0,
+        mailbox: connection.email_address,
+        sent,
+        failed: results.length - sent,
+        results,
+        message: sent
+          ? `${sent} email${sent === 1 ? '' : 's'} sent from ${connection.email_address}.`
+          : 'No emails were sent.',
       });
     }
 

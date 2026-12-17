@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { draftsToCsv,draftsToMbox,draftsToAppleScript } from '../src/lib/outreachExport.js';
+import { draftsToCsv,draftsToMbox,draftsToAppleScript,draftsToMacFolder } from '../src/lib/outreachExport.js';
+import { zipStore } from '../src/lib/zipStore.js';
 
 const example=(i)=>({
   id:'draft-'+i,brand_key:'fastamps',recipient_to:'person'+i+'@example.co.uk',
@@ -40,4 +41,14 @@ test('AppleScript escapes quote and backslash and limits batches',()=>{
   assert.match(script,/ & return & /);
   assert.throws(()=>draftsToAppleScript(Array.from({length:51},(_,i)=>example(i))),/1–50/);
   assert.throws(()=>draftsToAppleScript([bad],{testMode:true,testAddress:'not-an-address'}),/test address/);
+});
+test('Mac folder zip contains eml files, README command and unsent AppleScript',()=>{
+  const files=draftsToMacFolder([example(1),example(2)]);
+  assert.ok(files.some(f=>f.name==='open-in-mail.command' && f.data.includes('./open-in-mail.command')===false && f.data.includes('osascript')));
+  assert.ok(files.some(f=>f.name==='README.txt' && f.data.includes('./open-in-mail.command')));
+  assert.equal(files.filter(f=>f.name.startsWith('emails/') && f.name.endsWith('.eml')).length,2);
+  const zip=zipStore(files);
+  assert.equal(zip[0],0x50); // PK
+  assert.equal(zip[1],0x4b);
+  assert.ok(zip.length>100);
 });
