@@ -15,6 +15,7 @@ import OutreachExports from "@/components/email/OutreachExports";
 import OutreachSchedule from "@/components/email/OutreachSchedule";
 import OutreachNav from "@/components/email/OutreachNav";
 import OutreachOverview from "@/components/email/OutreachOverview";
+import OutreachSendTerminal from "@/components/email/OutreachSendTerminal";
 import { BRAND_OPTIONS } from "@/lib/outreachBrands";
 const blank = (brand = "fastamps") => ({
   recipient_to: "", recipient_cc: "", recipient_bcc: "", subject: "",
@@ -37,7 +38,7 @@ function prettyDate(iso) {
 }
 
 const OUTREACH_PAGES = new Set([
-  "overview", "inbox", "drafts", "campaign_studio", "templates",
+  "overview", "inbox", "drafts", "campaign_studio", "templates", "send",
   "exports", "schedule", "workspaces", "signatures", "mailboxes",
 ]);
 
@@ -471,10 +472,10 @@ export default function Outreach() {
           <div className="flex items-center gap-2 text-emerald-700 text-xs font-semibold uppercase tracking-widest"><Mail className="h-4 w-4"/> Cadence Outreach</div>
           <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-900 mt-1">Your outreach, organised.</h1>
           <p className="text-sm text-slate-500 mt-1">
-            Build campaigns, write drafts and take them into Mac Mail — connect Gmail or Outlook when you are ready. Sending stays off.
+            Build campaigns, write personalised drafts, then send from Gmail or take a Mac folder to Apple Mail.
           </p>
         </div>
-        <span className="inline-flex gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800"><ShieldCheck className="h-4 w-4"/> Private preview · Draft-only</span>
+        <span className="inline-flex gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800"><ShieldCheck className="h-4 w-4"/> Review, then send</span>
       </div>
       <OutreachNav
         page={page}
@@ -487,6 +488,15 @@ export default function Outreach() {
       {page === "overview" && <OutreachOverview workspaceName={brandOptions.find(o=>o.key===brand)?.title||brand}
         drafts={visibleDrafts} loading={loading} mailboxConnected={mailboxConnected}
         onNavigate={goToPage} onCompose={newDraft}/>}
+      {page === "send" && (
+        <OutreachSendTerminal
+          brand={brand}
+          brandLabel={brandOptions.find((o) => o.key === brand)?.title || brand}
+          mailStatus={mailStatus}
+          onConnectMailbox={() => goToPage("mailboxes")}
+          onOpenCampaigns={() => goToPage("campaign_studio")}
+        />
+      )}
       {page === "inbox" && <OutreachInbox mailStatus={mailStatus} onConnections={()=>{goToPage("mailboxes");}} onNavigate={goToPage} onReply={createReplyDraft} />}
       {page === "campaign_studio" && (
         <OutreachCampaignStudio
@@ -495,6 +505,7 @@ export default function Outreach() {
           initialCampaignId={studioCampaignId}
           onDraftsCreated={refresh}
           onOpenDrafts={() => goToPage("drafts")}
+          onOpenSend={() => goToPage("send")}
         />
       )}
       {page === "templates" && <OutreachTemplates user={user} brand={brand} brandOptions={brandOptions} onUseTemplate={applyTemplate} defaultSignature={signatures.find(s=>s.brand_key===brand&&s.is_default)?.signature_text||""}/>}
@@ -553,7 +564,8 @@ export default function Outreach() {
                   Return to draft
                 </button>
               </div>
-              <p className="text-[11px] text-slate-500">Approved content is held. Nothing can be sent from Cadence Outreach yet.</p>
+              <p className="text-[11px] text-slate-500">Approve wording here, then open Send to deliver from Gmail or download the Mac folder.</p>
+              <button type="button" className={primary+" !px-3 !py-2"} onClick={() => goToPage("send")}>Open Send</button>
               <div className="flex justify-between gap-2 pt-2">
                 <button type="button" className={secondary} disabled={loading || draftPage===0}
                   onClick={()=>{setDraftPage(n=>Math.max(0,n-1));setEditing(false);}}>Previous</button>

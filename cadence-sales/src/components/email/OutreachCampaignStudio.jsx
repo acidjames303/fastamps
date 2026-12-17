@@ -27,6 +27,7 @@ export default function OutreachCampaignStudio({
   user,
   onDraftsCreated,
   onOpenDrafts,
+  onOpenSend,
   initialCampaignId = "",
 }) {
   const [stage, setStage] = useState("campaign");
@@ -240,8 +241,11 @@ export default function OutreachCampaignStudio({
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={primary} onClick={() => onOpenDrafts?.()}>
-              <MailPlus className="w-4 h-4" /> Open my drafts
+            <button type="button" className={primary} onClick={() => onOpenSend?.() || onOpenDrafts?.()}>
+              <MailPlus className="w-4 h-4" /> Open Send
+            </button>
+            <button type="button" className={secondary} onClick={() => onOpenDrafts?.()}>
+              Open my drafts
             </button>
             <button type="button" className={secondary} onClick={() => setStage("generate")}>
               Generate more
@@ -249,7 +253,7 @@ export default function OutreachCampaignStudio({
           </div>
           <p className="flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
             <ShieldCheck className="w-3.5 h-3.5 mt-0.5 flex-none" />
-            Every draft stays held until a person approves its exact wording. Sending is not enabled.
+            Review each draft, then open Send to deliver from Gmail or download the Mac folder.
           </p>
         </section>
       )}

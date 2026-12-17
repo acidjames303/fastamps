@@ -99,3 +99,67 @@ export function downloadText(name,content,mime="text/plain;charset=utf-8") {
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
+
+export function downloadBlob(name, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function slugFile(text, fallback) {
+  const slug = String(text || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
+  return slug || fallback;
+}
+
+/** Folder of unsent .eml files plus one Mac command that creates Apple Mail drafts. */
+export function draftsToMacFolder(drafts) {
+  if (!drafts.length) throw new Error("Choose at least one draft for the Mac folder.");
+  if (drafts.length > 50) throw new Error("Choose 1–50 drafts for the Mac folder.");
+  const files = [];
+  drafts.forEach((d, i) => {
+    if (d.identity_warning) throw new Error("Flagged company identities cannot be prepared for Apple Mail.");
+    const n = String(i + 1).padStart(2, "0");
+    const who = slugFile(d.recipient_to, "recipient");
+    files.push({
+      name: `emails/${n}-${who}.eml`,
+      data: textEml(d).replace(/\r?\n/g, "\n"),
+    });
+  });
+  const script = draftsToAppleScript(drafts);
+  files.push({ name: "create-drafts.applescript", data: script });
+  files.push({
+    name: "open-in-mail.command",
+    data: "#!/bin/bash\ncd \"$(dirname \"$0\")\"\nosascript \"./create-drafts.applescript\"\n",
+  });
+  files.push({
+    name: "README.txt",
+    data: [
+      "Cadence Outreach — Mac folder",
+      "",
+      "This folder holds unsent personalised emails.",
+      "It does not send anything.",
+      "",
+      "On your Mac:",
+      "1. Unzip this download.",
+      "2. Open Terminal.",
+      "3. Run:",
+      "     cd ~/Downloads/cadence-outreach-mac",
+      "     chmod +x open-in-mail.command",
+      "     ./open-in-mail.command",
+      "",
+      "Apple Mail will create unsent drafts. Review From, recipients and wording, then send from Mail.",
+      "",
+    ].join("\n"),
+  });
+  return files;
+}

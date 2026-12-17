@@ -7,7 +7,8 @@
 //    before they are written to EmailMailboxConnection, and are never returned.
 //  - OAuth `state` is a random value persisted with the pending connection and
 //    matched on callback, so a code cannot be replayed or injected.
-//  - Nothing here sends mail. Drafts and consented inbox reading only.
+//  - Drafts and consented inbox reading are the default. Gmail send is a
+//    separate, user-confirmed action after the draft is created.
 import { getOrgCredentials, encryptJSON, decryptJSON } from './providerCredentials.ts';
 
 const PROVIDERS = {
@@ -178,7 +179,7 @@ function toBase64Url(input: string) {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-// Creates a Gmail draft from a plain-text body. Never sends.
+// Creates a Gmail draft from a plain-text body. Send is a later, explicit step.
 export async function createGmailDraft({ accessToken, to, cc, subject, body }) {
   const headers = [
     `To: ${encodeHeader(to)}`,
@@ -197,6 +198,19 @@ export async function createGmailDraft({ accessToken, to, cc, subject, body }) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error?.message || 'Gmail draft could not be saved');
   return { id: data.id || '', web_link: 'https://mail.google.com/mail/u/0/#drafts' };
+}
+
+export async function sendGmailDraft({ accessToken, draftId }) {
+  const id = String(draftId || '').trim();
+  if (!id) throw new Error('Gmail draft id is required to send.');
+  const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/drafts/send', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error?.message || 'Gmail could not send this draft');
+  return { id: data.id || id, thread_id: data.threadId || '' };
 }
 
 // Creates an Outlook draft. Never sends.

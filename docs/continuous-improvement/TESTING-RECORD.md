@@ -471,6 +471,17 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | Live host HTTP + bundle | **Pass** | cadence.smartfunction.io serves `index-CO270gki.js` |
 | Live Lusha click-through | Pending | Contact has left + tick → replacement or failure message |
 
+## CI-055 Outreach Send terminal — 17 Dec 2026 ~15:40 (Europe/London)
+
+| Check | Result | Notes |
+|---|---|---|
+| Unit: `outreach-export.test.mjs` | **Pass** | Mac folder zip + existing CSV/MBOX/AppleScript |
+| Unit: `outreach-send.test.mjs` | **Pass** | `confirm_send` required; `create_draft` still does not send |
+| ZIP unzip | **Pass** | `python zipfile` lists eml + command + README |
+| `npm run build` | **Pass** | → `index-25T5wGzx.js` |
+| Other Cadence sections | **Pass** | No Dialer/Prospecting/Campaigns architecture edits |
+| Live Gmail send | Pending | Needs connected Gmail and explicit confirm |
+
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 
 | Check | Result | Notes |
