@@ -9,14 +9,41 @@ const primary =
 const secondary =
   "inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50";
 
-function readyDraft(d) {
-  return !!(d?.recipient_to && d?.subject && draftText(d) && !d.identity_warning);
+function sentKey(brand) {
+  return `cadence-outreach-sent:${brand || "workspace"}`;
+}
+
+function readLocalSent(brand) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(sentKey(brand)) || "[]");
+    return Array.isArray(raw) ? raw.filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalSent(brand, ids) {
+  try {
+    localStorage.setItem(sentKey(brand), JSON.stringify([...new Set(ids)].slice(-500)));
+  } catch {
+    /* private mode */
+  }
+}
+
+function alreadySent(d, localSent) {
+  return !!(d?.sent_at || localSent.includes(d?.id));
+}
+
+function readyDraft(d, localSent) {
+  return !alreadySent(d, localSent) && !!(d?.recipient_to && d?.subject && draftText(d) && !d.identity_warning);
 }
 
 export default function OutreachSendTerminal({
   brand,
   brandLabel,
   mailStatus,
+  initialSelectedIds = [],
+  campaignId = "",
   onConnectMailbox,
   onOpenCampaigns,
 }) {
@@ -27,6 +54,8 @@ export default function OutreachSendTerminal({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [showAll, setShowAll] = useState(!campaignId);
+  const [localSent, setLocalSent] = useState(() => readLocalSent(brand));
   const gmail = mailStatus?.providers?.gmail;
 
   const load = async () => {
@@ -41,9 +70,17 @@ export default function OutreachSendTerminal({
         output.push(...(data.drafts || []));
         if (!data.has_more) break;
       }
+      const remembered = readLocalSent(brand);
+      setLocalSent(remembered);
       setDrafts(output);
-      setSelected(output.filter(readyDraft).map((d) => d.id).slice(0, 25));
-      setPreviewId(output.find(readyDraft)?.id || output[0]?.id || "");
+      const inCampaign = campaignId ? output.filter((d) => d.campaign_id === campaignId) : output;
+      const pool = campaignId && !showAll && inCampaign.length ? inCampaign : output;
+      const handed = initialSelectedIds.filter((id) => pool.some((d) => d.id === id && readyDraft(d, remembered)));
+      setSelected(handed.slice(0, 25));
+      setPreviewId(handed[0] || pool.find((d) => readyDraft(d, remembered))?.id || pool[0]?.id || "");
+      if (campaignId && !inCampaign.length) {
+        setNotice("No drafts are tagged to this campaign yet. Showing this workspace so you can still choose who to email.");
+      }
     } catch (e) {
       setError(e.message || "Could not load drafts.");
     } finally {
@@ -57,15 +94,23 @@ export default function OutreachSendTerminal({
     setPreviewId("");
     setNotice("");
     setError("");
+    setShowAll(!campaignId);
+    setLocalSent(readLocalSent(brand));
     load();
-    // brand change reloads this workspace only
+    // brand, campaign and the drafts handed over from Review reload this terminal
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brand]);
+  }, [brand, campaignId, initialSelectedIds.join("|")]);
 
-  const ready = useMemo(() => drafts.filter(readyDraft), [drafts]);
-  const blocked = drafts.length - ready.length;
+  const campaignDrafts = useMemo(
+    () => (campaignId ? drafts.filter((d) => d.campaign_id === campaignId) : drafts),
+    [drafts, campaignId],
+  );
+  const visible = campaignId && !showAll && campaignDrafts.length ? campaignDrafts : drafts;
+  const ready = useMemo(() => visible.filter((d) => readyDraft(d, localSent)), [visible, localSent]);
+  const sentCount = visible.filter((d) => alreadySent(d, localSent)).length;
+  const blocked = visible.length - ready.length - sentCount;
   const chosen = ready.filter((d) => selected.includes(d.id));
-  const preview = drafts.find((d) => d.id === previewId) || chosen[0] || ready[0] || null;
+  const preview = visible.find((d) => d.id === previewId) || chosen[0] || ready[0] || null;
 
   const toggle = (id) => {
     setSelected((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id].slice(0, 25)));
@@ -76,8 +121,8 @@ export default function OutreachSendTerminal({
       if (!chosen.length) throw new Error("Select at least one ready email.");
       const files = draftsToMacFolder(chosen.slice(0, 50));
       const bytes = zipStore(files);
-      downloadBlob(`cadence-outreach-mac.zip`, new Blob([bytes], { type: "application/zip" }));
-      setNotice("Mac folder downloaded. Unzip it, then run ./open-in-mail.command. Nothing has been sent.");
+      downloadBlob("cadence-outreach-mac.zip", new Blob([bytes], { type: "application/zip" }));
+      setNotice("Mac folder downloaded. Unzip it, then double-click open-in-mail.command or run it in Terminal. Nothing has been sent.");
     } catch (e) {
       setError(e.message || "Could not prepare the Mac folder.");
     }
@@ -95,27 +140,29 @@ export default function OutreachSendTerminal({
     }
     const from = gmail.email || "your Gmail";
     if (!window.confirm(
-      `Send ${chosen.length} personalised email${chosen.length === 1 ? "" : "s"} from ${from}?\n\nThis sends immediately from Gmail. Check recipients and wording first.`,
+      `Send ${chosen.length} personalised email${chosen.length === 1 ? "" : "s"} from ${from}?\n\nThis sends the saved Cadence wording immediately from Gmail. Check recipients and preview first.`,
     )) return;
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      const items = chosen.slice(0, 25).map((d) => ({
-        id: d.id,
-        to: d.recipient_to,
-        cc: d.recipient_cc || "",
-        subject: d.subject,
-        body: draftText(d),
-      }));
       const response = await base44.functions.invoke("manageEmailMailbox", {
         action: "send_gmail",
         confirm_send: true,
-        items,
+        campaign_id: campaignId || undefined,
+        draft_ids: chosen.slice(0, 25).map((d) => d.id),
       });
       const data = response.data || response;
       if (data.needs_connect) throw new Error(data.error || "Reconnect Gmail.");
       if (!data.ok && !data.sent) throw new Error(data.error || "Gmail send failed.");
+      const sentIds = (data.results || []).filter((r) => r.ok).map((r) => r.id).filter(Boolean);
+      if (sentIds.length) {
+        const next = [...localSent, ...sentIds];
+        setLocalSent(next);
+        writeLocalSent(brand, next);
+        setSelected((ids) => ids.filter((id) => !sentIds.includes(id)));
+        setDrafts((rows) => rows.map((d) => (sentIds.includes(d.id) ? { ...d, sent_at: new Date().toISOString() } : d)));
+      }
       const failNotes = (data.results || []).filter((r) => !r.ok).map((r) => `${r.to || r.id}: ${r.error}`).join(" ");
       setNotice(`${data.message || `${data.sent} sent.`}${failNotes ? ` ${failNotes}` : ""}`);
       if (data.failed) setError(`${data.failed} email${data.failed === 1 ? "" : "s"} did not send.`);
@@ -133,7 +180,7 @@ export default function OutreachSendTerminal({
           <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Send terminal</p>
           <h2 className="mt-1 text-xl font-semibold text-slate-900">Send personalised emails from {brandLabel || brand}</h2>
           <p className="mt-1 max-w-2xl text-sm text-slate-600">
-            Choose ready drafts, preview each person, then send from your Gmail — or download a Mac folder and run one command.
+            Select the people you want to email, preview each personalised draft, then send from your Gmail — or download a Mac folder and run one command.
           </p>
         </div>
         <button type="button" className={secondary} onClick={load} disabled={loading}>
@@ -155,11 +202,21 @@ export default function OutreachSendTerminal({
         </div>
       )}
       {gmail?.connected && (
-        <p className="text-sm text-slate-600">Sending as <strong>{gmail.email}</strong>. Up to 25 selected emails per Gmail send.</p>
+        <p className="text-sm text-slate-600">Sending as <strong>{gmail.email}</strong>. Up to 25 selected emails per Gmail send. Cadence sends the saved draft, including signature.</p>
+      )}
+
+      {campaignId && campaignDrafts.length > 0 && (
+        <label className="flex items-center gap-2 text-xs text-slate-600">
+          <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
+          Show every draft in this workspace, not only this campaign
+        </label>
       )}
 
       {!!error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
       {!!notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p>}
+      {sentCount > 0 && (
+        <p className="text-xs text-slate-600">{sentCount} already sent from this login. They stay out of the next send.</p>
+      )}
       {blocked > 0 && (
         <p className="text-xs text-amber-800">{blocked} draft{blocked === 1 ? "" : "s"} need a recipient, wording, or identity check before they can be sent.</p>
       )}
@@ -175,20 +232,21 @@ export default function OutreachSendTerminal({
               />
               Select ready ({Math.min(ready.length, 25)} of {ready.length})
             </label>
-            {!drafts.length && !loading && (
+            {!visible.length && !loading && (
               <button type="button" className="text-xs font-semibold text-emerald-700 underline" onClick={onOpenCampaigns}>
                 Build drafts from a campaign
               </button>
             )}
           </div>
           <div className="max-h-[420px] overflow-auto">
-            {loading ? <p className="p-4 text-sm text-slate-500">Loading drafts…</p> : drafts.map((d) => (
+            {loading ? <p className="p-4 text-sm text-slate-500">Loading drafts…</p> : visible.map((d) => (
               <div key={d.id} className={`flex items-start gap-2 border-b border-slate-100 px-3 py-2 ${previewId === d.id ? "bg-emerald-50/60" : ""}`}>
-                <input type="checkbox" className="mt-1" checked={selected.includes(d.id)} disabled={!readyDraft(d)} onChange={() => toggle(d.id)} />
+                <input type="checkbox" className="mt-1" checked={selected.includes(d.id)} disabled={!readyDraft(d, localSent)} onChange={() => toggle(d.id)} />
                 <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setPreviewId(d.id)}>
                   <p className="truncate text-sm font-medium text-slate-900">{d.subject || "(No subject)"}</p>
                   <p className="truncate text-xs text-slate-500">{d.recipient_to || "No recipient"}</p>
-                  {!readyDraft(d) && <p className="text-[11px] text-amber-800">Not ready to send</p>}
+                  {alreadySent(d, localSent) && <p className="text-[11px] text-emerald-800">Sent</p>}
+                  {!alreadySent(d, localSent) && !readyDraft(d, localSent) && <p className="text-[11px] text-amber-800">Not ready to send</p>}
                 </button>
               </div>
             ))}
@@ -201,6 +259,8 @@ export default function OutreachSendTerminal({
               <p className="text-xs text-slate-500">Preview</p>
               <p className="text-sm font-semibold text-slate-900">{preview.subject}</p>
               <p className="text-xs text-slate-600">To: {preview.recipient_to}</p>
+              {!!preview.recipient_cc && <p className="text-xs text-slate-600">Cc: {preview.recipient_cc}</p>}
+              {!!preview.recipient_bcc && <p className="text-xs text-slate-600">Bcc: {preview.recipient_bcc}</p>}
               <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-700">{draftText(preview)}</pre>
             </>
           ) : (

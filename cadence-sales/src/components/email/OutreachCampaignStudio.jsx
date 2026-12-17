@@ -123,8 +123,7 @@ export default function OutreachCampaignStudio({
         <div>
           <h2 className="text-xl font-semibold text-slate-900">Campaign outreach studio</h2>
           <p className="text-sm text-slate-500 mt-1">
-            Contacts, research, then evidence-led drafts — all inside one campaign. Human review required; sending stays
-            disabled.
+            Contacts, research, then evidence-led drafts — all inside one campaign. Review the wording, then open Send.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -241,7 +240,7 @@ export default function OutreachCampaignStudio({
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={primary} onClick={() => onOpenSend?.() || onOpenDrafts?.()}>
+            <button type="button" className={primary} onClick={() => onOpenSend?.(campaignId) || onOpenDrafts?.()}>
               <MailPlus className="w-4 h-4" /> Open Send
             </button>
             <button type="button" className={secondary} onClick={() => onOpenDrafts?.()}>

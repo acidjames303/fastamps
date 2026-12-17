@@ -67,6 +67,8 @@ export default function Outreach() {
   const [drafts, setDrafts] = useState([]);
   const [draftPage, setDraftPage] = useState(0);
   const [selectedDraftIds, setSelectedDraftIds] = useState([]);
+  const [sendDraftIds, setSendDraftIds] = useState([]);
+  const [sendCampaignId, setSendCampaignId] = useState(boot.page === "send" ? boot.campaignId : "");
   const [signatures, setSignatures] = useState([]);
   const [customWorkspaces, setCustomWorkspaces] = useState([]);
   const [draft, setDraft] = useState(blank());
@@ -252,7 +254,7 @@ export default function Outreach() {
     if (!draft.recipient_to.trim() || !validEmailFields(draft.recipient_to) || !draft.subject.trim()) {
       setError("A valid To address and subject are required."); return;
     }
-    if (draft.recipient_bcc.trim()) { setError("The existing mailbox draft connector does not yet support BCC. Remove BCC or copy the email and add BCC in your mail app."); return; }
+    if (draft.recipient_bcc.trim() && !validEmailFields(draft.recipient_bcc)) { setError("BCC needs a valid email address."); return; }
     if (dirty) { setError("Save your changes in Cadence before exporting a draft."); return; }
     const address = mailStatus?.providers?.[provider]?.email || provider;
     const workspaceName = brandOptions.find(option => option.key === draft.brand_key)?.title || draft.brand_key;
@@ -260,7 +262,7 @@ export default function Outreach() {
     setBusy(true); setError(""); setNotice("");
     try {
       const result = await base44.functions.invoke("manageEmailMailbox", {
-        action: "create_draft", provider, to: draft.recipient_to, cc: draft.recipient_cc,
+        action: "create_draft", provider, to: draft.recipient_to, cc: draft.recipient_cc, bcc: draft.recipient_bcc,
         subject: draft.subject, body: contentWithSignature,
       });
       const data = result.data || result;
@@ -404,7 +406,7 @@ export default function Outreach() {
         if (!data.ok) throw new Error(data.error || "Review failed.");
         changed += data.changed || 0;
       }
-      setNotice(changed + " draft reviews saved. No sending is enabled.");
+      setNotice(changed + " draft reviews saved. Open Send when you are ready to deliver.");
       setSelectedDraftIds([]);
       await refresh();
     } catch(e) { setError(e.message || "Could not review the drafts."); }
@@ -414,6 +416,7 @@ export default function Outreach() {
   const goToPage = (key) => {
     if (editing && dirty && !window.confirm("Discard unsaved changes?")) return;
     setPage(key); setEditing(false); setDirty(false); setError(""); setNotice("");
+    if (key !== "send") { setSendDraftIds([]); setSendCampaignId(""); }
     if (key === "mailboxes") refreshMail();
     // Keep the address bar in sync so Prospecting / enrichment deep-links work.
     try {
@@ -479,7 +482,10 @@ export default function Outreach() {
       </div>
       <OutreachNav
         page={page}
-        onNavigate={goToPage}
+        onNavigate={(key) => {
+          if (key === "send" && page === "drafts" && selectedDraftIds.length) setSendDraftIds(selectedDraftIds);
+          goToPage(key);
+        }}
         mailboxConnected={mailboxConnected}
         workspace={{ options: brandOptions, value: brand, onChange: selectWorkspace, onCreate: createWorkspace }}
       />
@@ -493,6 +499,8 @@ export default function Outreach() {
           brand={brand}
           brandLabel={brandOptions.find((o) => o.key === brand)?.title || brand}
           mailStatus={mailStatus}
+          initialSelectedIds={sendDraftIds}
+          campaignId={sendCampaignId}
           onConnectMailbox={() => goToPage("mailboxes")}
           onOpenCampaigns={() => goToPage("campaign_studio")}
         />
@@ -505,7 +513,7 @@ export default function Outreach() {
           initialCampaignId={studioCampaignId}
           onDraftsCreated={refresh}
           onOpenDrafts={() => goToPage("drafts")}
-          onOpenSend={() => goToPage("send")}
+          onOpenSend={(campaignId) => { setSendDraftIds([]); setSendCampaignId(campaignId || ""); goToPage("send"); }}
         />
       )}
       {page === "templates" && <OutreachTemplates user={user} brand={brand} brandOptions={brandOptions} onUseTemplate={applyTemplate} defaultSignature={signatures.find(s=>s.brand_key===brand&&s.is_default)?.signature_text||""}/>}
@@ -565,7 +573,7 @@ export default function Outreach() {
                 </button>
               </div>
               <p className="text-[11px] text-slate-500">Approve wording here, then open Send to deliver from Gmail or download the Mac folder.</p>
-              <button type="button" className={primary+" !px-3 !py-2"} onClick={() => goToPage("send")}>Open Send</button>
+              <button type="button" className={primary+" !px-3 !py-2"} onClick={() => { setSendDraftIds(selectedDraftIds); setSendCampaignId(""); goToPage("send"); }}>Open Send</button>
               <div className="flex justify-between gap-2 pt-2">
                 <button type="button" className={secondary} disabled={loading || draftPage===0}
                   onClick={()=>{setDraftPage(n=>Math.max(0,n-1));setEditing(false);}}>Previous</button>
@@ -667,10 +675,10 @@ export default function Outreach() {
       )}
       {page === "mailboxes" && (
         <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-5">
-          <div><h2 className="text-lg font-semibold">Your connected mailboxes</h2><p className="text-sm text-slate-500 mt-1">Apple Mail is a Mac app, not a separate email provider. In Mail → Settings → Accounts, inspect the account type. If it uses Google Workspace/Gmail or Microsoft 365/Exchange, connect that underlying account here using OAuth (with your own consent). For a separately hosted IMAP/SMTP account, use the Download for Mac Mail bridge until a securely authenticated server connector is tested. Existing Gmail draft-only connections need separate inbox-reading authorisation. Sending is not enabled.</p></div>
+          <div><h2 className="text-lg font-semibold">Your connected mailboxes</h2><p className="text-sm text-slate-500 mt-1">Apple Mail is a Mac app, not a separate email provider. In Mail → Settings → Accounts, inspect the account type. If it uses Google Workspace/Gmail or Microsoft 365/Exchange, connect that underlying account here using OAuth (with your own consent). For a separately hosted IMAP/SMTP account, use the Download for Mac Mail bridge until a securely authenticated server connector is tested. Existing Gmail connections that only created drafts need a fresh connect if send is refused. Open Send to deliver selected drafts from Gmail after you confirm.</p></div>
           <EmailMailboxConnect />
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700"><strong>Using Apple Mail with a private mail host?</strong> Open <button type="button" className="font-semibold underline text-emerald-700" onClick={()=>setPage("exports")}>Download for Mac Mail</button> to create an unsent AppleScript pack. Test with one draft first, then review the From account and signature in Apple Mail before any manual sending. This does not require connecting the underlying mailbox to Cadence.</div>
-          <div className="rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm text-amber-900"><strong>Safe development mode.</strong> Inbox messages are fetched only while you view them; no messages are imported or sent. This is a read-only preview. Full thread synchronisation, attachments, historical imports, automated follow-ups and production sending remain in development. AI wording suggestions and campaign content review are available in draft mode.</div>
+          <div className="rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm text-amber-900"><strong>Safe development mode.</strong> Inbox messages are fetched only while you view them; no messages are imported or sent. This is a read-only preview. Full thread synchronisation, attachments, historical imports and automated follow-ups remain in development. Manual Gmail send is on Send, and only after you confirm. Outlook stays draft-only.</div>
           <button type="button" onClick={refreshMail} className={secondary}><RefreshCw className="h-4 w-4"/> Refresh connection status</button>
         </section>
       )}

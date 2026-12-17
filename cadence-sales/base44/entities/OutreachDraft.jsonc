@@ -151,6 +151,11 @@
     "updated_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Set after the owner confirms a Gmail send from Outreach. Empty means the draft is still available to send."
     }
   },
   "required": [

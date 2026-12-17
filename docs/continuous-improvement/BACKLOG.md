@@ -10,7 +10,7 @@ Classify: **P0** critical · **P1** major workflow · **P2** UX/efficiency · **
 | CI-035 | P1 | Connect Gmail/Outlook OAuth + verify inbox preview | James | Real mailbox read | **Next** · owner action |
 | CI-008 | P3 | Progressive disclosure polish on dense campaign screens | UX audit; generate tone/intent collapsed (CI-036) | Training burden | Parked · optional |
 
-Friction 15:40: shipping **CI-055** — Outreach Send terminal (Gmail confirm-send + Mac folder command). Other Cadence sections unchanged.
+Friction 16:10: **CI-055** Send terminal plus selected-draft handoff, campaign filter, saved-draft Gmail send, and sent tracking. Other Cadence sections unchanged. Live publish still needs Cadence Base44 access.
 
 ## Done (this branch)
 
@@ -70,7 +70,7 @@ Friction 15:40: shipping **CI-055** — Outreach Send terminal (Gmail confirm-se
 | CI-052 | P1 | Manager campaign Recommended next → Oversee callers (Dialer secondary) | Done · live `index-C5v3Ijv9.js` |
 | CI-053 | P1 | Push fresh data into same campaign + blue Fresh/New until called | Done · live `index-CZHe2lGC.js` · PR #27 |
 | CI-054 | P1 | Identify new contact — Lusha role replacement after left/wrong | Done · live `index-CO270gki.js` · PR #28 |
-| CI-055 | P1 | Outreach Send terminal: selected drafts → Gmail send or Mac folder command | Done · `index-25T5wGzx.js` |
+| CI-055 | P1 | Outreach Send terminal: selected drafts → Gmail send or Mac folder command | Done in code · live publish pending Cadence Base44 login |
 
 ## Parking lot
 

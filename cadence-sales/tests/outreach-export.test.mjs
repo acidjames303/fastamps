@@ -45,7 +45,7 @@ test('AppleScript escapes quote and backslash and limits batches',()=>{
 test('Mac folder zip contains eml files, README command and unsent AppleScript',()=>{
   const files=draftsToMacFolder([example(1),example(2)]);
   assert.ok(files.some(f=>f.name==='open-in-mail.command' && f.data.includes('./open-in-mail.command')===false && f.data.includes('osascript')));
-  assert.ok(files.some(f=>f.name==='README.txt' && f.data.includes('./open-in-mail.command')));
+  assert.ok(files.some(f=>f.name==='README.txt' && f.data.includes('./open-in-mail.command') && f.data.includes('Double-click open-in-mail.command')));
   assert.equal(files.filter(f=>f.name.startsWith('emails/') && f.name.endsWith('.eml')).length,2);
   const zip=zipStore(files);
   assert.equal(zip[0],0x50); // PK

@@ -476,11 +476,13 @@ James's live path is Campaigns → Find prospects → Import existing research �
 | Check | Result | Notes |
 |---|---|---|
 | Unit: `outreach-export.test.mjs` | **Pass** | Mac folder zip + existing CSV/MBOX/AppleScript |
-| Unit: `outreach-send.test.mjs` | **Pass** | `confirm_send` required; `create_draft` still does not send |
+| Unit: `outreach-send.test.mjs` | **Pass** | `confirm_send` + saved `draft_ids`; `create_draft` still does not send |
 | ZIP unzip | **Pass** | `python zipfile` lists eml + command + README |
-| `npm run build` | **Pass** | → `index-25T5wGzx.js` |
+| `npm run build` | **Pass** | `index-PVjIDWfM.js` with Cadence app id |
+| Selected drafts / campaign handoff | Code | Drafts selection and studio campaign open Send; browser click-through pending sign-in |
 | Other Cadence sections | **Pass** | No Dialer/Prospecting/Campaigns architecture edits |
-| Live Gmail send | Pending | Needs connected Gmail and explicit confirm |
+| Live publish | Blocked | Injected Base44 token can see FastAmps Connect only; Cadence app returns 404 |
+| Live Gmail send | Pending | Needs Cadence publish, connected Gmail, and explicit confirm |
 
 ## Overnight idle — 1 Dec 2026 ~15:00 (Europe/London)
 

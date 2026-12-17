@@ -180,10 +180,11 @@ function toBase64Url(input: string) {
 }
 
 // Creates a Gmail draft from a plain-text body. Send is a later, explicit step.
-export async function createGmailDraft({ accessToken, to, cc, subject, body }) {
+export async function createGmailDraft({ accessToken, to, cc, bcc, subject, body }) {
   const headers = [
     `To: ${encodeHeader(to)}`,
     cc ? `Cc: ${encodeHeader(cc)}` : '',
+    bcc ? `Bcc: ${encodeHeader(bcc)}` : '',
     `Subject: ${encodeHeader(subject)}`,
     'MIME-Version: 1.0',
     'Content-Type: text/plain; charset="UTF-8"',
@@ -214,7 +215,7 @@ export async function sendGmailDraft({ accessToken, draftId }) {
 }
 
 // Creates an Outlook draft. Never sends.
-export async function createOutlookDraft({ accessToken, to, cc, subject, body }) {
+export async function createOutlookDraft({ accessToken, to, cc, bcc, subject, body }) {
   const split = (value: string) =>
     String(value || '')
       .split(/[,;]/)
@@ -228,6 +229,7 @@ export async function createOutlookDraft({ accessToken, to, cc, subject, body })
     toRecipients: split(to),
   };
   if (cc) payload.ccRecipients = split(cc);
+  if (bcc) payload.bccRecipients = split(bcc);
 
   const res = await fetch('https://graph.microsoft.com/v1.0/me/messages', {
     method: 'POST',

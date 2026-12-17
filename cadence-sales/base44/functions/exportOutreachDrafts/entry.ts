@@ -57,6 +57,8 @@ export default async function(req:Request){
         signature_text:sig?.brand_key===brand?sig.signature_text||'':'',
         sender_address:senderAddress,
         status:d.status||'draft',
+        campaign_id:d.campaign_id||'',
+        sent_at:d.sent_at||'',
         scheduled_at:d.scheduled_at||'',
         delivery_lock:d.delivery_lock||'held',
         identity_warning:blocked||'',

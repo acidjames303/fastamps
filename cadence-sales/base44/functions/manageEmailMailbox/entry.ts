@@ -1,5 +1,6 @@
 import { resolveTenant } from '../../shared/tenantAuth.ts';
 import { saveOrgCredentials, getConnectionStatus } from '../../shared/providerCredentials.ts';
+import { companyMatchToken, hasUnresolvedCompanyFlag } from '../../shared/outreachIdentity.ts';
 import {
   buildAuthorizeUrl,
   createGmailDraft,
@@ -275,6 +276,7 @@ export default async function (req) {
             accessToken,
             to: body.to || '',
             cc: body.cc || '',
+            bcc: body.bcc || '',
             subject,
             body: draftBody,
           })
@@ -282,6 +284,7 @@ export default async function (req) {
             accessToken,
             to: body.to || '',
             cc: body.cc || '',
+            bcc: body.bcc || '',
             subject,
             body: draftBody,
           });
@@ -317,8 +320,10 @@ export default async function (req) {
         return Response.json({ error: 'Sending from Gmail is limited to Outreach users on this login.' }, { status: 403 });
       }
 
-      const items = Array.isArray(body.items) ? body.items.slice(0, 25) : [];
-      if (!items.length) return Response.json({ error: 'Choose at least one email to send.' }, { status: 400 });
+      const draftIds = Array.isArray(body.draft_ids)
+        ? [...new Set(body.draft_ids.map((id) => String(id || '').trim()).filter(Boolean))].slice(0, 25)
+        : [];
+      if (!draftIds.length) return Response.json({ error: 'Choose at least one saved draft to send.' }, { status: 400 });
 
       const rows = await base44.asServiceRole.entities.EmailMailboxConnection.filter(
         { organisation_id: org.id, user_id: user.id, provider: 'gmail', status: 'active' },
@@ -330,28 +335,73 @@ export default async function (req) {
         return Response.json({ error: 'Connect your Gmail account first.', needs_connect: true }, { status: 400 });
       }
 
+      const scope = { organisation_id: org.id, owner_user_id: user.id };
+      const signatures = await base44.asServiceRole.entities.OutreachSignature.filter(scope, '-updated_at', 100).catch(() => []);
+      const sigById = new Map((signatures || []).map((s) => [s.id, s]));
       const { accessToken } = await getFreshAccessToken(base44, org, connection);
       const results = [];
-      for (const item of items) {
-        const to = String(item?.to || '').trim();
-        const subject = String(item?.subject || '').trim();
-        const draftBody = String(item?.body || '').trim();
+      for (const draftId of draftIds) {
+        const stored = await base44.asServiceRole.entities.OutreachDraft.get(draftId).catch(() => null);
+        if (!stored || stored.organisation_id !== org.id || stored.owner_user_id !== user.id) {
+          results.push({ id: draftId, ok: false, error: 'Draft not found on this login.' });
+          continue;
+        }
+        if (stored.sent_at) {
+          results.push({ id: draftId, ok: false, to: stored.recipient_to || '', subject: stored.subject || '', error: 'Already sent.' });
+          continue;
+        }
+        let blocked = stored.identity_warning || '';
+        if (!blocked && stored.source_lead_id) {
+          const linked = await base44.asServiceRole.entities.OutreachLead.get(stored.source_lead_id).catch(() => null);
+          const token = linked
+            ? (linked.company_match_token || companyMatchToken(linked.company_name))
+            : '';
+          const flagged = token
+            ? await base44.asServiceRole.entities.OutreachLead.filter({
+                ...scope,
+                company_match_token: token,
+                review_status: 'flagged_company',
+              }, '-updated_at', 50).catch(() => [])
+            : [];
+          if (!linked || linked.review_status !== 'approved' || hasUnresolvedCompanyFlag(linked, flagged, (flagged || []).length === 50)) {
+            blocked = 'The source contact or company identity is disputed or no longer approved.';
+          }
+        }
+        const sig = sigById.get(stored.signature_id);
+        const signatureText = sig && (!stored.brand_key || sig.brand_key === stored.brand_key) ? (sig.signature_text || '') : '';
+        const to = String(stored.recipient_to || '').trim();
+        const subject = String(stored.subject || '').trim();
+        const draftBody = [stored.body_text || '', signatureText, stored.quoted_text || '']
+          .map((part) => String(part || '').trim())
+          .filter(Boolean)
+          .join('\n\n');
+        if (blocked) {
+          results.push({ id: draftId, ok: false, to, subject, error: blocked });
+          continue;
+        }
         if (!to || !subject || !draftBody) {
-          results.push({ id: item?.id || '', ok: false, error: 'To, subject and message are required.' });
+          results.push({ id: draftId, ok: false, to, subject, error: 'To, subject and message are required.' });
           continue;
         }
         try {
           const draft = await createGmailDraft({
             accessToken,
             to,
-            cc: item.cc || '',
+            cc: stored.recipient_cc || '',
+            bcc: stored.recipient_bcc || '',
             subject,
             body: draftBody,
           });
           await sendGmailDraft({ accessToken, draftId: draft.id });
-          results.push({ id: item.id || '', ok: true, to, subject });
+          const sentAt = new Date().toISOString();
+          await base44.asServiceRole.entities.OutreachDraft.update(draftId, {
+            sent_at: sentAt,
+            provider: 'gmail',
+            updated_at: sentAt,
+          }).catch(() => null);
+          results.push({ id: draftId, ok: true, to, subject });
         } catch (err) {
-          results.push({ id: item?.id || '', ok: false, to, subject, error: err.message || 'Send failed' });
+          results.push({ id: draftId, ok: false, to, subject, error: err.message || 'Send failed' });
         }
       }
       const sent = results.filter((r) => r.ok).length;

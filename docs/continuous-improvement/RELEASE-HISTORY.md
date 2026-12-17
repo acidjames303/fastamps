@@ -859,13 +859,15 @@ Rollback: remove `findReplacementContact` + OutcomePanel checkbox + Dialer hook.
 James friction: Outreach could draft, but the workflow died before send. Mailmeteor/GMass pattern is select people → preview each merge → send from Gmail.
 
 - New primary tab **Send**: preview selected drafts, send up to 25 from connected Gmail after explicit confirm (`send_gmail` + `confirm_send`)
+- Send uses the drafts chosen in Review or the current campaign, and Gmail sends the saved Cadence wording (including signature and BCC)
+- Already-sent drafts stay out of the next send (`sent_at`)
 - **Download Mac folder**: zip of unsent `.eml` files + `open-in-mail.command`
-- Campaign studio step 5 opens Send
+- Campaign studio step 5 opens Send for that campaign
 - Dialer, Prospecting, Campaigns architecture unchanged
 
-Rollback: revert Send tab, `send_gmail`, Mac zip helpers. Build → `index-25T5wGzx.js`.
+Rollback: revert Send tab, `send_gmail`, Mac zip helpers, and `sent_at`. Build → `index-PVjIDWfM.js`.
 
-**Next:** deploy + verify live.
+**Next:** publish to cadence.smartfunction.io once Cadence Base44 credentials are available, then verify Send.
 
 ---
 
